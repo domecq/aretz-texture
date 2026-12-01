@@ -23,7 +23,7 @@ jobs:
     name: static checks and fast tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: astral-sh/setup-uv@v6
         with:
@@ -59,7 +59,7 @@ jobs:
           - shard: other corpus tests
             selection: tests --ignore=tests/eval/test_round_trip_corpus.py
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: astral-sh/setup-uv@v6
         with:
