@@ -7,6 +7,7 @@ from aretz_texture.analysis.chords import identify_chord
 from aretz_texture.core.harmony import ChordIdentity, ChordQuality, UnidentifiedSonority
 
 STACKING_REASON = "the pitches do not stack in thirds from one root"
+LONE_THIRD_REASON = "a lone third needs harmonic context"
 
 
 def identified(*chord_tones: str) -> ChordIdentity:
@@ -33,16 +34,50 @@ def test_the_dominant_seventh_over_its_third_is_g7_over_b() -> None:
     assert (reading.symbol(), reading.inversion) == ("G7/B", 1)
 
 
-def test_a_chord_without_its_fifth_reads_the_fifth_as_perfect() -> None:
-    assert identified("E4", "C4").symbol() == "C"
+def test_a_major_third_alone_is_unidentified_because_it_needs_harmonic_context() -> None:
+    assert unidentified("E4", "C4").reason == LONE_THIRD_REASON
+
+
+def test_a_minor_third_alone_is_unidentified_because_it_needs_harmonic_context() -> None:
+    assert unidentified("Eb4", "C4").reason == LONE_THIRD_REASON
+
+
+def test_a_lone_third_keeps_its_pitch_names_in_letter_order() -> None:
+    assert [name.text() for name in unidentified("E4", "C4").pitch_names] == ["C", "E"]
 
 
 def test_a_dominant_seventh_without_its_fifth_is_still_a_dominant_seventh() -> None:
     assert identified("Bb4", "E4", "C4").symbol() == "C7"
 
 
-def test_a_minor_third_alone_is_a_minor_triad() -> None:
-    assert identified("Eb4", "C4").symbol() == "Cm"
+def test_a_minor_seventh_without_its_fifth_stays_a_minor_seventh() -> None:
+    assert identified("Bb4", "Eb4", "C4").symbol() == "Cm7"
+
+
+def test_a_diminished_seventh_without_its_fifth_is_read_by_its_third_and_seventh() -> None:
+    reading = identified("Bb4", "E4", "C#4")
+
+    assert (reading.root.text(), reading.quality) == ("C#", ChordQuality.DIMINISHED_SEVENTH)
+
+
+def test_a_major_seventh_without_its_fifth_is_still_a_major_seventh() -> None:
+    assert identified("B4", "E4", "C4").symbol() == "Cmaj7"
+
+
+def test_a_diminished_third_with_a_diminished_seventh_and_no_fifth_is_outside_the_vocabulary() -> (
+    None
+):
+    assert "outside the vocabulary" in unidentified("Bb4", "Ebb4", "C4").reason
+
+
+def test_the_augmented_major_seventh_has_the_root_its_spelling_says() -> None:
+    reading = identified("B4", "G#4", "E4", "C4")
+
+    assert (reading.symbol(), reading.quality) == ("Cmaj7#5", ChordQuality.AUGMENTED_MAJOR_SEVENTH)
+
+
+def test_the_augmented_major_seventh_in_third_inversion_has_a_slash_bass() -> None:
+    assert identified("G#4", "E4", "C4", "B3").symbol() == "Cmaj7#5/B"
 
 
 def test_the_diminished_seventh_has_the_root_its_spelling_says() -> None:
@@ -110,10 +145,6 @@ def test_a_seventh_outside_the_vocabulary_names_the_root_and_the_intervals() -> 
 
     assert "outside the vocabulary" in reading.reason
     assert reading.reason.startswith("C ")
-
-
-def test_a_diminished_third_is_outside_the_vocabulary() -> None:
-    assert "outside the vocabulary" in unidentified("Ebb4", "C4").reason
 
 
 def test_a_third_with_a_diminished_fifth_that_is_major_is_outside_the_vocabulary() -> None:

@@ -19,7 +19,10 @@ from aretz_texture.core.notation import (
 # Letters (steps) a member of a tertian chord lies above its root, music theory not a setting.
 THIRD_LETTERS, FIFTH_LETTERS, SEVENTH_LETTERS = 2, 4, 6
 LETTERS_PER_INVERSION_STEP = 2  # each inversion moves the bass up one chord member, two letters
-PERFECT_FIFTH_SEMITONES = 7  # an absent fifth is read as perfect (ADR 0007, reading 8)
+PERFECT_FIFTH_SEMITONES = 7
+DIMINISHED_FIFTH_SEMITONES = 6
+DIMINISHED_SEVENTH_SEMITONES = 9
+LONE_THIRD_REASON = "a lone third needs harmonic context"
 
 # The vocabulary: (semitones of the third, of the fifth, of the seventh or None) to the quality.
 CHORD_VOCABULARY: dict[tuple[int, int, int | None], ChordQuality] = {
@@ -32,6 +35,7 @@ CHORD_VOCABULARY: dict[tuple[int, int, int | None], ChordQuality] = {
     (3, 7, 10): ChordQuality.MINOR_SEVENTH,
     (3, 6, 10): ChordQuality.HALF_DIMINISHED_SEVENTH,
     (3, 6, 9): ChordQuality.DIMINISHED_SEVENTH,
+    (4, 8, 11): ChordQuality.AUGMENTED_MAJOR_SEVENTH,
 }
 
 
@@ -128,7 +132,11 @@ def _chord_over(
         above.get(FIFTH_LETTERS),
         above.get(SEVENTH_LETTERS),
     )
-    quality = CHORD_VOCABULARY.get((third, fifth or PERFECT_FIFTH_SEMITONES, seventh))
+    if fifth is None and seventh is None:
+        return UnidentifiedSonority(pitch_names=names, reason=LONE_THIRD_REASON)
+    if fifth is None:
+        fifth = _absent_fifth(seventh)
+    quality = CHORD_VOCABULARY.get((third, fifth, seventh))
     if quality is None:
         reason = (
             f"{root.text()} with third {third}, fifth {_semitones_text(fifth)} and seventh "
@@ -137,6 +145,20 @@ def _chord_over(
         return UnidentifiedSonority(pitch_names=names, reason=reason)
     inversion = _letters_above(root, bass) // LETTERS_PER_INVERSION_STEP
     return ChordIdentity(root=root, quality=quality, bass=bass, inversion=inversion)
+
+
+def _absent_fifth(seventh: int | None) -> int:
+    """Return the size of the fifth that a seventh chord without one is read with.
+
+    The third and the seventh carry the character of the chord, so the missing fifth follows
+    them: diminished under a diminished seventh, perfect otherwise, which keeps C Eb Bb a
+    minor seventh and never a half diminished one (ADR 0007, reading 8).
+    """
+    return (
+        DIMINISHED_FIFTH_SEMITONES
+        if seventh == DIMINISHED_SEVENTH_SEMITONES
+        else PERFECT_FIFTH_SEMITONES
+    )
 
 
 def _semitones_text(semitones: int | None) -> str:

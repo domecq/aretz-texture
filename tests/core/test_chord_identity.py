@@ -39,6 +39,8 @@ def chord(
         (chord("Bb", ChordQuality.MAJOR_SEVENTH), "Bbmaj7"),
         (chord("Eb", ChordQuality.AUGMENTED), "Ebaug"),
         (chord("C#", ChordQuality.DIMINISHED_SEVENTH, "E", 1), "C#dim7/E"),
+        (chord("C", ChordQuality.AUGMENTED_MAJOR_SEVENTH, "B", 3), "Cmaj7#5/B"),
+        (chord("C", ChordQuality.AUGMENTED_MAJOR_SEVENTH), "Cmaj7#5"),
         (chord("C", ChordQuality.MAJOR), "C"),
         (chord("A", ChordQuality.MINOR, "E", 2), "Am/E"),
         (chord("D", ChordQuality.MINOR_SEVENTH, "C", 3), "Dm7/C"),
@@ -61,6 +63,7 @@ def test_the_quality_values_are_the_musicxml_kind_names() -> None:
         "minor-seventh",
         "half-diminished",
         "diminished-seventh",
+        "augmented-major-seventh",
     ]
 
 

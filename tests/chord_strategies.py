@@ -24,6 +24,7 @@ CHORD_SEMITONES: dict[ChordQuality, tuple[int, ...]] = {
     ChordQuality.MINOR_SEVENTH: (3, 7, 10),
     ChordQuality.HALF_DIMINISHED_SEVENTH: (3, 6, 10),
     ChordQuality.DIMINISHED_SEVENTH: (3, 6, 9),
+    ChordQuality.AUGMENTED_MAJOR_SEVENTH: (4, 8, 11),
 }
 LETTERS_ABOVE_ROOT = (2, 4, 6)  # third, fifth, seventh
 MIN_BASS_OCTAVE, MAX_BASS_OCTAVE = 2, 4

@@ -1,8 +1,8 @@
 """Consistency check of chord symbols against music21 (ADR 0006, decision 3).
 
 music21 is the reference only for this comparison; the analysis never calls it. Over the
-17071 identified windows of the 350 chorales (November 26, 2026, music21 10.5.2) 16086 give
-the same symbol once its notation is normalized, 985 cannot be named by music21 and none
+16472 identified windows of the 350 chorales (December 4, 2026, music21 10.5.2) 16151 give
+the same symbol once its notation is normalized, 321 cannot be named by music21 and none
 is named differently. These tests keep the check on a few chorales and on the chords of
 criterion 14.
 """
@@ -18,10 +18,11 @@ from aretz_texture.analysis.settings import NonChordToneSettings
 from aretz_texture.core.harmony import ChordIdentity, HarmonicWindow
 from aretz_texture.core.notation import SpelledPitch
 
-# music21 writes the half diminished seventh as `ø7`, the diminished seventh as `o7` and the
-# augmented triad as `+`, and flats as `-`; the project writes `m7b5`, `dim7`, `aug` and `b`.
-MUSIC21_NOTATION = (("-", "b"), ("ø7", "m7b5"), ("o7", "dim7"), ("+", "aug"))
-MAXIMUM_NAMES_WITHOUT_FIFTH = 3
+# music21 writes the half diminished seventh as `ø7`, the diminished seventh as `o7`, the
+# augmented major seventh as `+M7` and the augmented triad as `+`, and flats as `-`; the project
+# writes `m7b5`, `dim7`, `maj7#5`, `aug` and `b`. `+M7` goes before `+`, which it contains.
+MUSIC21_NOTATION = (("-", "b"), ("ø7", "m7b5"), ("o7", "dim7"), ("+M7", "maj7#5"), ("+", "aug"))
+NAMES_OF_A_SEVENTH_CHORD_WITHOUT_FIFTH = 3
 CHORALES = ("bach/bwv66.6", "bach/bwv269", "bach/bwv347", "bach/bwv320")
 
 
@@ -45,6 +46,8 @@ def music21_symbol(pitches: tuple[SpelledPitch, ...]) -> str | None:
         (("A4", "F4", "D4", "Bb3"), "Bbmaj7"),
         (("B3", "G3", "Eb3"), "Ebaug"),
         (("C#4", "Bb3", "G3", "E3"), "C#dim7/E"),
+        (("B4", "G#4", "E4", "C4"), "Cmaj7#5"),
+        (("G#4", "E4", "C4", "B3"), "Cmaj7#5/B"),
     ],
 )
 def test_the_chords_of_criterion_14_have_the_same_symbol_in_music21(
@@ -78,9 +81,11 @@ def test_music21_never_names_a_chorale_window_differently_from_the_project(
             named_differently.append(f"{window.span}: {ours.symbol()} against {theirs}")
 
     assert not named_differently
-    # music21 declines what has no fifth: a third alone, or a seventh chord with three names.
+    # music21 declines what has no fifth, which is only a seventh chord with three names now
+    # that a third alone is unidentified (ADR 0007, reading 8).
     assert all(
-        len(distinct_names(window)) <= MAXIMUM_NAMES_WITHOUT_FIFTH for window in unnamed_by_music21
+        len(distinct_names(window)) == NAMES_OF_A_SEVENTH_CHORD_WITHOUT_FIFTH
+        for window in unnamed_by_music21
     )
 
 

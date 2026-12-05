@@ -135,6 +135,7 @@ class ChordQuality(StrEnum):
     MINOR_SEVENTH = "minor-seventh"
     HALF_DIMINISHED_SEVENTH = "half-diminished"
     DIMINISHED_SEVENTH = "diminished-seventh"
+    AUGMENTED_MAJOR_SEVENTH = "augmented-major-seventh"
 
 
 # Chord symbol suffix of each quality, as music21 writes its figures (spec 003, section 3.5).
@@ -148,6 +149,7 @@ CHORD_SYMBOL_SUFFIXES: dict[ChordQuality, str] = {
     ChordQuality.MINOR_SEVENTH: "m7",
     ChordQuality.HALF_DIMINISHED_SEVENTH: "m7b5",
     ChordQuality.DIMINISHED_SEVENTH: "dim7",
+    ChordQuality.AUGMENTED_MAJOR_SEVENTH: "maj7#5",
 }
 SEVENTH_CHORD_QUALITIES = frozenset(
     {
@@ -156,6 +158,7 @@ SEVENTH_CHORD_QUALITIES = frozenset(
         ChordQuality.MINOR_SEVENTH,
         ChordQuality.HALF_DIMINISHED_SEVENTH,
         ChordQuality.DIMINISHED_SEVENTH,
+        ChordQuality.AUGMENTED_MAJOR_SEVENTH,
     }
 )
 LAST_TRIAD_INVERSION = 2
