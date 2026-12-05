@@ -12,7 +12,9 @@ from music21.layout import StaffGroup
 from aretz_texture.core.errors import UnsupportedScoreError
 from aretz_texture.core.grand_staff import GrandStaffLayout, Staff
 from aretz_texture.core.notation import EventPitch, GraceNote, NotatedVoice, NoteEvent, RestFermata
+from aretz_texture.core.reduction import ChordSymbolMark
 from aretz_texture.core.score import Bar, KeySignatureChange, Score, TimeSignatureChange
+from aretz_texture.render.chord_names import insert_chord_symbols
 from aretz_texture.render.rests import (
     BarRests,
     insert_rest,
@@ -26,7 +28,13 @@ STEM_DIRECTIONS = {1: "up", LOWER_VOICE_NUMBER: "down"}
 CLEFS = {Staff.UPPER: clef.TrebleClef, Staff.LOWER: clef.BassClef}
 
 
-def write_piano_score(score: Score, layout: GrandStaffLayout, output_path: Path) -> None:
+def write_piano_score(
+    score: Score,
+    layout: GrandStaffLayout,
+    output_path: Path,
+    *,
+    chord_names: tuple[ChordSymbolMark, ...] = (),
+) -> None:
     """Write a score of four parts as MusicXML for piano, on one grand staff.
 
     The grand staff carries no staff or instrument names (spec 001, decision 6).
@@ -35,23 +43,30 @@ def write_piano_score(score: Score, layout: GrandStaffLayout, output_path: Path)
         score: The score to write; `piano_layout` must have accepted it.
         layout: Where each part of the score is written.
         output_path: The MusicXML file to write; an existing file is overwritten.
+        chord_names: Chord symbols written as `<harmony>` above the upper staff, each at its
+            onset; none by default, so the score is written as it is.
 
     Raises:
         UnsupportedScoreError: A key signature change falls inside a note of both voices
             of a staff, where MusicXML cannot place it at its onset.
+        ValueError: A chord symbol lies outside the bars of the score.
         OSError: The file cannot be written.
     """
     music21_score = stream.Score()
-    music21_staves = [_build_staff(score, layout, staff) for staff in Staff]
+    music21_staves = [_build_staff(score, layout, staff, chord_names) for staff in Staff]
     for music21_staff in music21_staves:
         music21_score.insert(0, music21_staff)
     music21_score.insert(0, StaffGroup(music21_staves, symbol="brace"))
     music21_score.write("musicxml", fp=output_path)
 
 
-def _build_staff(score: Score, layout: GrandStaffLayout, staff: Staff) -> stream.PartStaff:
+def _build_staff(
+    score: Score, layout: GrandStaffLayout, staff: Staff, chord_names: tuple[ChordSymbolMark, ...]
+) -> stream.PartStaff:
     music21_staff = stream.PartStaff()
     measures = [_build_measure(score, layout, staff, bar) for bar in score.bars]
+    if staff is Staff.UPPER:
+        insert_chord_symbols(measures, score.bars, chord_names)
     for bar, measure in zip(score.bars, measures, strict=True):
         music21_staff.insert(bar.onset, measure)
     measures[0].insert(0, CLEFS[staff]())

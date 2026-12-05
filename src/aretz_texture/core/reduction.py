@@ -1,10 +1,12 @@
 """The reduced score: voiced chords and the four part score written from them (spec 003)."""
 
+from fractions import Fraction
 from itertools import pairwise
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from aretz_texture.core.harmony import ChordIdentity, ChordQuality, HarmonicEvent, PitchName
 from aretz_texture.core.notation import EventPitch, NotatedVoice, NoteEvent, SpelledPitch, TieType
 from aretz_texture.core.score import Bar, Part, Score
 from aretz_texture.core.texture import TimeSpan
@@ -112,3 +114,35 @@ def _tie_of_piece(index: int, last: int) -> TieType | None:
     if index == 0:
         return TieType.START
     return TieType.STOP if index == last else TieType.CONTINUE
+
+
+class ChordSymbolMark(BaseModel):
+    """A chord symbol to write above the upper staff at an onset."""
+
+    model_config = ConfigDict(frozen=True)
+
+    onset: Fraction
+    root: PitchName
+    quality: ChordQuality
+    bass: PitchName
+
+
+def chord_symbol_marks(events: tuple[HarmonicEvent, ...]) -> tuple[ChordSymbolMark, ...]:
+    """Return the chord symbols of the identified events, each at the onset of its event.
+
+    Args:
+        events: Harmonic events in order.
+
+    Returns:
+        One mark per event read as a chord; an unidentified sonority gets none.
+    """
+    return tuple(
+        ChordSymbolMark(
+            onset=event.span.onset,
+            root=event.reading.root,
+            quality=event.reading.quality,
+            bass=event.reading.bass,
+        )
+        for event in events
+        if isinstance(event.reading, ChordIdentity)
+    )
