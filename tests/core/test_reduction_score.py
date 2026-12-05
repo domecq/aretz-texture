@@ -115,6 +115,35 @@ def test_a_chord_over_three_bars_continues_the_tie_in_the_middle_bar() -> None:
     ]
 
 
+def test_a_duration_that_is_not_one_note_value_is_split_and_tied() -> None:
+    reduction = Reduction(
+        chords=(chord(Fraction(3, 4), 4, "G4", "D4", "B3", "G2"),), lowest_plane_part_number=4
+    )
+
+    reduced = reduction_score(reduction, source_of(4))
+
+    soprano = events_of(reduced, 1)
+    assert [(e.onset, e.duration) for e in soprano] == [
+        (Fraction(3, 4), Fraction(3)),
+        (Fraction(15, 4), Fraction(1, 4)),
+    ]
+    assert [e.pitches[0].tie for e in soprano] == [TieType.START, TieType.STOP]
+
+
+def test_dotted_and_double_dotted_durations_stay_in_one_piece() -> None:
+    reduction = Reduction(
+        chords=(
+            chord(0, Fraction(3, 2), "G4", "D4", "B3", "G2"),
+            chord(Fraction(3, 2), Fraction(13, 4), "G4", "D4", "B3", "G2"),
+        ),
+        lowest_plane_part_number=4,
+    )
+
+    reduced = reduction_score(reduction, source_of(4))
+
+    assert [e.duration for e in events_of(reduced, 1)] == [Fraction(3, 2), Fraction(7, 4)]
+
+
 def test_the_fermata_goes_on_every_sounding_voice_of_the_chord() -> None:
     reduction = Reduction(
         chords=(chord(0, 4, "G4", "D4", None, "G2", fermata=True),), lowest_plane_part_number=4

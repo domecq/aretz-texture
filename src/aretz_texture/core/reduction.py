@@ -49,6 +49,19 @@ class Reduction(BaseModel):
 
 VOICE_NAMES = ("soprano", "alto", "tenor", "bass")
 
+# Quarter lengths of the note values a reduction writes in one piece, longest first: from a
+# double whole note down to a sixty fourth, each plain, dotted or double dotted.
+NOTE_VALUES = tuple(
+    sorted(
+        {
+            Fraction(multiple) * Fraction(2) ** power
+            for multiple in (1, 3, 7)
+            for power in range(-4, 4)
+        },
+        reverse=True,
+    )
+)
+
 
 def reduction_score(reduction: Reduction, source: Score) -> Score:
     """Write a reduction as a score of four parts, one notated voice each.
@@ -56,8 +69,9 @@ def reduction_score(reduction: Reduction, source: Score) -> Score:
     The bars and time signatures are those of the source and the key signatures those of the
     part that holds the lowest plane (spec 003, decision 6). Every chord is attacked in every
     sounding voice, even when a voice keeps its pitch (harmonic rhythm), and a chord that
-    crosses a bar line is split there and tied. Durations are not split further, since the
-    piano writer writes any duration as tied note values (spec 003, section 7, item 5).
+    crosses a bar line is split there and tied, and so is a duration that is not one note value
+    (plain, dotted or double dotted), so that the file reads back as this score and not as a
+    score with the pieces music21 chooses (spec 003, section 3.7).
 
     Args:
         reduction: The voiced chords.
@@ -95,17 +109,40 @@ def _tied_pieces(
 ) -> list[NoteEvent]:
     cut_points = [bar.onset for bar in bars if voiced.span.onset < bar.onset < voiced.span.end]
     edges = [voiced.span.onset, *cut_points, voiced.span.end]
-    last = len(edges) - 2
+    pieces: list[tuple[Fraction, Fraction]] = []
+    for onset, end in pairwise(edges):
+        cursor = onset
+        for duration in _note_value_durations(end - onset):
+            pieces.append((cursor, duration))
+            cursor += duration
+    last = len(pieces) - 1
     return [
         NoteEvent(
             onset=onset,
-            duration=end - onset,
+            duration=duration,
             pitches=(EventPitch(pitch=pitch, tie=_tie_of_piece(index, last)),),
             # The fermata stays on the attack; a tied continuation does not repeat it.
             fermata=voiced.fermata and index == 0,
         )
-        for index, (onset, end) in enumerate(pairwise(edges))
+        for index, (onset, duration) in enumerate(pieces)
     ]
+
+
+def _note_value_durations(duration: Fraction) -> list[Fraction]:
+    """Split a duration into the longest writable note values, largest first.
+
+    A writable value is a power of two quarter lengths, plain, dotted or double dotted. A
+    duration that is not dyadic (a tuplet) is kept whole, since no such split exists.
+    """
+    if duration.denominator & (duration.denominator - 1):
+        return [duration]
+    values: list[Fraction] = []
+    remaining = duration
+    while remaining > 0:
+        value = next((v for v in NOTE_VALUES if v <= remaining), remaining)
+        values.append(value)
+        remaining -= value
+    return values
 
 
 def _tie_of_piece(index: int, last: int) -> TieType | None:
