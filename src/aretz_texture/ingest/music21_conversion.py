@@ -10,7 +10,7 @@ pitch of a divided event is kept. What the core model cannot represent raises
 from collections.abc import Iterable
 from fractions import Fraction
 
-from music21 import chord, duration, expressions, key, meter, note, stream
+from music21 import chord, duration, expressions, harmony, key, meter, note, stream
 from pydantic import ValidationError
 
 from aretz_texture.core.errors import UnsupportedScoreError
@@ -190,7 +190,7 @@ def _voice_containers(
 ) -> list[tuple[int, stream.Measure | stream.Voice]]:
     if not measure.hasVoices():
         return [(1, measure)]
-    for element in measure.notesAndRests:
+    for element in _timed_elements(measure):
         if not isinstance(element, note.Rest):
             message = f"bar {measure.number} has a note outside its voices"
             raise UnsupportedScoreError(message)
@@ -199,6 +199,13 @@ def _voice_containers(
             message = f"bar {measure.number} has a fermata on a rest outside its voices"
             raise UnsupportedScoreError(message)
     return list(enumerate(measure.voices, start=1))
+
+
+def _timed_elements(container: stream.Measure | stream.Voice) -> list[note.GeneralNote]:
+    # A chord symbol is a music21 chord, but it names a harmony and sounds nothing.
+    return [
+        element for element in container.notesAndRests if not isinstance(element, harmony.Harmony)
+    ]
 
 
 def read_voice_bar(
@@ -212,7 +219,7 @@ def read_voice_bar(
     grace_notes: list[GraceNote] = []
     rest_fermatas: list[RestFermata] = []
     timed_onsets: set[Fraction] = set()
-    for element in container.notesAndRests:
+    for element in _timed_elements(container):
         onset = container_onset + to_fraction(element.offset)
         if isinstance(element, note.Rest):
             timed_onsets.add(onset)
