@@ -3,7 +3,13 @@
 from collections.abc import Sequence
 from fractions import Fraction
 
-from aretz_texture.core.harmony import HarmonicWindow
+from aretz_texture.core.harmony import (
+    GranularityLevel,
+    HarmonicEvent,
+    HarmonicWindow,
+    PlaneNote,
+    UnidentifiedSonority,
+)
 from aretz_texture.core.notation import (
     STEP_NAMES,
     EventPitch,
@@ -21,7 +27,7 @@ from aretz_texture.core.score import (
     Score,
     TimeSignatureChange,
 )
-from aretz_texture.core.texture import TimeSpan
+from aretz_texture.core.texture import StreamReference, TimeSpan
 
 FOUR_FOUR = TimeSignatureChange(onset=Fraction(0), numerator=4, denominator=4)
 
@@ -131,4 +137,45 @@ def harmonic_window(
         plane_notes=(),
         non_chord_tones=(),
         fermata=False,
+    )
+
+
+def plane_event(
+    onset: Fraction | int,
+    end: Fraction | int,
+    *planes: str | None,
+    plane_count: int = 4,
+    fermata: bool = False,
+    phrase_number: int = 1,
+) -> HarmonicEvent:
+    """Return a level 1 event whose window has the plane notes given from plane 1; None skips one.
+
+    The chord tones are the plane notes, highest first. The note of plane `n` comes from part `n`.
+    """
+    plane_notes = tuple(
+        PlaneNote(
+            plane_number=number,
+            pitch=spelled_pitch(name),
+            stream=StreamReference(part_number=number, voice_number=1, part_name=None),
+        )
+        for number, name in enumerate(planes, start=1)
+        if name is not None
+    )
+    window = HarmonicWindow(
+        span=TimeSpan(onset=Fraction(onset), end=Fraction(end)),
+        phrase_number=phrase_number,
+        plane_count=plane_count,
+        chord_tones=tuple(
+            sorted((n.pitch for n in plane_notes), key=lambda p: p.highest_first_key())
+        ),
+        plane_notes=plane_notes,
+        non_chord_tones=(),
+        fermata=fermata,
+    )
+    return HarmonicEvent(
+        level=GranularityLevel.SURFACE,
+        span=window.span,
+        reading=UnidentifiedSonority(pitch_names=(), reason="built for a test"),
+        windows=(window,),
+        children=(),
     )
