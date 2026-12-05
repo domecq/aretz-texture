@@ -22,6 +22,14 @@ uv run aretz-texture piano bwv66.6 --output bwv66_6_piano.musicxml
 
 Parts 1 and 2 go on the upper staff and parts 3 and 4 on the lower staff, each keeping its own rhythm. Scores with another number of parts are read without loss but not yet placed on a grand staff, which needs the textural analysis of a later spec.
 
+Write the four voice reduction of a chorale of four planes, one chord per harmonic window, as a piano score with chord symbols above the upper staff:
+
+```
+uv run aretz-texture reduce bwv66.6 --output bwv66_6_reduction.musicxml
+```
+
+Chorales with a phrase of another number of planes are analyzed but not yet voiced; the command says which phrase and exits with 1.
+
 ## Documentation
 
 * [Architecture](docs/architecture.md)

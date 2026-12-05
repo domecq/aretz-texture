@@ -10,7 +10,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Alter** (`SpelledPitch.alter`): the number of semitones an accidental moves a note away from its natural step: -2 double flat, -1 flat, 0 natural, 1 sharp, 2 double sharp.
 
-**Alto**: the second voice from the top of the four voice harmonic reduction, chosen by analysis and voicing. It is never a part of the source, even one named Alto. Concept, not yet implemented.
+**Alto**: the second voice from the top of the four voice harmonic reduction, chosen by analysis and voicing. It is never a part of the source, even one named Alto. In spec 003 it takes the plane note of plane 2 (`VoicedChord.alto`).
 
 **Anticipation** (`NonChordToneKind.ANTICIPATION`): an unaccented non chord tone, short, approached by melodic step and followed in its voice by the same pitch at the next tactus onset, where it belongs to the next harmony (ADR 0007, reading 5). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
@@ -22,13 +22,13 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Bar** (`Bar`): a measure of the score, with the number shown in the score, its onset and its actual duration. The code says bar, never measure, except when naming music21 objects.
 
-**Bass**: the lowest voice of the four voice harmonic reduction, the actual bass chosen by analysis. It is never a part of the source, even one named Bass. Concept, not yet implemented.
+**Bass**: the lowest voice of the four voice harmonic reduction, the actual bass chosen by analysis. It is never a part of the source, even one named Bass. In spec 003 it takes the plane note of plane 4 (`VoicedChord.bass`), which is not always the lowest sounding pitch where another voice crosses below it.
 
 **Chord identity** (`ChordIdentity`): what a harmonic window is as a chord: its root, its chord quality, its bass as a pitch name and its inversion, found by stacking the spelled pitches of its chord tones in thirds (ADR 0007, reading 8). Defined by spec 003 (003b); the model is in `core/harmony.py` and the identification is in `analysis/chords.py` (`identify_chord`).
 
 **Chord quality** (`ChordQuality`): the kind of a chord by the sizes of its third, fifth and seventh above the root: major, minor, diminished or augmented triad, or dominant, major, minor, half diminished or diminished seventh chord. Its values are the MusicXML `<kind>` names. Defined by spec 003 (003b); the model is in `core/harmony.py`, and the sizes of the intervals that give each quality are the vocabulary of `analysis/chords.py`.
 
-**Chord symbol** (`ChordIdentity.symbol`, `ChordSymbolMark`): the name of a chord by its root, quality and bass, such as `G7/B`, written above the upper staff as a MusicXML `<harmony>` element; one of the two chord names of the reduction. The string is `ChordIdentity.symbol` (003b, ASCII: `G7/B`, `Bdim`, `F#m7b5`, `Bbmaj7`, `Ebaug`, `C#dim7/E`); the mark that writes it on the score comes in 003c. Defined by spec 003 (003b and 003c).
+**Chord symbol** (`ChordIdentity.symbol`, `ChordSymbolMark`): the name of a chord by its root, quality and bass, such as `G7/B`, written above the upper staff as a MusicXML `<harmony>` element; one of the two chord names of the reduction. The string is `ChordIdentity.symbol` (003b, ASCII: `G7/B`, `Bdim`, `F#m7b5`, `Bbmaj7`, `Ebaug`, `C#dim7/E`); the mark that writes it on the score is `ChordSymbolMark`, built by `chord_symbol_marks` in `core/reduction.py` and written by `render/chord_names.py` (003c). Defined by spec 003 (003b and 003c).
 
 **Chord tone**: a pitch sounding in a harmonic window that belongs to its harmony, that is, not removed as a non chord tone; a suspension's resolution takes the suspension's place from the tactus onset. Defined by spec 003 (003a); the removal and the replacement of a suspension are in `analysis/harmonic_segmentation.py`.
 
@@ -76,9 +76,9 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Harmonic event** (`HarmonicEvent`): a node of the tree of harmonic events: a time span, a granularity level, a reading (a chord identity or an unidentified sonority), the harmonic windows it covers and its children at the level below (architecture, section 4). Defined by spec 003 (003b); the model is in `core/harmony.py`. A level 1 event covers exactly one window and has no children (`analyze_surface_harmony` in `analysis/harmony.py`).
 
-**Harmonic reduction** (`Reduction`, `reduction_score`): the four voice chorale (soprano, alto, tenor, bass) that shows the harmonic structure supporting the texture, the product of the tool; the textural schema is its annex. In spec 003 it is a sequence of voiced chords at level 2, written on a grand staff with chord symbols and Roman numerals. Defined by spec 003 (003c); not yet implemented.
+**Harmonic reduction** (`Reduction`, `reduction_score`): the four voice chorale (soprano, alto, tenor, bass) that shows the harmonic structure supporting the texture, the product of the tool; the textural schema is its annex. In spec 003 it is a sequence of voiced chords, written on a grand staff with chord symbols and Roman numerals; slice 003c writes the level 1 events with chord symbols. Defined by spec 003 (003c); the model is in `core/reduction.py` and the score is written by `reduction_score`.
 
-**Harmonic rhythm**: the rhythm of the changes of harmony; as a rhythmic mode of the reduction (architecture, section 9), each chord is attacked once and lasts as long as its harmonic event. Defined by spec 003 (003c); not yet implemented.
+**Harmonic rhythm**: the rhythm of the changes of harmony; as a rhythmic mode of the reduction (architecture, section 9), each chord is attacked once, in every sounding voice even when a voice keeps its pitch, and lasts as long as its harmonic event. Defined by spec 003 (003c); written by `reduction_score` in `core/reduction.py`.
 
 **Harmonic window** (`HarmonicWindow`): a span of time over which a single harmony is considered to hold, the result of merging reduced verticalities in harmonic segmentation (architecture, section 3). In spec 003 a new window starts where a pitch class appears that the current window does not hold, or where its lowest chord tone changes pitch class; windows never cross a phrase (ADR 0007, reading 7). Each records its chord tones, the plane note of each plane and the non chord tones it removed. Defined by spec 003 (003a); the model is in `core/harmony.py` and the segmentation is in `analysis/harmonic_segmentation.py` (`segment_harmony`).
 
@@ -154,7 +154,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Silent phrase** (`SilentPhraseError`): a phrase in which no notated voice attacks, so it has no plane and no textural configuration; the analysis refuses it with a domain error. It does not occur in the corpus chorales. Defined by spec 002; raised by `analyze_texture`.
 
-**Soprano**: the highest voice of the four voice harmonic reduction, which takes the structural note of the melody chosen by analysis. It is never a part of the source, even one named Soprano. Concept, not yet implemented.
+**Soprano**: the highest voice of the four voice harmonic reduction, which takes the structural note of the melody chosen by analysis. It is never a part of the source, even one named Soprano. In spec 003 it takes the plane note of plane 1 (`VoicedChord.soprano`).
 
 **Sounding note** (`SoundingNote`): one pitch of a notated voice from its attack to the end of its tie chain, clipped to a phrase; the unit harmonic segmentation classifies. Defined by spec 003 (003a); the model is in `core/harmony.py` and the joining is in `analysis/sounding_notes.py` (`sounding_notes`).
 
@@ -178,7 +178,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Tactus span** (`tactus_spans`): one tactus on the bar grid, from a beat to the next. Spans tile each bar from its onset, except a pickup bar, which is tiled from its end so its spans fall on the last beats of a complete bar. Labels count tactus spans from 1 in the virtual complete bar, so the pickup of BWV 66.6 is "bar 0, tactus 4" and the second piece of a bar split in two continues the numbering of the first (`tactus_label`). Defined by spec 002; implemented in `analysis/metric_grid.py`.
 
-**Tenor**: the third voice from the top of the four voice harmonic reduction, chosen by analysis and voicing. It is never a part of the source, even one named Tenor. Concept, not yet implemented.
+**Tenor**: the third voice from the top of the four voice harmonic reduction, chosen by analysis and voicing. It is never a part of the source, even one named Tenor. In spec 003 it takes the plane note of plane 3 (`VoicedChord.tenor`).
 
 **Textural configuration** (`TexturalConfiguration`): the organization of the texture in a passage, characterized by the values of the five textural features (Fessel, 1996). Configurations form a tree: a `+P` configuration has two or more subordinate configurations, its planes, and a `-P` configuration is a leaf that groups one or more streams. Applying the analysis recursively gives global and partial configurations, the basis of the granularity levels. Defined by spec 002; implemented in `core/texture.py` and `render/textural_schema.py`.
 
@@ -194,12 +194,12 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Unidentified sonority** (`UnidentifiedSonority`): the reading of a harmonic window whose chord tones are outside the chord vocabulary, such as an augmented sixth chord or an open fifth, with the reason. A reading, not an error: it has no chord symbol and its Roman numeral is `?`. In the evaluation file it is written `?(C,C#)`, its pitch names separated by commas. Defined by spec 003 (003b); the model is in `core/harmony.py`.
 
-**Unsupported texture** (`UnsupportedTextureError`): a score that is analyzed and named but that voicing cannot reduce, because some phrase does not have exactly four planes (spec 003). Defined by spec 003 (003c); not yet implemented.
+**Unsupported texture** (`UnsupportedTextureError`): a score that is analyzed and named but that voicing cannot reduce, because some phrase does not have exactly four planes (spec 003). Defined by spec 003 (003c); raised by `voice_from_planes` in `voicing/planes.py` and explained with bar numbers by the `reduce` command.
 
 **Verticality**: everything sounding at one moment of the score across all notated voices; the starting point of harmonic segmentation (architecture, section 3).
 
 **Voice**: one of the four lines of the harmonic reduction (soprano, alto, tenor, bass), produced by voicing. Not to be confused with a notated voice of the source or with a line in Fessel's sense.
 
-**Voiced chord** (`VoicedChord`): one chord of the harmonic reduction: a time span, the pitch of each of the four voices or a rest, and whether it carries a fermata. Defined by spec 003 (003c); not yet implemented.
+**Voiced chord** (`VoicedChord`): one chord of the harmonic reduction: a time span, the pitch of each of the four voices or a rest, and whether it carries a fermata. Defined by spec 003 (003c); the model is in `core/reduction.py`.
 
 **Voicing**: the choice of which pitch each of the four voices of the harmonic reduction takes in a chord (architecture, section 7; package `voicing/`). In spec 003, for textures of four planes, each voice takes the plane note of one plane (`voice_from_planes`).
