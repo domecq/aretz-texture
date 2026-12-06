@@ -24,6 +24,7 @@ from aretz_texture.core.notation import (
     TieType,
 )
 from aretz_texture.core.score import (
+    UNTITLED,
     Bar,
     IngestedScore,
     KeySignatureChange,
@@ -31,19 +32,22 @@ from aretz_texture.core.score import (
     Score,
     TimeSignatureChange,
 )
+from aretz_texture.ingest.titles import is_file_name
 
 # Ties that music21 reads and the core model cannot represent.
 _UNSUPPORTED_TIE_TYPES = frozenset({"let-ring", "continue-let-ring"})
 
 
-def convert_score(source: stream.Score) -> IngestedScore:
+def convert_score(source: stream.Score, fallback_title: str = UNTITLED) -> IngestedScore:
     """Convert a music21 score into the core model.
 
     Args:
         source: A music21 score, as read from MusicXML.
+        fallback_title: The title when the metadata of the source holds no real title.
 
     Returns:
-        The core score with every part of the source, and whether the source had lyrics.
+        The core score with every part of the source, its title and composer, and whether
+        the source had lyrics.
 
     Raises:
         UnsupportedScoreError: The source parses but the core model cannot represent it.
@@ -53,7 +57,30 @@ def convert_score(source: stream.Score) -> IngestedScore:
     except ValidationError as error:
         message = f"the score breaks a structural rule of the core model: {error}"
         raise UnsupportedScoreError(message) from error
-    return IngestedScore(score=score, has_lyrics=_has_lyrics(source))
+    return IngestedScore(
+        score=score,
+        has_lyrics=_has_lyrics(source),
+        title=_metadata_title(source) or fallback_title,
+        composer=_metadata_composer(source),
+    )
+
+
+def _metadata_title(source: stream.Score) -> str | None:
+    if source.metadata is None:
+        return None
+    # Corpus chorales carry their file name as movement name, which is not a title.
+    candidates = (source.metadata.title, source.metadata.movementName)
+    for candidate in candidates:
+        if isinstance(candidate, str) and candidate.strip() and not is_file_name(candidate):
+            return candidate.strip()
+    return None
+
+
+def _metadata_composer(source: stream.Score) -> str | None:
+    if source.metadata is None:
+        return None
+    composer = source.metadata.composer
+    return composer.strip() if isinstance(composer, str) and composer.strip() else None
 
 
 def _convert_parts(parts: list[stream.Part]) -> Score:

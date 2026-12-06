@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from aretz_texture.core.notation import NotatedVoice
 
 QUARTER_LENGTHS_PER_WHOLE_NOTE = 4
+# The title of a score whose source names none and whose caller gives none.
+UNTITLED = "Untitled"
 
 
 class Bar(BaseModel):
@@ -129,9 +131,21 @@ class Score(BaseModel):
 
 
 class IngestedScore(BaseModel):
-    """A score read from a source, with what ingestion ignored."""
+    """A score read from a source, with its title and what ingestion ignored."""
 
     model_config = ConfigDict(frozen=True)
 
     score: Score
     has_lyrics: bool  # the source had lyrics, which this spec ignores
+    title: str = UNTITLED  # the title of the source, or a name made from its identifier
+    composer: str | None = None  # the composer in the metadata of the source, when it names one
+
+
+class ScoreHeading(BaseModel):
+    """The title, subtitle and composer written at the head of a score."""
+
+    model_config = ConfigDict(frozen=True)
+
+    title: str = UNTITLED
+    subtitle: str | None = None  # shown under the title; none repeats the title
+    composer: str | None = None

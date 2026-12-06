@@ -258,3 +258,38 @@ def test_the_script_entry_point_is_declared() -> None:
     pyproject = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text())
 
     assert pyproject["project"]["scripts"] == {"aretz-texture": "aretz_texture.cli:main"}
+
+
+def titles_of(path: Path) -> tuple[str | None, str | None, str | None]:
+    root = ElementTree.parse(path).getroot()
+    return (
+        root.findtext("work/work-title"),
+        root.findtext("movement-title"),
+        root.findtext("identification/creator[@type='composer']") or None,
+    )
+
+
+def test_reduce_command_writes_the_source_title_with_the_reduction_subtitle(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "reduction.musicxml"
+
+    main(["reduce", "bwv66.6", "--output", str(output)])
+
+    assert titles_of(output) == ("BWV 66.6", "Harmonic reduction", None)
+
+
+def test_reduce_command_writes_the_composer_when_the_source_has_one(tmp_path: Path) -> None:
+    output = tmp_path / "reduction.musicxml"
+
+    main(["reduce", "bach/bwv269", "--output", str(output)])
+
+    assert titles_of(output)[2] == "J.S. Bach"
+
+
+def test_piano_command_writes_the_source_title_only(tmp_path: Path) -> None:
+    output = tmp_path / "piano.musicxml"
+
+    main(["piano", "bach/bwv269", "--output", str(output)])
+
+    assert titles_of(output) == ("BWV 269", "BWV 269", "J.S. Bach")
