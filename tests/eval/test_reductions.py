@@ -8,8 +8,8 @@ from tests.analysis.harmony_scores import line
 from tests.core_builders import event, part_of, score_of
 from tests.corpus_scores import corpus_score, corpus_texture
 
-from aretz_texture.analysis.harmony import analyze_surface_harmony
-from aretz_texture.analysis.settings import NonChordToneSettings, TexturalAnalysisSettings
+from aretz_texture.analysis.harmony import analyze_harmony
+from aretz_texture.analysis.settings import HarmonicAnalysisSettings, TexturalAnalysisSettings
 from aretz_texture.analysis.texture import analyze_texture
 from aretz_texture.core.score import Score
 from aretz_texture.eval.reductions import corpus_reduction_lines, reduction_lines
@@ -19,13 +19,12 @@ EXPECTED_FILE = Path(__file__).parent / "expected_reductions.txt"
 PHRASE_COUNT = 2143
 NOT_VOICED_COUNT = 17
 FIRST_DIFFERENCES_REPORTED = 5
-SETTINGS = NonChordToneSettings()
+SETTINGS = HarmonicAnalysisSettings()
 
 
 def synthetic_lines(score: Score) -> tuple[str, ...]:
     texture = analyze_texture(score, TexturalAnalysisSettings())
-    events = analyze_surface_harmony(score, texture, SETTINGS)
-    return reduction_lines("synthetic", score, texture, events)
+    return reduction_lines("synthetic", score, analyze_harmony(score, texture, SETTINGS))
 
 
 def phrase_line(score: Score) -> str:
@@ -35,9 +34,7 @@ def phrase_line(score: Score) -> str:
 
 def corpus_lines(identifier: str) -> tuple[str, ...]:
     score, texture = corpus_score(identifier), corpus_texture(identifier)
-    return reduction_lines(
-        identifier, score, texture, analyze_surface_harmony(score, texture, SETTINGS)
-    )
+    return reduction_lines(identifier, score, analyze_harmony(score, texture, SETTINGS))
 
 
 def test_a_chord_on_the_beat_is_written_as_bar_dot_tactus_and_its_symbol() -> None:
@@ -48,7 +45,7 @@ def test_a_chord_on_the_beat_is_written_as_bar_dot_tactus_and_its_symbol() -> No
         bar_durations=(4,),
     )
 
-    assert phrase_line(score) == "synthetic: phrase 1, bars 1 to 1: 1.1 C | 1.3 Am/C"
+    assert phrase_line(score) == "synthetic: phrase 1, bars 1 to 1, C major: 1.1 C I | 1.3 Am/C vi6"
 
 
 def test_a_chord_off_the_beat_adds_the_quarter_lengths_after_the_tactus_onset() -> None:
@@ -59,7 +56,10 @@ def test_a_chord_off_the_beat_adds_the_quarter_lengths_after_the_tactus_onset() 
         bar_durations=(4,),
     )
 
-    assert phrase_line(score) == "synthetic: phrase 1, bars 1 to 1: 1.1 C | 1.2+1/2 Am/C"
+    assert (
+        phrase_line(score)
+        == "synthetic: phrase 1, bars 1 to 1, a minor: 1.1 C III | 1.2+1/2 Am/C i6"
+    )
 
 
 def test_an_unidentified_sonority_is_written_with_its_pitch_names() -> None:
@@ -67,14 +67,33 @@ def test_an_unidentified_sonority_is_written_with_its_pitch_names() -> None:
         part_of([event(0, 4, "C4")]), part_of([event(0, 4, "C#4")]), bar_durations=(4,)
     )
 
-    assert phrase_line(score) == "synthetic: phrase 1, bars 1 to 1: 1.1 ?(C,C#)"
+    assert phrase_line(score) == "synthetic: phrase 1, bars 1 to 1, c# minor: 1.1 ?(C,C#) ?(C,C#)"
 
 
-def test_bwv66_6_has_one_line_per_phrase_the_first_with_the_pickup_chord_on_tactus_4() -> None:
+def test_bwv66_6_has_a_line_per_phrase_the_first_with_its_key_and_the_pickup_chord() -> None:
     lines = corpus_lines("bach/bwv66.6")
 
     assert len(lines) == 6
-    assert lines[0].startswith("bach/bwv66.6: phrase 1, bars 0 to 1: 0.4 A | ")
+    assert lines[0].startswith(
+        "bach/bwv66.6: phrase 1, bars 0 to 1, A major: 0.4 A I | 1.1 F#m vi | "
+    )
+
+
+def test_a_chord_and_its_inversion_are_one_level_2_chord_in_the_line() -> None:
+    score = score_of(
+        part_of(line(("G4", 2), ("G4", 2))),
+        part_of(line(("E4", 2), ("C4", 2))),
+        part_of(line(("C3", 2), ("E3", 2))),
+        bar_durations=(4,),
+    )
+
+    assert phrase_line(score) == "synthetic: phrase 1, bars 1 to 1, C major: 1.1 C I"
+
+
+def test_every_phrase_of_bwv66_6_names_its_key_in_words() -> None:
+    keys = [line.split(", ")[2].split(":")[0] for line in corpus_lines("bach/bwv66.6")]
+
+    assert keys == ["A major", "E major", "C# major", "f# minor", "f# minor", "F# major"]
 
 
 def test_a_chorale_with_four_planes_in_every_phrase_has_no_not_voiced_line() -> None:
