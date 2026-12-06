@@ -5,11 +5,15 @@ from hypothesis import strategies as st
 from tests.strategies import scores
 
 from aretz_texture.analysis.harmonic_segmentation import segment_harmony
-from aretz_texture.analysis.harmony import analyze_surface_harmony
-from aretz_texture.analysis.settings import NonChordToneSettings, TexturalAnalysisSettings
+from aretz_texture.analysis.harmony import analyze_harmony, analyze_surface_harmony
+from aretz_texture.analysis.settings import (
+    HarmonicAnalysisSettings,
+    NonChordToneSettings,
+    TexturalAnalysisSettings,
+)
 from aretz_texture.analysis.texture import analyze_texture
 from aretz_texture.core.errors import SilentPhraseError
-from aretz_texture.core.harmony import HarmonicEvent
+from aretz_texture.core.harmony import HarmonicAnalysis, HarmonicEvent
 from aretz_texture.core.score import Score
 
 HEAVY_EXAMPLES = 50  # the examples of these properties analyze two scores each
@@ -57,3 +61,35 @@ def test_permuting_the_parts_does_not_change_the_readings_or_the_spans(
     assert [(event.span, event.reading) for event in surface_events(permuted)] == [
         (event.span, event.reading) for event in surface_events(score)
     ]
+
+
+def harmonic_analysis(score: Score) -> HarmonicAnalysis:
+    """Analyze the harmony of a score, discarding the generated ones without an attack."""
+    try:
+        texture = analyze_texture(score, TexturalAnalysisSettings())
+    except SilentPhraseError:
+        reject()
+    return analyze_harmony(score, texture, HarmonicAnalysisSettings())
+
+
+@given(scores())
+def test_two_runs_give_equal_harmonic_analyses(score: Score) -> None:
+    assert harmonic_analysis(score) == harmonic_analysis(score)
+
+
+@HEAVY_SETTINGS
+@given(st.data())
+def test_permuting_the_parts_does_not_change_the_keys_or_the_level_2_events(
+    data: st.DataObject,
+) -> None:
+    score = data.draw(scores())
+    order = data.draw(st.permutations(range(len(score.parts))))
+    permuted = score.model_copy(update={"parts": tuple(score.parts[index] for index in order)})
+
+    def summary(analysis: HarmonicAnalysis) -> list[object]:
+        return [
+            (phrase.key, [(event.span, event.reading) for event in phrase.events])
+            for phrase in analysis.phrases
+        ]
+
+    assert summary(harmonic_analysis(permuted)) == summary(harmonic_analysis(score))
