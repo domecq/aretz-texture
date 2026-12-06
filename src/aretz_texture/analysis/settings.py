@@ -131,6 +131,11 @@ class KeySettings(BaseModel):
         if len(profile) != PITCH_CLASS_COUNT or any(weight <= 0 for weight in profile):
             message = f"a key profile needs {PITCH_CLASS_COUNT} positive weights"
             raise ValueError(message)
+        # The key ranking is a correlation with the profile: equal weights have no variance,
+        # so they would rank no key and divide by zero (spec 003, section 3.6).
+        if len(set(profile)) == 1:
+            message = "a key profile needs at least two different weights"
+            raise ValueError(message)
         return profile
 
 

@@ -107,6 +107,13 @@ def test_a_profile_needs_twelve_positive_values() -> None:
         KeySettings(minor_profile=(Fraction(0), *(Fraction(1) for _ in range(11))))
 
 
+@pytest.mark.parametrize("field", ["major_profile", "minor_profile"])
+def test_a_profile_with_twelve_equal_weights_is_refused(field: str) -> None:
+    # A flat profile has no variance, so no key could be ranked against it (Codex, #33).
+    with pytest.raises(ValidationError, match="different weights"):
+        KeySettings.model_validate({field: tuple(Fraction(1) for _ in range(12))})
+
+
 def test_the_default_profiles_are_the_published_probe_tone_ratings() -> None:
     assert SETTINGS.major_profile[0] == Fraction("6.35")
     assert SETTINGS.minor_profile[3] == Fraction("5.38")
