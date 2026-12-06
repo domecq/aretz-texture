@@ -58,6 +58,8 @@ The **hierarchical tree of harmonic events** describes the harmony that the stra
 * hierarchical level and references to its children
 * traceability: which notes of the original score justify it
 
+Since spec 003 the tree of harmonic events exists for the chorales (`core/harmony.py`, built by `analysis/harmony.py`): one `PhraseHarmony` per phrase with its local key (found by key profile, `analysis/keys.py`) and its level 2 events, each holding its level 1 events as children and the harmonic windows it covers, which carry the structural note of each plane for the voicing.
+
 Each granularity level is a **cut of the trees**. Renderers consume the cut; they never recompute analysis. This separates analysis from presentation and allows adding modes or levels without touching the core.
 
 ## 5. Strata identification
@@ -90,6 +92,8 @@ The weights of the combination are configurable parameters, calibrated against t
 
 ## 7. Voice generation
 
+First version (spec 003): for textures of exactly four planes the four voices take the structural notes of the four planes, so the chorales come back with their own voice leading (`voicing/planes.py`); a level 2 event takes the notes of its first window. The cost based voicing below waits for textures without four lines.
+
 * Soprano takes the structural note of the melody in each window; bass takes the actual bass.
 * Alto and tenor are chosen among candidate voicings by minimizing a cost: stepwise motion, parallel fifths and octaves, doublings, spacing between voices.
 * Piano readability constraint: left hand takes bass and tenor, right hand takes alto and soprano, each hand within a reasonable span.
@@ -98,7 +102,7 @@ The weights of the combination are configurable parameters, calibrated against t
 ## 8. Granularity levels
 
 1. **Surface**: every verticality, without passing or neighbor tones.
-2. **Harmonic rhythm**: one chord per actual change of function. **First version.**
+2. **Harmonic rhythm**: one chord per actual change of function. **First version.** Spec 003 reads a change of function as a change of root or quality, inversion ignored, so I and I6 are one chord and V and V7 are two; `reduce --level 1` writes level 1 instead.
 3. **Prolongation**: chords that prolong another one are absorbed (for example, a neighboring V7 between two tonics).
 4. **Phrase**: functional skeleton (tonic, predominant, dominant, cadence).
 

@@ -134,6 +134,79 @@ def test_reduce_command_writes_the_reduction_of_a_corpus_chorale_with_chord_symb
     assert len(ElementTree.parse(output).getroot().findall("part/measure/harmony")) > 0
 
 
+def written_content(output: Path) -> tuple[list[str], list[str]]:
+    """Return the notes (step and octave, with tie marks) and the lyrics of a reduction file."""
+    root = ElementTree.parse(output).getroot()
+    notes = [
+        f"{note.findtext('pitch/step')}{note.findtext('pitch/octave')}{note.findtext('duration')}"
+        for note in root.findall("part/measure/note")
+    ]
+    lyrics = [text.text or "" for text in root.findall("part/measure/note/lyric/text")]
+    return notes, lyrics
+
+
+def reduce_to(tmp_path: Path, *options: str) -> Path:
+    output = tmp_path / "reduction.musicxml"
+    assert main(["reduce", "bwv66.6", "--output", str(output), *options]) == 0
+    return output
+
+
+def test_reduce_writes_level_2_by_default(tmp_path: Path) -> None:
+    default = written_content(reduce_to(tmp_path))
+    (tmp_path / "reduction.musicxml").unlink()
+
+    assert written_content(reduce_to(tmp_path, "--level", "2")) == default
+
+
+def test_reduce_level_1_writes_more_chords_than_level_2(tmp_path: Path) -> None:
+    level_1 = written_content(reduce_to(tmp_path, "--level", "1", "--names", "roman"))
+    level_2 = written_content(reduce_to(tmp_path, "--level", "2", "--names", "roman"))
+
+    assert len(level_1[1]) > len(level_2[1])
+    assert len(level_1[0]) > len(level_2[0])
+
+
+def test_reduce_names_default_to_both(tmp_path: Path) -> None:
+    output = reduce_to(tmp_path)
+
+    assert len(ElementTree.parse(output).getroot().findall("part/measure/harmony")) > 0
+    assert len(written_content(output)[1]) > 0
+
+
+@pytest.mark.parametrize(
+    ("names", "has_symbols", "has_lyrics"),
+    [
+        ("symbols", True, False),
+        ("roman", False, True),
+        ("both", True, True),
+        ("none", False, False),
+    ],
+)
+def test_reduce_names_select_symbols_numerals_both_or_none(
+    tmp_path: Path, names: str, has_symbols: bool, has_lyrics: bool
+) -> None:
+    output = reduce_to(tmp_path, "--names", names)
+
+    symbols = ElementTree.parse(output).getroot().findall("part/measure/harmony")
+    assert bool(symbols) is has_symbols
+    assert bool(written_content(output)[1]) is has_lyrics
+
+
+def test_reduce_first_numeral_carries_the_key_label(tmp_path: Path) -> None:
+    lyrics = written_content(reduce_to(tmp_path, "--names", "roman"))[1]
+
+    assert lyrics[0].startswith("A: ")
+    assert sum(": " in lyric for lyric in lyrics) == 5  # phrases 4 and 5 share f# minor
+
+
+def test_reduce_level_3_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as raised:
+        main(["reduce", "bwv66.6", "-o", "unused.musicxml", "--level", "3"])
+
+    assert raised.value.code == 2
+    assert "--level" in capsys.readouterr().err
+
+
 def test_reduce_command_overwrites_an_existing_output_file(tmp_path: Path) -> None:
     output = tmp_path / "reduction.musicxml"
     output.write_text("old content")

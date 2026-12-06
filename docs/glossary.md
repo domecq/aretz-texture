@@ -72,7 +72,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Grand staff** (`GrandStaffLayout`): the two staff system of piano music, an upper staff in treble clef for the right hand and a lower staff in bass clef for the left hand, joined by a brace. `PIANO_LAYOUT` places parts 1 and 2 in score order on the upper staff and parts 3 and 4 on the lower one.
 
-**Granularity level** (`GranularityLevel`): how coarse the harmonic reduction is: 1 surface (every harmonic window), 2 harmonic rhythm (one chord per change of function), 3 prolongation and 4 phrase (architecture, section 8). Each level is a cut of the tree of harmonic events. Spec 003 computes levels 1 and 2; 3 and 4 are reserved. Defined by spec 003 (003b and 003d); the enumeration is in `core/harmony.py`, level 1 is computed by `analyze_surface_harmony` and level 2 comes in 003d.
+**Granularity level** (`GranularityLevel`): how coarse the harmonic reduction is: 1 surface (every harmonic window), 2 harmonic rhythm (one chord per change of function), 3 prolongation and 4 phrase (architecture, section 8). Each level is a cut of the tree of harmonic events. Spec 003 computes levels 1 and 2; 3 and 4 are reserved. Defined by spec 003 (003b and 003d); the enumeration is in `core/harmony.py`, level 1 is computed by `analyze_surface_harmony`, level 2 by `merge_harmonic_rhythm`, and `HarmonicAnalysis.cut` gives either.
 
 **Harmonic event** (`HarmonicEvent`): a node of the tree of harmonic events: a time span, a granularity level, a reading (a chord identity or an unidentified sonority), the harmonic windows it covers and its children at the level below (architecture, section 4). Defined by spec 003 (003b); the model is in `core/harmony.py`. A level 1 event covers exactly one window and has no children (`analyze_surface_harmony` in `analysis/harmony.py`).
 
@@ -90,7 +90,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Inversion** (`ChordIdentity.inversion`): which member of a chord is its bass: 0 the root (root position), 1 the third, 2 the fifth, 3 the seventh. Defined by spec 003 (003b); computed in `analysis/chords.py`.
 
-**Key profile** (`KeySettings`): twelve weights saying how well each pitch class, counted from the tonic, fits a major or a minor key; spec 003 uses the probe tone ratings of Krumhansl and Kessler (1982) to find the local key. Defined by spec 003 (003d); not yet implemented.
+**Key profile** (`KeySettings`): twelve weights saying how well each pitch class, counted from the tonic, fits a major or a minor key; spec 003 uses the probe tone ratings of Krumhansl and Kessler (1982) to find the local key. Defined by spec 003 (003d); the weights are in `analysis/settings.py` and `phrase_key` in `analysis/keys.py` uses them.
 
 **Key signature** (`KeySignatureChange`): the sharps or flats written at the start of a staff, stored per part as a signed count of sharps (negative for flats) with the onset where it takes effect.
 
@@ -102,7 +102,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Lone third**: a harmonic window whose chord tones are a root and its third only, with neither fifth nor seventh, such as C E. It is an unidentified sonority with the reason "a lone third needs harmonic context", because only context tells C E as C major from an incomplete A minor (ADR 0007, reading 8; decided by Nico on December 4, 2026). Defined by spec 003 (003b); implemented in `analysis/chords.py`.
 
-**Local key** (`LocalKey`): the key, tonic and mode, in which the harmonic events of a passage are named as Roman numerals. In spec 003 there is one per phrase, the key whose key profile best correlates with the durations of the pitch classes of the phrase (ADR 0007, reading 9). Defined by spec 003 (003d); not yet implemented.
+**Local key** (`LocalKey`): the key, tonic and mode, in which the harmonic events of a passage are named as Roman numerals. In spec 003 there is one per phrase, the key whose key profile best correlates with the durations of the pitch classes of the phrase (ADR 0007, reading 9). Defined by spec 003 (003d); the model is in `core/harmony.py`. Its label is `A:` for A major and `f#:` for F sharp minor; in words, `f# minor`.
 
 **Melodic step**: a melodic interval of one or two semitones between adjacent notes of a voice, chromatic steps included and the augmented second excluded (`maximum_melodic_step_semitones`). Not to be confused with step, the letter name of a pitch. Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
@@ -144,7 +144,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Rest fermata** (`RestFermata`, `NotatedVoice.rest_fermatas`): a fermata written on a notated rest. Rests are otherwise not stored (silence is the time not covered by note events), so a rest that carries a fermata is kept with the onset and duration of the notated rest, always inside a gap between the events of its notated voice. The writers give it exactly that onset and duration and never split it.
 
-**Roman numeral** (`RomanNumeral`, `RomanNumeralMark`): the name of a chord by its degree in the local key, its quality (case and the marks `°`, `ø`, `+`, `M7`) and its inversion figure, such as `V65`; written as a lyric below the bass, because music21 does not export Roman numerals (ADR 0006, ADR 0007 reading 10). One of the two chord names of the reduction. Defined by spec 003 (003d); not yet implemented.
+**Roman numeral** (`RomanNumeral`, `RomanNumeralMark`): the name of a chord by its degree in the local key, its quality (case and the marks `°`, `ø`, `+`, `M7`, `+M7`) and its inversion figure, such as `V65`; written as a lyric below the bass, because music21 does not export Roman numerals (ADR 0006, ADR 0007 reading 10). One of the two chord names of the reduction. Defined by spec 003 (003d); `roman_numeral` is in `core/roman_numerals.py` and the marks are built by `chord_name_marks`.
 
 **Root** (`ChordIdentity.root`): the pitch name from which the other pitch names of a chord stack in thirds by letter name. Defined by spec 003 (003b); not yet implemented.
 

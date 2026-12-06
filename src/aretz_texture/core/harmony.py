@@ -8,7 +8,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from aretz_texture.core.notation import STEP_NAMES, SpelledPitch, StepName
-from aretz_texture.core.texture import StreamReference, TimeSpan
+from aretz_texture.core.texture import Phrase, StreamReference, TimeSpan
 
 
 class PitchName(BaseModel):
@@ -249,3 +249,73 @@ class HarmonicEvent(BaseModel):
             message = "a surface event has no children"
             raise ValueError(message)
         return self
+
+
+class Mode(StrEnum):
+    """The two modes of a local key."""
+
+    MAJOR = "major"
+    MINOR = "minor"
+
+
+class LocalKey(BaseModel):
+    """The key a phrase is heard in: a tonic and a mode."""
+
+    model_config = ConfigDict(frozen=True)
+
+    tonic: PitchName
+    mode: Mode
+
+    def label(self) -> str:
+        """Return the key label: "A:" for A major, "f#:" for F sharp minor."""
+        return f"{self._tonic_text()}:"
+
+    def words(self) -> str:
+        """Return the key in words, as the evaluation file writes it: "f# minor", "Bb major"."""
+        return f"{self._tonic_text()} {self.mode}"
+
+    def _tonic_text(self) -> str:
+        text = self.tonic.text()
+        return text.lower() if self.mode is Mode.MINOR else text
+
+
+class PhraseHarmony(BaseModel):
+    """The harmony of one phrase: its key and its level 2 events with their level 1 children."""
+
+    model_config = ConfigDict(frozen=True)
+
+    phrase: Phrase
+    key: LocalKey
+    events: tuple[HarmonicEvent, ...]  # level 2, each with its level 1 children
+
+
+class HarmonicAnalysis(BaseModel):
+    """The harmony of a score: one `PhraseHarmony` per phrase of its textural analysis."""
+
+    model_config = ConfigDict(frozen=True)
+
+    phrases: tuple[PhraseHarmony, ...]
+
+    def cut(self, level: GranularityLevel) -> tuple[HarmonicEvent, ...]:
+        """Return the events of one granularity level, in order, across all phrases.
+
+        Args:
+            level: `SURFACE` (1) for the windows, `HARMONIC_RHYTHM` (2) for the merged events.
+
+        Returns:
+            The events of the level.
+
+        Raises:
+            ValueError: The level is 3 or 4, which are not computed.
+        """
+        if level is GranularityLevel.HARMONIC_RHYTHM:
+            return tuple(event for phrase in self.phrases for event in phrase.events)
+        if level is GranularityLevel.SURFACE:
+            return tuple(
+                child
+                for phrase in self.phrases
+                for event in phrase.events
+                for child in event.children
+            )
+        message = f"granularity level {int(level)} is not computed; use 1 or 2"
+        raise ValueError(message)

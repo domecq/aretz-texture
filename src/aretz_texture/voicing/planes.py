@@ -10,7 +10,7 @@ VOICE_COUNT = 4
 
 
 def voice_from_planes(events: tuple[HarmonicEvent, ...]) -> Reduction:
-    """Voice each event with the plane notes of the first window it covers.
+    """Voice each event with the plane notes of the first window it covers, a level 2 event too.
 
     The soprano, alto, tenor and bass take the plane notes of planes 1 to 4, so the voices
     keep the lines of the source and the bass voice keeps the bass plane even where another
@@ -54,7 +54,8 @@ def _voice_event(event: HarmonicEvent) -> VoicedChord:
         alto=by_plane.get(2),
         tenor=by_plane.get(3),
         bass=by_plane.get(VOICE_COUNT),
-        fermata=window.fermata,
+        # A fermata closes a phrase, so in a merged event it is on the last window.
+        fermata=event.windows[-1].fermata,
     )
 
 

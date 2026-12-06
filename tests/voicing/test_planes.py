@@ -9,6 +9,8 @@ from tests.corpus_scores import corpus_score, corpus_texture
 from aretz_texture.analysis.harmony import analyze_surface_harmony
 from aretz_texture.analysis.settings import NonChordToneSettings
 from aretz_texture.core.errors import AretzTextureError, UnsupportedTextureError
+from aretz_texture.core.harmony import GranularityLevel, HarmonicEvent
+from aretz_texture.core.texture import TimeSpan
 from aretz_texture.voicing.planes import voice_from_planes
 
 
@@ -37,6 +39,24 @@ def test_the_fermata_of_the_window_goes_to_the_chord() -> None:
     events = (plane_event(0, 2, "G4", "D4", "B3", "G2", fermata=True),)
 
     assert voice_from_planes(events).chords[0].fermata
+
+
+def test_a_merged_event_takes_the_fermata_of_its_last_window_and_the_notes_of_its_first() -> None:
+    first = plane_event(0, 1, "G4", "D4", "B3", "G2")
+    last = plane_event(1, 3, "G4", "D4", "B3", "B2", fermata=True)
+    merged = HarmonicEvent(
+        level=GranularityLevel.HARMONIC_RHYTHM,
+        span=TimeSpan(onset=Fraction(0), end=Fraction(3)),
+        reading=first.reading,
+        windows=(*first.windows, *last.windows),
+        children=(first, last),
+    )
+
+    voiced = voice_from_planes((merged,)).chords[0]
+
+    assert voiced.fermata
+    assert voiced.bass == spelled_pitch("G2")
+    assert voiced.span.end == Fraction(3)
 
 
 def test_one_chord_per_event_in_order() -> None:
