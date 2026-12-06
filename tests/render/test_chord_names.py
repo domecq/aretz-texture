@@ -215,7 +215,7 @@ def test_a_numeral_outside_every_bar_is_refused(tmp_path: Path) -> None:
         )
 
 
-def test_a_numeral_where_no_voice_of_the_lower_staff_attacks_is_refused(tmp_path: Path) -> None:
+def test_a_numeral_where_no_voice_attacks_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="no note to carry"):
         write_piano_score(
             four_bars(), PIANO_LAYOUT, tmp_path / "piano.musicxml", chord_names=(roman(1, "I"),)
@@ -246,3 +246,18 @@ def test_the_file_with_numerals_reads_back_as_the_file_without_them(tmp_path: Pa
     assert read_grand_staff_file(with_numerals, PIANO_LAYOUT) == read_grand_staff_file(
         without, PIANO_LAYOUT
     )
+
+
+def test_the_numeral_goes_to_the_alto_when_bass_and_tenor_rest(tmp_path: Path) -> None:
+    path = tmp_path / "piano.musicxml"
+    score = score_of(
+        part_of([event(0, 4, "F4")]),
+        part_of([event(0, 4, "D4")]),
+        part_of([event(2, 2, "B3")]),
+        part_of([event(2, 2, "G2")]),
+        bar_durations=(4,),
+    )
+
+    write_piano_score(score, PIANO_LAYOUT, path, chord_names=(roman(0, "?"),))
+
+    assert lyrics_of(path) == [("D4", "?")]

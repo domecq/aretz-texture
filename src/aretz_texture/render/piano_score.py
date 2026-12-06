@@ -78,7 +78,12 @@ def write_piano_score(
         OSError: The file cannot be written.
     """
     music21_score = stream.Score()
-    music21_staves = [_build_staff(score, layout, staff, chord_names) for staff in Staff]
+    measures = {staff: _build_measures(score, layout, staff) for staff in Staff}
+    symbols = tuple(mark for mark in chord_names if isinstance(mark, ChordSymbolMark))
+    insert_chord_symbols(measures[Staff.UPPER], score.bars, symbols)
+    numerals = tuple(mark for mark in chord_names if isinstance(mark, RomanNumeralMark))
+    insert_roman_numerals(measures[Staff.LOWER], measures[Staff.UPPER], score.bars, numerals)
+    music21_staves = [_build_staff(score, staff, measures[staff]) for staff in Staff]
     for music21_staff in music21_staves:
         music21_score.insert(0, music21_staff)
     music21_score.insert(0, StaffGroup(music21_staves, symbol="brace"))
@@ -97,20 +102,12 @@ def _build_metadata(heading: ScoreHeading) -> metadata.Metadata:
     return music21_metadata
 
 
-def _build_staff(
-    score: Score,
-    layout: GrandStaffLayout,
-    staff: Staff,
-    chord_names: tuple[ChordSymbolMark | RomanNumeralMark, ...],
-) -> stream.PartStaff:
+def _build_measures(score: Score, layout: GrandStaffLayout, staff: Staff) -> list[stream.Measure]:
+    return [_build_measure(score, layout, staff, bar) for bar in score.bars]
+
+
+def _build_staff(score: Score, staff: Staff, measures: list[stream.Measure]) -> stream.PartStaff:
     music21_staff = stream.PartStaff()
-    measures = [_build_measure(score, layout, staff, bar) for bar in score.bars]
-    if staff is Staff.UPPER:
-        symbols = tuple(mark for mark in chord_names if isinstance(mark, ChordSymbolMark))
-        insert_chord_symbols(measures, score.bars, symbols)
-    else:
-        numerals = tuple(mark for mark in chord_names if isinstance(mark, RomanNumeralMark))
-        insert_roman_numerals(measures, score.bars, numerals)
     for bar, measure in zip(score.bars, measures, strict=True):
         music21_staff.insert(bar.onset, measure)
     measures[0].insert(0, CLEFS[staff]())
