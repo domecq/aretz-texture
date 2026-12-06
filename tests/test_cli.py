@@ -2,6 +2,7 @@
 
 import tomllib
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 from tests.core_builders import event, part_of, score_of
@@ -118,12 +119,77 @@ def test_piano_command_without_output_is_a_usage_error(
     assert "--output" in capsys.readouterr().err
 
 
-def test_reduce_is_not_a_subcommand_yet(capsys: pytest.CaptureFixture[str]) -> None:
+def test_reduce_command_writes_the_reduction_of_a_corpus_chorale_with_chord_symbols(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    output = tmp_path / "reduction.musicxml"
+
+    exit_code = main(["reduce", "bwv66.6", "--output", str(output)])
+
+    printed = capsys.readouterr()
+    assert exit_code == 0
+    assert printed.out == ""
+    assert printed.err == ""
+    assert len(parse_score(output).parts) == 2
+    assert len(ElementTree.parse(output).getroot().findall("part/measure/harmony")) > 0
+
+
+def test_reduce_command_overwrites_an_existing_output_file(tmp_path: Path) -> None:
+    output = tmp_path / "reduction.musicxml"
+    output.write_text("old content")
+
+    exit_code = main(["reduce", "bwv66.6", "-o", str(output)])
+
+    assert exit_code == 0
+    assert "old content" not in output.read_text()
+
+
+def test_reduce_command_refuses_a_five_plane_chorale_without_writing_a_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    output = tmp_path / "reduction.musicxml"
+
+    exit_code = main(["reduce", "bwv27.6", "--output", str(output)])
+
+    printed = capsys.readouterr()
+    assert exit_code == 1
+    assert "this version voices only phrases of four planes" in printed.err
+    assert "phrase 1 (bars 1 to 5) has 5 planes" in printed.err
+    assert printed.out == ""
+    assert not output.exists()
+
+
+def test_reduce_command_reports_an_unknown_source_on_standard_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    output = tmp_path / "reduction.musicxml"
+
+    exit_code = main(["reduce", "bwv0.0", "--output", str(output)])
+
+    printed = capsys.readouterr()
+    assert exit_code == 1
+    assert "bwv0.0" in printed.err
+    assert not output.exists()
+
+
+def test_reduce_command_says_that_lyrics_were_ignored(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    exit_code = main(["reduce", "bach/bwv269", "--output", str(tmp_path / "reduction.musicxml")])
+
+    printed = capsys.readouterr()
+    assert exit_code == 0
+    assert printed.out == "The lyrics of the source were ignored.\n"
+
+
+def test_reduce_command_without_output_is_a_usage_error(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     with pytest.raises(SystemExit) as raised:
-        main(["reduce", "bwv66.6", "--output", "out.musicxml"])
+        main(["reduce", "bwv66.6"])
 
     assert raised.value.code == 2
-    assert "reduce" in capsys.readouterr().err
+    assert "--output" in capsys.readouterr().err
 
 
 def test_schema_command_writes_one_block_per_phrase_of_a_corpus_chorale(

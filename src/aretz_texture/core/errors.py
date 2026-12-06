@@ -29,3 +29,19 @@ class GrandStaffMappingError(AretzTextureError):
 
 class SilentPhraseError(AretzTextureError):
     """A phrase has no attack, so it has no plane and no textural configuration."""
+
+
+class UnsupportedTextureError(AretzTextureError):
+    """A phrase has a number of planes that the reduction of this version cannot voice."""
+
+    def __init__(self, message: str, phrase_number: int, plane_count: int) -> None:
+        """Create the error.
+
+        Args:
+            message: What stops the voicing, naming the phrase and its plane count.
+            phrase_number: The first phrase that cannot be voiced, starting at 1.
+            plane_count: The planes of that phrase in the textural tree.
+        """
+        super().__init__(message)
+        self.phrase_number = phrase_number
+        self.plane_count = plane_count
