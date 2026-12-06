@@ -12,6 +12,7 @@ from aretz_texture.core.errors import AretzTextureError, UnsupportedTextureError
 from aretz_texture.core.grand_staff import piano_layout
 from aretz_texture.core.harmony import HarmonicEvent
 from aretz_texture.core.reduction import Reduction, chord_symbol_marks, reduction_score
+from aretz_texture.core.score import ScoreHeading
 from aretz_texture.core.texture import TexturalAnalysis
 from aretz_texture.ingest.sources import read_score
 from aretz_texture.render.piano_score import write_piano_score
@@ -20,6 +21,8 @@ from aretz_texture.voicing.planes import voice_from_planes
 
 SUCCESS_EXIT_CODE = 0
 DOMAIN_ERROR_EXIT_CODE = 1
+# Written as the movement title, under the title of the source, in the file of `reduce`.
+REDUCTION_SUBTITLE = "Harmonic reduction"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -93,7 +96,12 @@ def _run_piano(source: str, output_path: Path) -> int:
         ingested = read_score(source)
         # The layout is checked before writing, so a refused score leaves no file behind.
         layout = piano_layout(ingested.score)
-        write_piano_score(ingested.score, layout, output_path)
+        write_piano_score(
+            ingested.score,
+            layout,
+            output_path,
+            heading=ScoreHeading(title=ingested.title, composer=ingested.composer),
+        )
     except AretzTextureError as error:
         sys.stderr.write(f"{error}\n")
         return DOMAIN_ERROR_EXIT_CODE
@@ -111,7 +119,15 @@ def _run_reduce(source: str, output_path: Path) -> int:
         reduced = reduction_score(reduction, ingested.score)
         # The layout is checked before writing, so a refused score leaves no file behind.
         layout = piano_layout(reduced)
-        write_piano_score(reduced, layout, output_path, chord_names=chord_symbol_marks(events))
+        write_piano_score(
+            reduced,
+            layout,
+            output_path,
+            chord_names=chord_symbol_marks(events),
+            heading=ScoreHeading(
+                title=ingested.title, subtitle=REDUCTION_SUBTITLE, composer=ingested.composer
+            ),
+        )
     except AretzTextureError as error:
         sys.stderr.write(f"{error}\n")
         return DOMAIN_ERROR_EXIT_CODE

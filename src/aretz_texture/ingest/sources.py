@@ -11,6 +11,11 @@ from aretz_texture.core.grand_staff import GrandStaffLayout
 from aretz_texture.core.score import IngestedScore, Score
 from aretz_texture.ingest.grand_staff_reader import convert_grand_staff
 from aretz_texture.ingest.music21_conversion import convert_score
+from aretz_texture.ingest.titles import (
+    MUSICXML_SUFFIXES,
+    title_from_corpus_identifier,
+    title_from_path,
+)
 
 
 def read_score(source: str) -> IngestedScore:
@@ -21,13 +26,17 @@ def read_score(source: str) -> IngestedScore:
             `"bwv66.6"` or `"bach/bwv66.6"`.
 
     Returns:
-        The score with every part of the source.
+        The score with every part of the source, and its title and composer.
 
     Raises:
         UnparseableScoreError: The source is missing, is not MusicXML or is not a score.
         UnsupportedScoreError: The score parses but the core model cannot represent it.
     """
-    return convert_score(_parse_score(source))
+    path = Path(source)
+    fallback_title = (
+        title_from_path(path) if path.is_file() else title_from_corpus_identifier(source)
+    )
+    return convert_score(_parse_score(source), fallback_title=fallback_title)
 
 
 def read_grand_staff_file(path: Path, layout: GrandStaffLayout) -> Score:
@@ -53,11 +62,6 @@ def _parse_score(source: str) -> stream.Score:
         message = f"{source!r} is not a score"
         raise UnparseableScoreError(message)
     return parsed
-
-
-# Uncompressed and compressed MusicXML. Other formats music21 can read, such as MIDI,
-# carry no source spelling or notation, so they are not accepted as input.
-MUSICXML_SUFFIXES = frozenset({".musicxml", ".xml", ".mxl"})
 
 
 def _parse(source: str) -> object:

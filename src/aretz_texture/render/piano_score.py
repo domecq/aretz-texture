@@ -6,14 +6,32 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
-from music21 import chord, clef, duration, expressions, key, meter, note, pitch, stream, tie
+from music21 import (
+    chord,
+    clef,
+    duration,
+    expressions,
+    key,
+    metadata,
+    meter,
+    note,
+    pitch,
+    stream,
+    tie,
+)
 from music21.layout import StaffGroup
 
 from aretz_texture.core.errors import UnsupportedScoreError
 from aretz_texture.core.grand_staff import GrandStaffLayout, Staff
 from aretz_texture.core.notation import EventPitch, GraceNote, NotatedVoice, NoteEvent, RestFermata
 from aretz_texture.core.reduction import ChordSymbolMark
-from aretz_texture.core.score import Bar, KeySignatureChange, Score, TimeSignatureChange
+from aretz_texture.core.score import (
+    Bar,
+    KeySignatureChange,
+    Score,
+    ScoreHeading,
+    TimeSignatureChange,
+)
 from aretz_texture.render.chord_names import insert_chord_symbols
 from aretz_texture.render.rests import (
     BarRests,
@@ -34,6 +52,7 @@ def write_piano_score(
     output_path: Path,
     *,
     chord_names: tuple[ChordSymbolMark, ...] = (),
+    heading: ScoreHeading | None = None,
 ) -> None:
     """Write a score of four parts as MusicXML for piano, on one grand staff.
 
@@ -45,6 +64,10 @@ def write_piano_score(
         output_path: The MusicXML file to write; an existing file is overwritten.
         chord_names: Chord symbols written as `<harmony>` above the upper staff, each at its
             onset; none by default, so the score is written as it is.
+        heading: The title, written as the work title and, without a subtitle, as the movement
+            title; the subtitle, written as the movement title, which Sibelius shows under the
+            title; and the composer. Without a heading music21 would write its own default
+            title.
 
     Raises:
         UnsupportedScoreError: A key signature change falls inside a note of both voices
@@ -57,7 +80,19 @@ def write_piano_score(
     for music21_staff in music21_staves:
         music21_score.insert(0, music21_staff)
     music21_score.insert(0, StaffGroup(music21_staves, symbol="brace"))
+    music21_score.metadata = _build_metadata(heading or ScoreHeading())
     music21_score.write("musicxml", fp=output_path)
+
+
+def _build_metadata(heading: ScoreHeading) -> metadata.Metadata:
+    music21_metadata = metadata.Metadata()
+    music21_metadata.title = heading.title
+    music21_metadata.movementName = (
+        heading.subtitle if heading.subtitle is not None else heading.title
+    )
+    # Without a composer music21 writes its own name as the composer; an empty one writes none.
+    music21_metadata.composer = heading.composer or ""
+    return music21_metadata
 
 
 def _build_staff(
