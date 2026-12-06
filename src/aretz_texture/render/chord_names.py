@@ -1,12 +1,17 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 # See ADR 0003: music21 is untyped; this module is the boundary.
-"""Chord symbols as music21 `ChordSymbol` objects, so the exporter writes `<harmony>`."""
+"""Chord names for the exporter: `ChordSymbol` objects for `<harmony>`, Roman numerals as lyrics."""
 
-from music21 import harmony, stream
+from fractions import Fraction
+
+from music21 import harmony, note, stream
 
 from aretz_texture.core.harmony import PitchName
-from aretz_texture.core.reduction import ChordSymbolMark
+from aretz_texture.core.reduction import ChordSymbolMark, RomanNumeralMark
 from aretz_texture.core.score import Bar
+
+BASS_VOICE_ID = "2"  # staff voice 2 of the lower staff
+TENOR_VOICE_ID = "1"
 
 
 def insert_chord_symbols(
@@ -27,15 +32,52 @@ def insert_chord_symbols(
         ValueError: A mark lies outside every bar.
     """
     for mark in marks:
-        index = _bar_index(bars, mark)
+        index = _bar_index(bars, mark.onset, "the chord symbol")
         measures[index].insert(mark.onset - bars[index].onset, _build_symbol(mark))
 
 
-def _bar_index(bars: tuple[Bar, ...], mark: ChordSymbolMark) -> int:
+def insert_roman_numerals(
+    measures: list[stream.Measure], bars: tuple[Bar, ...], marks: tuple[RomanNumeralMark, ...]
+) -> None:
+    """Write each Roman numeral as a lyric on the bass note that is attacked at its onset.
+
+    music21 drops `RomanNumeral` objects on export, so the numeral is a lyric, which sits
+    below the staff, aligns with the note and is edited as text in Sibelius (spec 003,
+    section 3.8). The bass is staff voice 2 of the lower staff; when it rests at that onset,
+    the numeral goes to voice 1, the tenor.
+
+    Args:
+        measures: The measures of the lower staff, one per bar.
+        bars: The bars of the score, in the order of the measures.
+        marks: The numerals to write.
+
+    Raises:
+        ValueError: A mark lies outside every bar, or no note of the lower staff is attacked
+            at its onset.
+    """
+    for mark in marks:
+        index = _bar_index(bars, mark.onset, f"the Roman numeral {mark.text!r}")
+        carrier = _carrier_note(measures[index], mark.onset - bars[index].onset)
+        if carrier is None:
+            message = f"no note to carry the Roman numeral {mark.text!r} at onset {mark.onset}"
+            raise ValueError(message)
+        carrier.addLyric(mark.text, applyRaw=True)
+
+
+def _carrier_note(measure: stream.Measure, offset: Fraction) -> note.GeneralNote | None:
+    for voice_id in (BASS_VOICE_ID, TENOR_VOICE_ID):
+        voice = next(voice for voice in measure.voices if voice.id == voice_id)
+        attacked = [element for element in voice.notes if element.offset == offset]
+        if attacked:
+            return attacked[0]
+    return None
+
+
+def _bar_index(bars: tuple[Bar, ...], onset: Fraction, subject: str) -> int:
     for index, bar in enumerate(bars):
-        if bar.onset <= mark.onset < bar.onset + bar.duration:
+        if bar.onset <= onset < bar.onset + bar.duration:
             return index
-    message = f"the chord symbol at onset {mark.onset} lies outside the bars of the score"
+    message = f"{subject} at onset {onset} lies outside the bars of the score"
     raise ValueError(message)
 
 

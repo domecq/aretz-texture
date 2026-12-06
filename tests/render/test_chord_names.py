@@ -11,7 +11,7 @@ from tests.music21_builders import parse_score
 
 from aretz_texture.core.grand_staff import PIANO_LAYOUT
 from aretz_texture.core.harmony import ChordQuality, PitchName
-from aretz_texture.core.reduction import ChordSymbolMark
+from aretz_texture.core.reduction import ChordSymbolMark, RomanNumeralMark
 from aretz_texture.core.score import Score
 from aretz_texture.ingest.sources import read_grand_staff_file
 from aretz_texture.render.piano_score import write_piano_score
@@ -145,3 +145,104 @@ def test_the_reader_ignores_the_symbols(tmp_path: Path) -> None:
     assert [part.voices[0].events for part in read_back.parts] == [
         part.voices[0].events for part in score.parts
     ]
+
+
+def roman(onset: int | Fraction, text: str) -> RomanNumeralMark:
+    return RomanNumeralMark(onset=Fraction(onset), text=text)
+
+
+def lyrics_of(path: Path) -> list[tuple[str, str]]:
+    """Return the (pitch, lyric text) of every lyric, with the staff it is written in."""
+    notes = ElementTree.parse(path).getroot().findall("part/measure/note")
+    return [
+        (
+            f"{note.findtext('pitch/step')}{note.findtext('pitch/octave')}",
+            "".join(text.text or "" for text in note.findall("lyric/text")),
+        )
+        for note in notes
+        if note.find("lyric") is not None
+    ]
+
+
+def test_a_roman_numeral_is_a_lyric_on_the_bass_note_at_its_onset(tmp_path: Path) -> None:
+    path = tmp_path / "piano.musicxml"
+
+    write_piano_score(four_bars(), PIANO_LAYOUT, path, chord_names=(roman(0, "V65"),))
+
+    assert lyrics_of(path) == [("G2", "V65")]
+
+
+def test_the_lyric_is_on_staff_2_voice_2_and_no_harmony_is_written(tmp_path: Path) -> None:
+    path = tmp_path / "piano.musicxml"
+
+    write_piano_score(four_bars(), PIANO_LAYOUT, path, chord_names=(roman(0, "V65"),))
+
+    (lyric_note,) = [
+        note
+        for note in ElementTree.parse(path).getroot().findall("part/measure/note")
+        if note.find("lyric") is not None
+    ]
+    assert (lyric_note.findtext("staff"), lyric_note.findtext("voice")) == ("2", "2")
+    assert harmonies_of(path) == []
+
+
+def test_a_key_label_and_the_marks_of_a_numeral_are_kept_in_the_lyric(tmp_path: Path) -> None:
+    path = tmp_path / "piano.musicxml"
+    text = "f#: vii°7"
+
+    write_piano_score(four_bars(), PIANO_LAYOUT, path, chord_names=(roman(4, text),))
+
+    assert lyrics_of(path) == [("G2", text)]
+
+
+def test_symbols_and_numerals_are_written_together(tmp_path: Path) -> None:
+    path = tmp_path / "piano.musicxml"
+    chord_names = (
+        mark(0, name("G"), ChordQuality.DOMINANT_SEVENTH, name("B")),
+        roman(0, "V65"),
+    )
+
+    write_piano_score(four_bars(), PIANO_LAYOUT, path, chord_names=chord_names)
+
+    assert len(harmonies_of(path)) == 1
+    assert lyrics_of(path) == [("G2", "V65")]
+
+
+def test_a_numeral_outside_every_bar_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="outside the bars"):
+        write_piano_score(
+            four_bars(), PIANO_LAYOUT, tmp_path / "piano.musicxml", chord_names=(roman(99, "I"),)
+        )
+
+
+def test_a_numeral_where_no_voice_of_the_lower_staff_attacks_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="no note to carry"):
+        write_piano_score(
+            four_bars(), PIANO_LAYOUT, tmp_path / "piano.musicxml", chord_names=(roman(1, "I"),)
+        )
+
+
+def test_the_numeral_goes_to_the_tenor_when_the_bass_rests(tmp_path: Path) -> None:
+    path = tmp_path / "piano.musicxml"
+    score = score_of(
+        part_of([event(0, 4, "F4")]),
+        part_of([event(0, 4, "D4")]),
+        part_of([event(0, 4, "B3")]),
+        part_of([event(2, 2, "G2")]),
+        bar_durations=(4,),
+    )
+
+    write_piano_score(score, PIANO_LAYOUT, path, chord_names=(roman(0, "V6"),))
+
+    assert lyrics_of(path) == [("B3", "V6")]
+
+
+def test_the_file_with_numerals_reads_back_as_the_file_without_them(tmp_path: Path) -> None:
+    with_numerals, without = tmp_path / "with.musicxml", tmp_path / "without.musicxml"
+
+    write_piano_score(four_bars(), PIANO_LAYOUT, with_numerals, chord_names=(roman(0, "V65"),))
+    write_piano_score(four_bars(), PIANO_LAYOUT, without)
+
+    assert read_grand_staff_file(with_numerals, PIANO_LAYOUT) == read_grand_staff_file(
+        without, PIANO_LAYOUT
+    )

@@ -24,7 +24,7 @@ from music21.layout import StaffGroup
 from aretz_texture.core.errors import UnsupportedScoreError
 from aretz_texture.core.grand_staff import GrandStaffLayout, Staff
 from aretz_texture.core.notation import EventPitch, GraceNote, NotatedVoice, NoteEvent, RestFermata
-from aretz_texture.core.reduction import ChordSymbolMark
+from aretz_texture.core.reduction import ChordSymbolMark, RomanNumeralMark
 from aretz_texture.core.score import (
     Bar,
     KeySignatureChange,
@@ -32,7 +32,7 @@ from aretz_texture.core.score import (
     ScoreHeading,
     TimeSignatureChange,
 )
-from aretz_texture.render.chord_names import insert_chord_symbols
+from aretz_texture.render.chord_names import insert_chord_symbols, insert_roman_numerals
 from aretz_texture.render.rests import (
     BarRests,
     insert_rest,
@@ -51,7 +51,7 @@ def write_piano_score(
     layout: GrandStaffLayout,
     output_path: Path,
     *,
-    chord_names: tuple[ChordSymbolMark, ...] = (),
+    chord_names: tuple[ChordSymbolMark | RomanNumeralMark, ...] = (),
     heading: ScoreHeading | None = None,
 ) -> None:
     """Write a score of four parts as MusicXML for piano, on one grand staff.
@@ -62,8 +62,9 @@ def write_piano_score(
         score: The score to write; `piano_layout` must have accepted it.
         layout: Where each part of the score is written.
         output_path: The MusicXML file to write; an existing file is overwritten.
-        chord_names: Chord symbols written as `<harmony>` above the upper staff, each at its
-            onset; none by default, so the score is written as it is.
+        chord_names: Chord symbols, written as `<harmony>` above the upper staff, and Roman
+            numerals, written as lyrics on the bass, each at its onset; none by default, so the
+            score is written as it is.
         heading: The title, written as the work title and, without a subtitle, as the movement
             title; the subtitle, written as the movement title, which Sibelius shows under the
             title; and the composer. Without a heading music21 would write its own default
@@ -72,7 +73,8 @@ def write_piano_score(
     Raises:
         UnsupportedScoreError: A key signature change falls inside a note of both voices
             of a staff, where MusicXML cannot place it at its onset.
-        ValueError: A chord symbol lies outside the bars of the score.
+        ValueError: A chord name lies outside the bars of the score, or a Roman numeral falls
+            where no note of the lower staff is attacked.
         OSError: The file cannot be written.
     """
     music21_score = stream.Score()
@@ -96,12 +98,19 @@ def _build_metadata(heading: ScoreHeading) -> metadata.Metadata:
 
 
 def _build_staff(
-    score: Score, layout: GrandStaffLayout, staff: Staff, chord_names: tuple[ChordSymbolMark, ...]
+    score: Score,
+    layout: GrandStaffLayout,
+    staff: Staff,
+    chord_names: tuple[ChordSymbolMark | RomanNumeralMark, ...],
 ) -> stream.PartStaff:
     music21_staff = stream.PartStaff()
     measures = [_build_measure(score, layout, staff, bar) for bar in score.bars]
     if staff is Staff.UPPER:
-        insert_chord_symbols(measures, score.bars, chord_names)
+        symbols = tuple(mark for mark in chord_names if isinstance(mark, ChordSymbolMark))
+        insert_chord_symbols(measures, score.bars, symbols)
+    else:
+        numerals = tuple(mark for mark in chord_names if isinstance(mark, RomanNumeralMark))
+        insert_roman_numerals(measures, score.bars, numerals)
     for bar, measure in zip(score.bars, measures, strict=True):
         music21_staff.insert(bar.onset, measure)
     measures[0].insert(0, CLEFS[staff]())
