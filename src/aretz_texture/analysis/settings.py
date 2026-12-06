@@ -7,7 +7,7 @@ configuration. Defaults are provisional and change only through spec 002 or an A
 from fractions import Fraction
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # Bounds checked when settings are built, the configuration boundary of AGENTS.md: an out of
 # range threshold would otherwise change the analysis silently (a proportion above 1 fuses
@@ -74,6 +74,73 @@ class NonChordToneSettings(BaseModel):
     # Semitones, from 1 to 3. Largest melodic interval heard as a step; 2 keeps the
     # augmented second (3 semitones) a leap.
     maximum_melodic_step_semitones: Annotated[int, Field(ge=1, le=3)] = 2
+
+
+# Probe tone ratings of Krumhansl and Kessler (1982), from the tonic up by semitone, as exact
+# decimal fractions so that no float enters the analysis.
+KRUMHANSL_KESSLER_MAJOR = tuple(
+    Fraction(rating)
+    for rating in (
+        "6.35",
+        "2.23",
+        "3.48",
+        "2.33",
+        "4.38",
+        "4.09",
+        "2.52",
+        "5.19",
+        "2.39",
+        "3.66",
+        "2.29",
+        "2.88",
+    )
+)
+KRUMHANSL_KESSLER_MINOR = tuple(
+    Fraction(rating)
+    for rating in (
+        "6.33",
+        "2.68",
+        "3.52",
+        "5.38",
+        "2.60",
+        "3.53",
+        "2.54",
+        "4.75",
+        "3.98",
+        "2.69",
+        "3.34",
+        "3.17",
+    )
+)
+PITCH_CLASS_COUNT = 12
+
+
+class KeySettings(BaseModel):
+    """Settings of the finding of the local key of a phrase (spec 003, section 3.6)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    # Unitless weights per pitch class from the tonic: how well each degree fits a major key.
+    major_profile: tuple[Fraction, ...] = KRUMHANSL_KESSLER_MAJOR
+    # The same for minor keys.
+    minor_profile: tuple[Fraction, ...] = KRUMHANSL_KESSLER_MINOR
+
+    @field_validator("major_profile", "minor_profile")
+    @classmethod
+    def _check_twelve_positive_weights(cls, profile: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        if len(profile) != PITCH_CLASS_COUNT or any(weight <= 0 for weight in profile):
+            message = f"a key profile needs {PITCH_CLASS_COUNT} positive weights"
+            raise ValueError(message)
+        return profile
+
+
+class HarmonicAnalysisSettings(BaseModel):
+    """All settings of the harmonic analysis."""
+
+    model_config = ConfigDict(frozen=True)
+
+    non_chord_tones: NonChordToneSettings = Field(default_factory=NonChordToneSettings)
+    keys: KeySettings = Field(default_factory=KeySettings)
 
 
 class TexturalAnalysisSettings(BaseModel):
