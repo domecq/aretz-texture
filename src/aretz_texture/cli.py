@@ -5,13 +5,18 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from aretz_texture.analysis.harmony import analyze_surface_harmony
-from aretz_texture.analysis.settings import NonChordToneSettings, TexturalAnalysisSettings
+from aretz_texture.analysis.harmony import analyze_harmony
+from aretz_texture.analysis.settings import HarmonicAnalysisSettings, TexturalAnalysisSettings
 from aretz_texture.analysis.texture import analyze_texture
 from aretz_texture.core.errors import AretzTextureError, UnsupportedTextureError
 from aretz_texture.core.grand_staff import piano_layout
-from aretz_texture.core.harmony import HarmonicEvent
-from aretz_texture.core.reduction import Reduction, chord_symbol_marks, reduction_score
+from aretz_texture.core.harmony import GranularityLevel, HarmonicEvent
+from aretz_texture.core.reduction import (
+    ChordNameSelection,
+    Reduction,
+    chord_name_marks,
+    reduction_score,
+)
 from aretz_texture.core.score import ScoreHeading
 from aretz_texture.core.texture import TexturalAnalysis
 from aretz_texture.ingest.sources import read_score
@@ -39,7 +44,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments.command == "schema":
         return _run_schema(arguments.source, explain=arguments.explain)
     if arguments.command == "reduce":
-        return _run_reduce(arguments.source, Path(arguments.output))
+        return _run_reduce(
+            arguments.source,
+            Path(arguments.output),
+            GranularityLevel(arguments.level),
+            ChordNameSelection(arguments.names),
+        )
     return _run_piano(arguments.source, Path(arguments.output))
 
 
@@ -66,13 +76,29 @@ def _build_parser() -> argparse.ArgumentParser:
         help="write the four voice reduction of a chorale as a MusicXML piano score",
         description=(
             "Reduce the harmony of a chorale of four planes to four voices, one chord per "
-            "harmonic window, and write it as a MusicXML piano grand staff with chord symbols "
-            "above the upper staff."
+            "change of harmony (level 2) or per harmonic window (level 1), and write it as a "
+            "MusicXML piano grand staff with chord symbols above the upper staff and Roman "
+            "numerals below the bass."
         ),
     )
     reduce.add_argument("source", help="a MusicXML file path or a music21 corpus identifier")
     reduce.add_argument(
         "--output", "-o", required=True, help="the MusicXML file to write; overwritten if present"
+    )
+    reduce.add_argument(
+        "--level",
+        type=int,
+        choices=[int(GranularityLevel.SURFACE), int(GranularityLevel.HARMONIC_RHYTHM)],
+        default=int(GranularityLevel.HARMONIC_RHYTHM),
+        help="1: one chord per harmonic window, the chorale almost as written; "
+        "2: one chord per change of harmony (default)",
+    )
+    reduce.add_argument(
+        "--names",
+        choices=[selection.value for selection in ChordNameSelection],
+        default=ChordNameSelection.BOTH.value,
+        help="chord names to write: chord symbols above, Roman numerals below, both (default) "
+        "or none",
     )
     schema = commands.add_parser(
         "schema",
@@ -110,20 +136,24 @@ def _run_piano(source: str, output_path: Path) -> int:
     return SUCCESS_EXIT_CODE
 
 
-def _run_reduce(source: str, output_path: Path) -> int:
+def _run_reduce(
+    source: str, output_path: Path, level: GranularityLevel, names: ChordNameSelection
+) -> int:
     try:
         ingested = read_score(source)
         texture = analyze_texture(ingested.score, TexturalAnalysisSettings())
-        events = analyze_surface_harmony(ingested.score, texture, NonChordToneSettings())
+        analysis = analyze_harmony(ingested.score, texture, HarmonicAnalysisSettings())
+        events = analysis.cut(level)
         reduction = _voice_or_explain(events, texture)
         reduced = reduction_score(reduction, ingested.score)
         # The layout is checked before writing, so a refused score leaves no file behind.
         layout = piano_layout(reduced)
+        chord_names = chord_name_marks(analysis, level, names)
         write_piano_score(
             reduced,
             layout,
             output_path,
-            chord_names=chord_symbol_marks(events),
+            chord_names=chord_names,
             heading=ScoreHeading(
                 title=ingested.title, subtitle=REDUCTION_SUBTITLE, composer=ingested.composer
             ),
