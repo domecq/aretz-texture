@@ -1,13 +1,23 @@
 """The reduced score: voiced chords and the four part score written from them (spec 003)."""
 
+from enum import StrEnum
 from fractions import Fraction
 from itertools import pairwise
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from aretz_texture.core.harmony import ChordIdentity, ChordQuality, HarmonicEvent, PitchName
+from aretz_texture.core.harmony import (
+    ChordIdentity,
+    ChordQuality,
+    GranularityLevel,
+    HarmonicAnalysis,
+    HarmonicEvent,
+    LocalKey,
+    PitchName,
+)
 from aretz_texture.core.notation import EventPitch, NotatedVoice, NoteEvent, SpelledPitch, TieType
+from aretz_texture.core.roman_numerals import roman_numeral
 from aretz_texture.core.score import Bar, Part, Score
 from aretz_texture.core.texture import TimeSpan
 
@@ -183,3 +193,83 @@ def chord_symbol_marks(events: tuple[HarmonicEvent, ...]) -> tuple[ChordSymbolMa
         for event in events
         if isinstance(event.reading, ChordIdentity)
     )
+
+
+class RomanNumeralMark(BaseModel):
+    """A Roman numeral to write below the bass at an onset."""
+
+    model_config = ConfigDict(frozen=True)
+
+    onset: Fraction
+    text: str  # "V65", with the key label before the first chord of a phrase: "f#: i"
+
+
+class ChordNameSelection(StrEnum):
+    """Which chord names the user wants on the score."""
+
+    SYMBOLS = "symbols"
+    ROMAN = "roman"
+    BOTH = "both"
+    NONE = "none"
+
+
+UNIDENTIFIED_ROMAN_TEXT = "?"
+
+
+def chord_name_marks(
+    analysis: HarmonicAnalysis, level: GranularityLevel, selection: ChordNameSelection
+) -> tuple[ChordSymbolMark | RomanNumeralMark, ...]:
+    """Return the chord names to write for the events of a level, as the user selected.
+
+    Roman numerals are named in the key of their phrase. The key label goes before the first
+    numeral of the first phrase and of every phrase whose key differs from the previous one;
+    an unidentified sonority is written `?` (spec 003, section 3.8).
+
+    Args:
+        analysis: The harmonic analysis.
+        level: The granularity level of the events to name, 1 or 2.
+        selection: Which kinds of name to give.
+
+    Returns:
+        The chord symbols, then the Roman numerals, each kind in the order of the events.
+
+    Raises:
+        ValueError: The level is 3 or 4, which are not computed.
+    """
+    symbols = (
+        chord_symbol_marks(analysis.cut(level))
+        if selection in {ChordNameSelection.SYMBOLS, ChordNameSelection.BOTH}
+        else ()
+    )
+    numerals = (
+        _roman_numeral_marks(analysis, level)
+        if selection in {ChordNameSelection.ROMAN, ChordNameSelection.BOTH}
+        else ()
+    )
+    return (*symbols, *numerals)
+
+
+def _roman_numeral_marks(
+    analysis: HarmonicAnalysis, level: GranularityLevel
+) -> tuple[RomanNumeralMark, ...]:
+    marks: list[RomanNumeralMark] = []
+    previous_key: LocalKey | None = None
+    for phrase_harmony in analysis.phrases:
+        events = HarmonicAnalysis(phrases=(phrase_harmony,)).cut(level)
+        if not events:
+            continue
+        texts = [_roman_text(event, phrase_harmony.key) for event in events]
+        if phrase_harmony.key != previous_key:
+            texts[0] = f"{phrase_harmony.key.label()} {texts[0]}"
+        previous_key = phrase_harmony.key
+        marks += [
+            RomanNumeralMark(onset=event.span.onset, text=text)
+            for event, text in zip(events, texts, strict=True)
+        ]
+    return tuple(marks)
+
+
+def _roman_text(event: HarmonicEvent, key: LocalKey) -> str:
+    if isinstance(event.reading, ChordIdentity):
+        return roman_numeral(event.reading, key).figure
+    return UNIDENTIFIED_ROMAN_TEXT
