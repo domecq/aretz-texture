@@ -24,6 +24,8 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Bass**: the lowest voice of the four voice harmonic reduction, the actual bass chosen by analysis. It is never a part of the source, even one named Bass. In spec 003 it takes the plane note of plane 4 (`VoicedChord.bass`), which is not always the lowest sounding pitch where another voice crosses below it.
 
+**Cadential keys** (`cadential_keys`, `KeyCandidate`): the keys a phrase may be in given its final chord: for a major triad, the key on its root (minor when it is a Picardy third, major otherwise) and the major and minor keys a fifth below (half cadence); for a minor triad, the minor key on its root; for any other final reading, all 24 keys (`ALL_KEYS`). The key profile chooses among them (ADR 0008). Defined by spec 003 (003e, proposed); to be implemented in `analysis/cadences.py`, with `KeyCandidate` in `core/harmony.py`.
+
 **Chord identity** (`ChordIdentity`): what a harmonic window is as a chord: its root, its chord quality, its bass as a pitch name and its inversion, found by stacking the spelled pitches of its chord tones in thirds (ADR 0007, reading 8). Defined by spec 003 (003b); the model is in `core/harmony.py` and the identification is in `analysis/chords.py` (`identify_chord`).
 
 **Chord quality** (`ChordQuality`): the kind of a chord by the sizes of its third, fifth and seventh above the root: major, minor, diminished or augmented triad, or dominant, major, minor, half diminished or diminished seventh chord. Its values are the MusicXML `<kind>` names. Defined by spec 003 (003b); the model is in `core/harmony.py`, and the sizes of the intervals that give each quality are the vocabulary of `analysis/chords.py`.
@@ -62,6 +64,8 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Fermata** (`NoteEvent.fermata`, `RestFermata`): a pause sign over or under a note or rest, which in chorales marks the end of a phrase. On a note it is a property of the note event; on a rest it is stored as a rest fermata.
 
+**Final chord**: the reading of the last level 1 event of a phrase, in the chorales the chord under its fermata. It is a readable cadence when it is a major or minor triad, in any inversion; otherwise it does not limit the key (ADR 0008). Defined by spec 003 (003e, proposed).
+
 **Fermata cluster** (`FermataCluster`): fermata notes and rests of different notated voices whose time spans overlap, heard as one stop and so marking one phrase end, at the latest of their ends (spec 002, ADR 0005). Defined by spec 002; found by `fermata_clusters` in `analysis/phrases.py`, which keeps the clusters with at least `minimum_fermata_voices` notated voices.
 
 **Full score**: the rendering of a score with one staff per part, in score order, with part and instrument names (`render/full_score.py`). Used by the evaluation to round trip scores with any number of parts.
@@ -73,6 +77,8 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 **Grand staff** (`GrandStaffLayout`): the two staff system of piano music, an upper staff in treble clef for the right hand and a lower staff in bass clef for the left hand, joined by a brace. `PIANO_LAYOUT` places parts 1 and 2 in score order on the upper staff and parts 3 and 4 on the lower one.
 
 **Granularity level** (`GranularityLevel`): how coarse the harmonic reduction is: 1 surface (every harmonic window), 2 harmonic rhythm (one chord per change of function), 3 prolongation and 4 phrase (architecture, section 8). Each level is a cut of the tree of harmonic events. Spec 003 computes levels 1 and 2; 3 and 4 are reserved. Defined by spec 003 (003b and 003d); the enumeration is in `core/harmony.py`, level 1 is computed by `analyze_surface_harmony`, level 2 by `merge_harmonic_rhythm`, and `HarmonicAnalysis.cut` gives either.
+
+**Half cadence**: a phrase ending on the dominant of its key, a major triad in both modes (Caplin 2004). In spec 003 a major final chord allows the two keys a perfect fifth below its root, except in the last phrase of a piece when `final_phrase_closes_on_tonic` is on (ADR 0008). Defined by spec 003 (003e, proposed).
 
 **Harmonic event** (`HarmonicEvent`): a node of the tree of harmonic events: a time span, a granularity level, a reading (a chord identity or an unidentified sonority), the harmonic windows it covers and its children at the level below (architecture, section 4). Defined by spec 003 (003b); the model is in `core/harmony.py`. A level 1 event covers exactly one window and has no children (`analyze_surface_harmony` in `analysis/harmony.py`).
 
@@ -102,7 +108,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Lone third**: a harmonic window whose chord tones are a root and its third only, with neither fifth nor seventh, such as C E. It is an unidentified sonority with the reason "a lone third needs harmonic context", because only context tells C E as C major from an incomplete A minor (ADR 0007, reading 8; decided by Nico on December 4, 2026). Defined by spec 003 (003b); implemented in `analysis/chords.py`.
 
-**Local key** (`LocalKey`): the key, tonic and mode, in which the harmonic events of a passage are named as Roman numerals. In spec 003 there is one per phrase, the key whose key profile best correlates with the durations of the pitch classes of the phrase (ADR 0007, reading 9). Defined by spec 003 (003d); the model is in `core/harmony.py`. Its label is `A:` for A major and `f#:` for F sharp minor; in words, `f# minor`.
+**Local key** (`LocalKey`): the key, tonic and mode, in which the harmonic events of a passage are named as Roman numerals. In spec 003 there is one per phrase, the key whose key profile best correlates with the durations of the pitch classes of the phrase (ADR 0007, reading 9), chosen from 003e among the cadential keys of its final chord (ADR 0008). Defined by spec 003 (003d); the model is in `core/harmony.py`. Its label is `A:` for A major and `f#:` for F sharp minor; in words, `f# minor`.
 
 **Melodic step**: a melodic interval of one or two semitones between adjacent notes of a voice, chromatic steps included and the augmented second excluded (`maximum_melodic_step_semitones`). Not to be confused with step, the letter name of a pitch. Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
@@ -123,6 +129,8 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 **Passing tone** (`NonChordToneKind.PASSING`): an unaccented, short non chord tone approached and left by melodic step in the same direction (ADR 0007, reading 5). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
 **Phrase** (`Phrase`): the local domain over which spec 002 computes one textural configuration. In the chorales a phrase ends at a fermata cluster; music with attacks after the last fermata is a last phrase, rests alone join the previous one, and a score without fermatas is one phrase (ADR 0005, a project decision, not Fessel's). Numbered from 1. Defined by spec 002; the model is in `core/texture.py`, and the segmentation is `segment_phrases` in `analysis/phrases.py`.
+
+**Picardy third**: a major tonic chord ending a phrase or piece in a minor key, as at the end of BWV 66.6. In spec 003 a major final chord is read as a Picardy third when its minor third sounds longer than its major third earlier in the phrase, or, on equal durations, when the key signature spells its third as minor; its key is then the minor key on its root (ADR 0008). Measured on December 8, 2026: the last phrase of BWV 66.6 sounds A sharp and never A natural before its final chord, so this test reads it as major unless the last phrase is decided by the key signature (open question 7 of slice 003e). Defined by spec 003 (003e, proposed).
 
 **Pickup bar**: an incomplete first bar, shorter than its time signature, that leads into the first full bar (also called anacrusis). Its length is given by `Score.pickup_duration()`.
 
