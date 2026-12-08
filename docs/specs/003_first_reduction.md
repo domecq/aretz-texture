@@ -1,10 +1,12 @@
 # Spec 003: first four voice reduction of the chorales
 
 Issue: #25, "Spec 003: first four voice reduction of the chorales"
-Status: Approved by Nico, November 26, 2026 (gate 1)
-Related: ADR 0003 (music21 boundary), ADR 0005 (readings of spec 002), ADR 0006 (pure harmonic analysis, Accepted), ADR 0007 (harmonic readings for the chorales, Accepted), spec 002
+Status: Approved by Nico, November 26, 2026 (gate 1); slices 003a to 003d merged. Slice 003e added December 8, 2026, pending Nico's approval (gate 1)
+Related: ADR 0003 (music21 boundary), ADR 0005 (readings of spec 002), ADR 0006 (pure harmonic analysis, Accepted), ADR 0007 (harmonic readings for the chorales, Accepted), ADR 0008 (the cadence in the key of a phrase, Proposed with 003e), spec 002
 
 **Main points to review:** the slices and where the first Sibelius output appears (section 2, "Delivery"); harmonic segmentation (section 3.4); the decision to keep harmonic analysis pure (ADR 0006); the open questions of section 8. Every musical choice is marked **theory** (with source) or **project**.
+
+**Main points to review in 003e:** the rule that lets the final chord of a phrase limit its key (section 3.12, ADR 0008); the predicted keys of BWV 66.6 (section 3.12, table); the open questions of section 8, "Slice 003e".
 
 ## 1. Context
 
@@ -29,6 +31,7 @@ The product of Aretz Texture is the reduction of the harmony to a four voice cho
 * Chord symbols as `<harmony>` and Roman numerals as lyrics on the bass, in the piano writer (`render/chord_names.py`, `render/piano_score.py`).
 * The command `aretz-texture reduce`, reserved by spec 001 (decision 8), with the choice of chord names.
 * Evaluation as one committed file of chords per phrase over the 350 chorales (`eval/reductions.py`).
+* **003e:** the final chord of a phrase limits its key to the keys in which that chord is a tonic or a dominant (`analysis/cadences.py`, `KeyCandidate`, two new fields of `KeySettings`), the regenerated evaluation file and a review sample for Nico.
 
 ### Out
 
@@ -39,15 +42,17 @@ The product of Aretz Texture is the reduction of the harmony to a four voice cho
 * Applied chord notation (`V/V`) and tonicization inside a phrase; modulation is read only from phrase to phrase.
 * Beat strength inside the bar (strong and weak beats); metric weight is only on or off the tactus.
 * Repertoire other than the chorales.
+* In 003e: the penultimate chord and the kind of cadence (authentic, plagal, deceptive, Phrygian); cadence labels on the score or in the evaluation file; a key change inside a phrase; reading a final lone third or any other unidentified final sonority as a chord (section 8, slice 003e, questions 3 and 4).
 
 ### Delivery
 
-Four pull requests, in this order, each under about 1500 changed lines and mergeable on its own. The order of the issue is kept except that voicing and the command come before the key, so that Nico sees the reduction in Sibelius one slice earlier.
+Four pull requests, in this order, each under about 1500 changed lines and mergeable on its own, and a fifth, 003e, added after the first four were merged. The order of the issue is kept except that voicing and the command come before the key, so that Nico sees the reduction in Sibelius one slice earlier.
 
 * **003a, harmonic segmentation** (about 1300 lines): the segmentation half of `core/harmony.py`, `analysis/sounding_notes.py`, `analysis/non_chord_tones.py`, `analysis/harmonic_segmentation.py`, `NonChordToneSettings`, glossary. Synthetic tests and the BWV 66.6 cases of section 7.
 * **003b, chord identity, chord symbols and the evaluation file** (about 950 lines plus the committed file): chord identity in `core/harmony.py`, `analysis/chords.py`, level 1 events in `analysis/harmony.py`, `eval/reductions.py` and `tests/eval/expected_reductions.txt`. From here on, any change of segmentation or naming is visible in review.
 * **003c, voicing, rendering and the `reduce` command** (about 1000 lines): `voicing/planes.py`, `core/reduction.py`, `UnsupportedTextureError`, `render/chord_names.py`, the `chord_names` parameter of `write_piano_score`, the `reduce` subcommand with chord symbols at level 1. **This is the first output Nico can open in Sibelius.**
 * **003d, local key, Roman numerals and level 2** (about 1300 lines plus the regenerated file): `analysis/keys.py`, `KeySettings`, `core/roman_numerals.py`, level 2 merging and `HarmonicAnalysis`, Roman numerals as lyrics, the `--names` option, level 2 as the output of `reduce`, architecture sections 4, 7 and 8 updated.
+* **003e, the cadence in the key of a phrase** (about 650 lines plus the regenerated file), opened after 003d was merged, to answer the doubtful keys of BWV 66.6 (journal of December 6, 2026): `KeyCandidate` in `core/harmony.py`, `analysis/cadences.py`, the `candidates` parameter of `phrase_key`, two fields of `KeySettings`, ADR 0008, glossary and architecture section 4 (the key is found by key profile among the keys the cadence allows). It changes keys and Roman numerals only; windows, chords, level 2 and voicing are unchanged.
 
 ## 3. Design
 
@@ -58,20 +63,22 @@ src/aretz_texture/core/harmony.py                 PitchName, SoundingNote, NonCh
                                                   PlaneNote, HarmonicWindow (003a); ChordQuality,
                                                   ChordIdentity, UnidentifiedSonority, GranularityLevel,
                                                   HarmonicEvent (003b); Mode, LocalKey, PhraseHarmony,
-                                                  HarmonicAnalysis (003d)
+                                                  HarmonicAnalysis (003d); KeyCandidate, ALL_KEYS (003e)
 src/aretz_texture/core/roman_numerals.py          RomanNumeral, roman_numeral (003d)
 src/aretz_texture/core/reduction.py               VoicedChord, Reduction, ChordSymbolMark, reduction_score,
                                                   chord_symbol_marks (003c); RomanNumeralMark,
                                                   ChordNameSelection, chord_name_marks (003d)
 src/aretz_texture/core/errors.py                  UnsupportedTextureError (003c)
 src/aretz_texture/analysis/settings.py            NonChordToneSettings (003a), KeySettings,
-                                                  HarmonicAnalysisSettings (003d)
+                                                  HarmonicAnalysisSettings (003d); two fields of
+                                                  KeySettings (003e)
 src/aretz_texture/analysis/sounding_notes.py      sounding_notes (003a)
 src/aretz_texture/analysis/non_chord_tones.py     classify_non_chord_tones (003a)
 src/aretz_texture/analysis/harmonic_segmentation.py   segment_harmony (003a)
 src/aretz_texture/analysis/chords.py              identify_chord (003b)
 src/aretz_texture/analysis/harmony.py             analyze_surface_harmony (003b), analyze_harmony (003d)
-src/aretz_texture/analysis/keys.py                phrase_key (003d)
+src/aretz_texture/analysis/keys.py                phrase_key (003d; keyword candidates in 003e)
+src/aretz_texture/analysis/cadences.py            cadential_keys (003e)
 src/aretz_texture/voicing/planes.py               voice_from_planes (003c)
 src/aretz_texture/render/chord_names.py           boundary: <harmony> and lyrics (003c, 003d)
 src/aretz_texture/render/piano_score.py           keyword parameter chord_names (003c)
@@ -281,7 +288,7 @@ def phrase_key(
 ) -> LocalKey: ...  # the key signature of the lowest plane's part at the phrase onset
 ```
 
-**Key of a phrase** (theory: Krumhansl and Kessler 1982 profiles, Krumhansl 1990 key finding; one key per phrase is project, decided by Nico on November 26, 2026 (open question 4)). Sum the durations of the sounding notes of the phrase per pitch class, non chord tones included, and choose among the 24 keys the profile rotation with the greatest correlation. The ranking is computed exactly with `Fraction`: the sign of the covariance times its square, over the variance of the profile, which orders keys as the correlation does without square roots. Ties go to the key closest to `reference_key_signature`, the key signature in effect at the phrase onset in the part of the lowest plane's first notated voice, which the caller passes because `phrase_key` sees only sounding notes (Codex review of #26); then major before minor. The tonic takes the spelling of its pitch class with the longest duration in the phrase, or, when absent, the spelling with the fewest accidentals in its key signature.
+**Key of a phrase** (theory: Krumhansl and Kessler 1982 profiles, Krumhansl 1990 key finding; one key per phrase is project, decided by Nico on November 26, 2026 (open question 4)). Sum the durations of the sounding notes of the phrase per pitch class, non chord tones included, and choose among the 24 keys the profile rotation with the greatest correlation. The ranking is computed exactly with `Fraction`: the sign of the covariance times its square, over the variance of the profile, which orders keys as the correlation does without square roots. Ties go to the key closest to `reference_key_signature`, the key signature in effect at the phrase onset in the part of the lowest plane's first notated voice, which the caller passes because `phrase_key` sees only sounding notes (Codex review of #26); then major before minor. The tonic takes the spelling of its pitch class with the longest duration in the phrase, or, when absent, the spelling with the fewest accidentals in its key signature. From 003e the ranking runs only over the keys that the final chord of the phrase allows (section 3.12).
 
 ```python
 # Probe tone ratings of Krumhansl and Kessler (1982), from the tonic up by semitone.
@@ -333,14 +340,14 @@ class HarmonicAnalysisSettings(BaseModel):
     keys: KeySettings = Field(default_factory=KeySettings)
 ```
 
-* **Ties between keys** (decided by Claude on December 6, 2026, pending Nico's confirmation): after the distance to the reference signature (on the circle of fifths, enharmonic keys identified) and major before minor, equal keys go to the lower pitch class, so that the result never depends on the order of the notes. The alternative, raising an error on a tie, would stop a reduction for a case that exists only in synthetic scores.
-* **Spelling of the tonic** (decided by Claude on December 6, 2026, pending Nico's confirmation): among equal durations the spelling with fewer accidentals, then the lower letter; an absent tonic takes the spelling with the fewest accidentals in its key signature, then the one closer to the reference signature, then the sharp one. The alternative, taking the first spelling found, would depend on the order of the notes.
-* **Key words and label** (decided by Claude on December 6, 2026, pending Nico's confirmation): the key label is the tonic text and a colon, in lower case for a minor key (`f#:`, `bb:`); in words it is `f# minor` and `A major`, as in the illustrative line of section 3.10. A change of key for the labels is any difference of `LocalKey`, so F sharp major followed by G flat major would print a label; the alternative, comparing pitch classes, would hide a change of spelling.
+* **Ties between keys** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): after the distance to the reference signature (on the circle of fifths, enharmonic keys identified) and major before minor, equal keys go to the lower pitch class, so that the result never depends on the order of the notes. The alternative, raising an error on a tie, would stop a reduction for a case that exists only in synthetic scores.
+* **Spelling of the tonic** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): among equal durations the spelling with fewer accidentals, then the lower letter; an absent tonic takes the spelling with the fewest accidentals in its key signature, then the one closer to the reference signature, then the sharp one. The alternative, taking the first spelling found, would depend on the order of the notes.
+* **Key words and label** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): the key label is the tonic text and a colon, in lower case for a minor key (`f#:`, `bb:`); in words it is `f# minor` and `A major`, as in the illustrative line of section 3.10. A change of key for the labels is any difference of `LocalKey`, so F sharp major followed by G flat major would print a label; the alternative, comparing pitch classes, would hide a change of spelling.
 
 The values are exact decimal fractions, so no float enters the analysis; a validator requires twelve positive values per profile, not all equal, since a flat profile has no variance and ranks no key (Codex review of #33). They match the published table as reproduced in the AMADS library documentation (checked November 25, 2026); the implementer checks them once more against Krumhansl (1990).
 
 **Roman numeral** (project, following common textbook practice, ADR 0007 reading 10). Degree from the letter distance between tonic and root. Accidental before the numeral (`b`, `#`) from the root's alter against the reference scale: the major scale in major; in minor the natural minor scale, except that a root on the raised seventh takes none (V, vii°). Uppercase for major, augmented, dominant seventh and major seventh; lowercase otherwise. Marks: `°` diminished triad, `°7` diminished seventh, `ø7` half diminished, `+` augmented, `M7` major seventh, `+M7` augmented major seventh, `7` the other sevenths. Figures: triads `""`, `6`, `64`; sevenths `7`, `65`, `43`, `42`, replacing the `7`. Examples: G7/B in C is `V65` (the verified music21 figure); B D F A in C is `viiø7`; G# B D F in A minor is `vii°7`; Bb/D in A minor is `bII6`; G major in A minor is `VII`; C/G in C is `I64` (decided by Nico on November 26, 2026 (open question 2), cadential six four). The marks `°` and `ø` are Latin 1 characters, present in every text font; `♭` and `♯` are avoided for Sibelius lyric fonts.
-* **Marks on inverted chords** (decided by Claude on December 6, 2026, pending Nico's confirmation): the mark stays before the figure and the figure replaces the `7`: `IM65` (major seventh, first inversion), `vii°43`, `viiø65`, `I+M42`, `III+6` (augmented triad, first inversion). The alternative, writing the figure without the mark, loses the quality. A root on the raised sixth degree of a minor key takes `#` (`#vi`), since only the raised seventh is exempt (ADR 0007, reading 10).
+* **Marks on inverted chords** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): the mark stays before the figure and the figure replaces the `7`: `IM65` (major seventh, first inversion), `vii°43`, `viiø65`, `I+M42`, `III+6` (augmented triad, first inversion). The alternative, writing the figure without the mark, loses the quality. A root on the raised sixth degree of a minor key takes `#` (`#vi`), since only the raised seventh is exempt (ADR 0007, reading 10).
 
 ### 3.7 Levels, voicing and the reduced score (003c, 003d)
 
@@ -364,8 +371,8 @@ def analyze_harmony(
 
 **Level 2** (project, decided by Nico on November 26, 2026 (open question 1)): consecutive level 1 events of one phrase merge when both are identified with the same root and the same quality, whatever the inversion (I and I6 merge, V and V7 do not). The level 2 event spans its children and takes the reading of the first. Unidentified sonorities never merge. `cut` raises `ValueError` for levels 3 and 4, which are not computed.
 
-* **Children of level 2** (decided by Claude on December 6, 2026, pending Nico's confirmation): every level 2 event keeps its level 1 events as children, a lone one included, so that `cut(SURFACE)` is exactly the children of the level 2 events in order. The alternative, an empty `children` for an event that merged nothing, would make the cut at level 1 depend on which events merged.
-* **Voicing a level 2 event** (decided by Claude on December 6, 2026, pending Nico's confirmation): it takes the plane notes of its first window (this section) and the fermata of its last window, since a fermata closes a phrase and in a merged event it lies on the last window. The alternative, the fermata of the first window, would lose the fermata of every phrase that ends with a merged chord.
+* **Children of level 2** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): every level 2 event keeps its level 1 events as children, a lone one included, so that `cut(SURFACE)` is exactly the children of the level 2 events in order. The alternative, an empty `children` for an event that merged nothing, would make the cut at level 1 depend on which events merged.
+* **Voicing a level 2 event** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): it takes the plane notes of its first window (this section) and the fermata of its last window, since a fermata closes a phrase and in a merged event it lies on the last window. The alternative, the fermata of the first window, would lose the fermata of every phrase that ends with a merged chord.
 
 **Voicing** (`voicing/planes.py`, project, decided by Nico on November 26, 2026 (open question 3)):
 
@@ -389,9 +396,9 @@ def voice_from_planes(events: tuple[HarmonicEvent, ...]) -> Reduction: ...
 
 Soprano, alto, tenor and bass take the plane notes of planes 1 to 4 of the event's first window; a plane without a plane note rests. Every event must come from a phrase with exactly four planes, otherwise `UnsupportedTextureError` (a new `AretzTextureError`) names the first phrase, its bars and its plane count. With fusion of doublings this admits the 331 four part chorales and BWV 8.6 and BWV 248.59 6 (section 7, item 1).
 
-* **Where the bars come from** (decided by Claude on December 5, 2026, pending Nico's confirmation): `voice_from_planes` sees only events, which carry no bar numbers, so the error holds the phrase number and the plane count (`phrase_number`, `plane_count`) and a message with both; the `reduce` command adds the bars from the textural analysis, which knows them: `aretz-texture reduce: this version voices only phrases of four planes; phrase 1 (bars 1 to 5) has 5 planes. Voicing other textures needs a later spec.` The alternative, passing the score or the phrases to `voice_from_planes`, would widen its signature for a message.
-* **Source of the key signatures** (decided by Claude on December 5, 2026, pending Nico's confirmation): `Reduction` carries `lowest_plane_part_number`, the part of the first plane 4 note found in the events, so that `reduction_score` can take the key signatures of the part of the lowest plane in phrase 1 (decision 6) without the textural analysis. The alternative, taking the key signatures of the last part, would be wrong for a chorale whose bass is not the last part.
-* **Unidentified sonorities are voiced** (decided by Claude on December 5, 2026, pending Nico's confirmation): an event read as an unidentified sonority is voiced from its plane notes like any other; it only lacks a chord symbol. The alternative, leaving a gap, would break the chorale for a reading that is a limit of the vocabulary and not of the music.
+* **Where the bars come from** (decided by Claude on December 5, 2026, confirmed by Nico on December 8, 2026): `voice_from_planes` sees only events, which carry no bar numbers, so the error holds the phrase number and the plane count (`phrase_number`, `plane_count`) and a message with both; the `reduce` command adds the bars from the textural analysis, which knows them: `aretz-texture reduce: this version voices only phrases of four planes; phrase 1 (bars 1 to 5) has 5 planes. Voicing other textures needs a later spec.` The alternative, passing the score or the phrases to `voice_from_planes`, would widen its signature for a message.
+* **Source of the key signatures** (decided by Claude on December 5, 2026, confirmed by Nico on December 8, 2026): `Reduction` carries `lowest_plane_part_number`, the part of the first plane 4 note found in the events, so that `reduction_score` can take the key signatures of the part of the lowest plane in phrase 1 (decision 6) without the textural analysis. The alternative, taking the key signatures of the last part, would be wrong for a chorale whose bass is not the last part.
+* **Unidentified sonorities are voiced** (decided by Claude on December 5, 2026, confirmed by Nico on December 8, 2026): an event read as an unidentified sonority is voiced from its plane notes like any other; it only lacks a chord symbol. The alternative, leaving a gap, would break the chorale for a reading that is a limit of the vocabulary and not of the music.
 
 **Reduced score** (`core/reduction.py`, project):
 
@@ -401,8 +408,8 @@ def reduction_score(reduction: Reduction, source: Score) -> Score: ...
 
 Four parts without names, one notated voice each, with the bars and time signatures of the source and the key signatures of the part holding the lowest plane in phrase 1. Each voiced chord becomes one note per sounding voice for its whole span (harmonic rhythm: every chord is attacked, even when a voice repeats its pitch), split at bar lines with ties, and at durations that cannot be written as one note value (section 7, item 5). Fermatas go on every voice of a chord with `fermata`. `piano_layout` accepts the result, so `write_piano_score` places soprano and alto on the upper staff and tenor and bass on the lower.
 
-* **Note values** (decided by Claude on December 5, 2026, pending Nico's confirmation): a chord is split into pieces that are each one note value, plain, dotted or double dotted (a power of two quarter lengths times 1, 3/2 or 7/4), longest first and tied, after the split at bar lines; a duration that is not a dyadic fraction (a tuplet) is kept whole. This settles the contradiction between this section ("at durations that cannot be written as one note value") and section 7, item 5 ("`reduction_score` does not need to split durations"): the writer does write any duration, but it chooses the pieces itself, as in a 13/4 chord from 3/4 that music21 writes as three tied notes, and the file then reads back as three events and not as the one of `reduction_score`. With the split done in the core, the file reads back as exactly the reduced score (criterion 21). The alternative, comparing after joining ties, would leave the notation to music21. The pieces are not placed by beat, so a long chord may be written as a dotted half followed by a sixteenth where a musician would tie from the beat.
-* **Fermata on the attack** (decided by Claude on December 5, 2026, pending Nico's confirmation): when a chord with a fermata is tied across a bar line or split into note values, only its first piece carries the fermata. The alternative, a fermata on every piece, would print it again over each tied note.
+* **Note values** (decided by Claude on December 5, 2026, confirmed provisionally by Nico on December 8, 2026: he doubts it because the pieces are not placed by beat, and wants to see how it works in practice before revisiting it): a chord is split into pieces that are each one note value, plain, dotted or double dotted (a power of two quarter lengths times 1, 3/2 or 7/4), longest first and tied, after the split at bar lines; a duration that is not a dyadic fraction (a tuplet) is kept whole. This settles the contradiction between this section ("at durations that cannot be written as one note value") and section 7, item 5 ("`reduction_score` does not need to split durations"): the writer does write any duration, but it chooses the pieces itself, as in a 13/4 chord from 3/4 that music21 writes as three tied notes, and the file then reads back as three events and not as the one of `reduction_score`. With the split done in the core, the file reads back as exactly the reduced score (criterion 21). The alternative, comparing after joining ties, would leave the notation to music21. The pieces are not placed by beat, so a long chord may be written as a dotted half followed by a sixteenth where a musician would tie from the beat.
+* **Fermata on the attack** (decided by Claude on December 5, 2026, confirmed by Nico on December 8, 2026): when a chord with a fermata is tied across a bar line or split into note values, only its first piece carries the fermata. The alternative, a fermata on every piece, would print it again over each tied note.
 
 ### 3.8 Chord names on the score (003c, 003d)
 
@@ -445,9 +452,9 @@ def write_piano_score(
 
 * **Chord symbols** above the upper staff: `render/chord_names.py` builds a music21 `harmony.ChordSymbol` from root, kind and bass, never from a figure or from pitches (ADR 0006), and inserts it at its onset in the upper staff, so the exporter writes `<harmony>`. Unidentified sonorities get no symbol.
 * **Roman numerals below the bass** (project, decided by Nico on November 26, 2026, open question 5): music21 drops `RomanNumeral` objects on export, so each numeral is written as a lyric on the note of staff voice 2 of the lower staff (the bass) at its onset. Lyrics sit below the staff, align with the note, and Sibelius imports them as lyrics, which teachers already use for Roman numerals. An unidentified sonority writes `?`. The key label goes before the first numeral of the first phrase and of every phrase whose key differs from the previous one.
-* **Carrier of a numeral when the bass rests** (decided by Claude on December 6, 2026, pending Nico's confirmation): the lyric goes on the bass note at the onset; when the bass does not attack there it goes to the tenor, then the alto, then the soprano, and `write_piano_score` raises `ValueError` only when no voice attacks at the onset. This happens for unidentified sonorities made of non chord tones in the lower voices: the first run over the 333 chorales that `reduce` voices (level 1) failed in 88 of them for this reason, with `?` as the numeral. The alternatives, dropping the numeral or writing it on a rest, would hide the reading or are not possible in MusicXML (lyrics need a note). A numeral on the alto or soprano sits between the two staves.
+* **Carrier of a numeral when the bass rests** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): the lyric goes on the bass note at the onset; when the bass does not attack there it goes to the tenor, then the alto, then the soprano, and `write_piano_score` raises `ValueError` only when no voice attacks at the onset. This happens for unidentified sonorities made of non chord tones in the lower voices: the first run over the 333 chorales that `reduce` voices (level 1) failed in 88 of them for this reason, with `?` as the numeral. The alternatives, dropping the numeral or writing it on a rest, would hide the reading or are not possible in MusicXML (lyrics need a note). A numeral on the alto or soprano sits between the two staves.
 * The default `chord_names` is empty, so `piano` and every existing call are unchanged. The grand staff reader ignores harmonies and lyrics.
-* **003c types** (decided by Claude on December 5, 2026, pending Nico's confirmation): in 003c the parameter is `tuple[ChordSymbolMark, ...]`, since `RomanNumeralMark` does not exist yet; 003d widens it to the union above. A chord symbol whose onset lies outside every bar raises `ValueError`.
+* **003c types** (decided by Claude on December 5, 2026, confirmed by Nico on December 8, 2026): in 003c the parameter is `tuple[ChordSymbolMark, ...]`, since `RomanNumeralMark` does not exist yet; 003d widens it to the union above. A chord symbol whose onset lies outside every bar raises `ValueError`.
 
 ### 3.9 Command (003c, 003d)
 
@@ -475,13 +482,90 @@ def corpus_reduction_lines(settings: HarmonicAnalysisSettings) -> tuple[str, ...
 * One line per phrase of the 350 distinct chorales, all of them, since segmentation and naming work for any number of planes: `identifier: phrase N, bars A to B, KEY: CHORDS`. `KEY` is the key label in words (`f# minor`); `CHORDS` lists the level 2 events as `POSITION SYMBOL ROMAN` separated by ` | `. `POSITION` is `B.T`, bar and tactus number as in `tactus_label`, or `B.T+F` when the event starts F quarter lengths after the tactus onset. An unidentified sonority prints `?(` its pitch names `)` in both places. In 003b, before keys exist, lines have no `KEY` and the tokens are level 1 `POSITION SYMBOL`.
 * Illustrative, not real output: `bach/bwv66.6: phrase 1, bars 0 to 1, f# minor: 0.4 C#/E# V6 | 1.1 F#m i | 1.2 B/D# IV6 | 1.3 C#7 V7`.
 * `tests/eval/expected_reductions.txt` holds the lines; the slow test compares them and reports the first differences; `uv run python -m aretz_texture.eval.reductions` regenerates it, and the PR that changes it explains why.
-* **Criterion 29 and BWV 66.6** (decided by Claude on December 6, 2026, pending Nico's confirmation): `bach/bwv66.6` is not among the 350 distinct chorales (section 7, item 2), so the committed file has no line for it, against criterion 29. The test of criterion 29 reads the first line of BWV 66.6 from `reduction_lines` instead. The same applies to the illustrative line above: the real phrase 1 of BWV 66.6 is in A major, not in F sharp minor.
-* **Chord text of a level 2 event** (decided by Claude on December 6, 2026, pending Nico's confirmation): `POSITION SYMBOL ROMAN` as in this section, with the Roman numeral without the key label (the line has the key); an unidentified sonority prints its pitch names twice, as `?(C,C#) ?(C,C#)`, once for the symbol and once for the numeral.
+* **Criterion 29 and BWV 66.6** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): `bach/bwv66.6` is not among the 350 distinct chorales (section 7, item 2), so the committed file has no line for it, against criterion 29. The test of criterion 29 reads the first line of BWV 66.6 from `reduction_lines` instead. The same applies to the illustrative line above: the real phrase 1 of BWV 66.6 is in A major, not in F sharp minor.
+* **Chord text of a level 2 event** (decided by Claude on December 6, 2026, confirmed by Nico on December 8, 2026): `POSITION SYMBOL ROMAN` as in this section, with the Roman numeral without the key label (the line has the key); an unidentified sonority prints its pitch names twice, as `?(C,C#) ?(C,C#)`, once for the symbol and once for the numeral.
 * One line per chorale that `voice_from_planes` refuses, after its phrase lines: `identifier: not voiced: phrase N has P planes`, so the scope of voicing is visible too.
 
 ### 3.11 Data flow
 
-`cli`: `read_score` gives the `Score`; `analyze_texture` the `TexturalAnalysis`; `analyze_harmony` segments each phrase (sounding notes, non chord tones, windows with plane notes), identifies each window, finds the phrase key and merges level 2; `cut` gives the events; `voice_from_planes` the `Reduction`; `reduction_score` the four part `Score`; `chord_name_marks` the names; `write_piano_score` the file. The evaluation runs the chain up to `analyze_harmony` and `voice_from_planes`.
+`cli`: `read_score` gives the `Score`; `analyze_texture` the `TexturalAnalysis`; `analyze_harmony` segments each phrase (sounding notes, non chord tones, windows with plane notes), identifies each window, reads the final chord of each phrase for the keys it allows (003e), finds the phrase key among them and merges level 2; `cut` gives the events; `voice_from_planes` the `Reduction`; `reduction_score` the four part `Score`; `chord_name_marks` the names; `write_piano_score` the file. The evaluation runs the chain up to `analyze_harmony` and `voice_from_planes`.
+
+### 3.12 The cadence in the key of a phrase (003e)
+
+**Context.** Reading the keys of BWV 66.6 after 003d (journal of December 6, 2026), three of six phrases are doubtful. Phrase 2 reads E major (I6, IV, I, IV) and ends on A, while A major, with V6, I, V, I, reads better. Phrase 3 reads C sharp major (I6, iv, I, iv) and ends on F sharp minor, which reads better. Phrase 6 reads F sharp major because of the Picardy third, so the B minor chord becomes iv in a major key. Phrase 4 is a near tie (F sharp minor 0.728, E major 0.727). The code is correct, since music21's own Krumhansl and Kessler solver agrees; the limit is the criterion, which weighs pitch durations only, with no weight for the cadence, over phrases about two bars long. Nico approved opening this slice on December 8, 2026: the cadence must enter the decision of the key.
+
+**Why the final chord can decide without circularity.** `identify_chord` takes only a window (section 3.5) and `analyze_harmony` computes every level 1 event before any key (`analysis/harmony.py`), so root and quality of the final chord are known before the key and do not depend on it (ADR 0006). Only the Roman numerals depend on the key.
+
+```python
+class KeyCandidate(BaseModel):  # core/harmony.py, frozen
+    tonic_pitch_class: int  # 0 (C) to 11 (B), validated
+    mode: Mode
+
+
+ALL_KEYS: tuple[KeyCandidate, ...]  # the 24 keys, by pitch class, major before minor
+
+
+def cadential_keys(
+    phrase_events: tuple[HarmonicEvent, ...],  # the level 1 events of the phrase, in order
+    notes: tuple[SoundingNote, ...],  # the sounding notes of the phrase, all planes
+    reference_key_signature: KeySignatureChange,
+    closes_piece: bool,  # the phrase is the last of the score
+    settings: KeySettings,
+) -> tuple[KeyCandidate, ...]: ...  # analysis/cadences.py; never empty
+
+
+def phrase_key(
+    notes: tuple[SoundingNote, ...],
+    reference_key_signature: KeySignatureChange,
+    settings: KeySettings,
+    *,
+    candidates: tuple[KeyCandidate, ...] = ALL_KEYS,
+) -> LocalKey: ...  # analysis/keys.py; ValueError when candidates is empty
+```
+
+`phrase_key` keeps its 003d signature and gains a keyword parameter whose default gives the 003d result, so no public interface breaks. `analysis/cadences.py` imports only `core/` and `analysis/settings.py`, and is pure; `analyze_harmony` keeps its signature and, per phrase, passes the phrase's level 1 events, its notes, its reference key signature and whether it is the last phrase of `texture.phrases`.
+
+**The rule** (ADR 0008). The final chord does not add a weight to the correlation: it filters the keys among which the profile chooses.
+
+1. **Final chord** (project): the reading of the last level 1 event of the phrase. In the chorales it lies under the fermata (`fermata` of its window). Level 2 would give the same root and quality, since a level 2 event takes the reading of its first child and merges only equal roots and qualities.
+2. **Readable cadence** (theory: a cadence closes on a stable consonant triad, Caplin 2004, p. 70; the restriction to triads is project): the final chord is readable when it is a `ChordIdentity` of quality major or minor, in any inversion. Any other reading (an unidentified sonority, among them the lone third; a seventh chord; a diminished or augmented triad) is not readable, and `cadential_keys` returns `ALL_KEYS`, so the key is the one of 003d.
+3. **Tonic reading** (theory: a cadence confirms the tonal center, Caplin 2004, p. 70; Quinn 2010 finds cadential progressions the most key defining ones in the Bach chorales): the key whose tonic is the root of the final chord. Its mode is minor for a minor chord. For a major chord it is major, unless the Picardy test below says minor.
+4. **Picardy test** (theory: the Picardy third is a major tonic chord ending a section in minor, as in many of Bach's minor key chorales; the test is project): for a major final chord with root R, add the durations, in the notes of the phrase before the onset of the final event, of the pitch class a minor third above R and of the pitch class a major third above R, non chord tones included as in the profile, each note clipped at that onset. The minor third longer means a Picardy third: the tonic reading is minor. The major third longer means major. Equal durations, both absent included, are decided by the key signature: a Picardy third when the letter a third above the root's letter, with the accidental of `reference_key_signature`, lies three semitones above R. For the F sharp chord that ends BWV 66.6 the letter is A, natural in three sharps, three semitones above F sharp: a Picardy third. The final event is excluded because its own third is what the test asks about.
+5. **Half cadence reading** (theory: a half cadence ends on the dominant, a major triad in both modes, Caplin 2004, p. 70): for a major final chord, the major key and the minor key whose tonic lies a perfect fifth below its root (seven semitones). A minor final chord has no half cadence reading.
+6. **Last phrase of the piece** (project, pending open question 2 of slice 003e, recommended): when `closes_piece` and `final_phrase_closes_on_tonic`, the half cadence reading is dropped, so the piece ends on its tonic, with a Picardy third if the test says so.
+7. **Choice** (unchanged from section 3.6): `phrase_key` ranks only the candidates, with the exact ranking and the tie breaks of section 3.6. The tonic spelling is unchanged.
+
+So a major final chord allows three keys (its root, major or minor by the Picardy test, and the two keys a fifth below), or one in the last phrase; a minor final chord allows one key, the minor key on its root; any other final reading allows all 24. Two consequences follow from the rule and are tested as properties. **The cadence only overrides a contradicting key**: when the 003d key is among the candidates, it is still the result, since the best of all keys is the best of any subset holding it. **A minor final chord fixes the key**, whatever the profile says (open question 5 of slice 003e).
+
+**Settings** (`KeySettings`, two new fields; no numeric threshold is introduced):
+
+```python
+    # On or off. Whether the final chord of a phrase limits its key to the keys in which it
+    # is the tonic or the dominant; off gives the plain key profile of slice 003d.
+    cadence_limits_key: bool = True
+    # On or off. Whether the last phrase of a piece ends on its tonic, so that its final
+    # chord is never read as a half cadence (pending open question 2 of slice 003e).
+    final_phrase_closes_on_tonic: bool = True
+```
+
+**Why a filter and not a weight** (project; open question 1 of slice 003e). An additive weight needs a number with no source in the literature, mixes a correlation with a bonus of another unit, and cannot be added exactly to the ranking of section 3.6, which avoids the square root of the correlation; any value would have to be tuned on the corpus, and Nico would read a threshold rather than a musical reason. The filter has no number, is exact, and explains itself in a musician's terms: the phrase is in a key in which its last chord is the tonic or the dominant, and among those the notes decide. Its risk is that the cadence always wins; the review sample shows where that is wrong.
+
+**Why not the penultimate chord** (project; open question 4 of slice 003e). V or V7 to I would seem to tell an authentic cadence from a half cadence, but the same progression is both: A7 to D is V7 to I in D major and V7 of V to V in G major, as in BWV 267, phrase 4 (`8.2 A7 II7 | 8.3 D V`). Only the pitches of the rest of the phrase (C or C sharp) tell them apart, and that is what the profile measures among the candidates. IV to I is likewise I to V in the key a fifth below.
+
+**Expected readings of BWV 66.6** (by hand from the 003d results and chords recorded in section 7, item 2, and the journal of December 6, 2026; the figures marked "to verify" are item 7 of section 7):
+
+| Phrase | 003d key | Final chord | Candidates | Expected key | Roman numerals affected |
+|---|---|---|---|---|---|
+| 1 | A major | A, after E/G# (measured) | A major, D major, D minor | A major, unchanged (measured) | none |
+| 2 | E major | A, after E (I6, IV, I, IV in E) | A major (C sharp sounds, no C), D major, D minor | A major (measured: A major ranks 270.2, D major 11.7, D minor below zero) | E/G# V6, A I, E V, A I |
+| 3 | C# major | F#m, after C# (I6, iv, I, iv in C#) | F# minor only | F# minor, forced by the minor final chord | C#/E# V6, F#m i, C# V, F#m i |
+| 4 | f# minor, against E major by 0.728 to 0.727 | A, after C#m7/G# (measured) | A major, D major, D minor | A major (measured): the phrase starts in f# minor and cadences on its relative major, A (open question 8 of slice 003e) | F#m vi, E/G# V6, B II, C#m iii, F#m vi, D/F# IV6, C#m7/G# iii43, A I |
+| 5 | f# minor | C#, after Bm/D (measured) | C# major, F# major, F# minor | f# minor, unchanged (measured: f# minor 733.3, C# major 437.7, F# major 356.4) | none |
+| 6 | F# major | F# under the fermata, after Bm/D and Bm (`9.1 Bm/D \| 9.3 F#`) | Last phrase, so the tonic reading only. Measured: before beat 9.3 the phrase sounds A sharp for 5/2 quarter lengths (F#/A# and F#7/A#) and A natural not at all, so the Picardy test of rule 4 reads F# major | F# major, unchanged: the target of the journal is **not** met by rule 4 as written. With the variant of open question 7 (in the last phrase the key signature decides the Picardy test), F# minor | in F# minor: F#/A# I6, F#7/A# I65, Bm/D iv6, F# I |
+
+Measured on December 8, 2026 with a probe of the rule outside the package (results above marked "measured"). The targets of the journal are met for phrases 2 and 3 by the rule alone. Phrase 6 is met only with the variant of open question 7, since the phrase that ends the chorale sounds A sharp and never A natural. Phrase 4 changes, against the prediction written before the measurement, from f# minor to A major (open question 8).
+
+**Corpus impact, measured** (December 8, 2026, probe of rules 1 to 7 with question 2 adopted, durations Picardy test). Of the 2143 phrases, 1225 end on a major triad read as major, 416 on a major triad read as a Picardy third, 367 on a minor triad and 135 on a final chord that is not readable. With the rule, **442 phrases change key (20.6 percent)**, more than the hand estimate of one in eight: 183 with a major final chord, 179 with a Picardy reading (89 of them in a last phrase), 80 with a minor final chord; 107 of the changes fall in a last phrase. 57 phrases whose 003d key is major end on a minor triad. The most frequent changes: 119 major to the major key a fifth below (BWV 269, phrase 4; BWV 86.6, phrases 1 and 5), 111 major to minor on the same tonic (BWV 41.6, phrase 11; BWV 277, phrase 6; BWV 145.5, phrase 5), 41 major to the relative minor (BWV 86.6, phrase 4), 35 and 29 minor to a major key a third away (BWV 277, phrase 5; BWV 40.8, phrase 4). With the variant of open question 7, 113 last phrases change key instead of 107.
 
 ## 4. Acceptance criteria
 
@@ -527,6 +611,19 @@ def corpus_reduction_lines(settings: HarmonicAnalysisSettings) -> tuple[str, ...
 29. The committed file is regenerated with keys, level 2 events and Roman numerals; its line for BWV 66.6 phrase 1 starts with the key of section 7, item 2.
 30. **Manual, by Nico:** the BWV 66.6 output opened in Sibelius shows chord symbols above and Roman numerals below the bass, readable.
 
+### 003e: the cadence in the key of a phrase
+
+Numbered after the criteria of all pull requests (31 and 32), which apply to 003e too.
+
+33. `cadential_keys` for a phrase whose last level 1 event is a major triad on D, with F sharp sounding longer than F before it, gives D major, G major and G minor; on D minor, D minor only; in the last phrase with `final_phrase_closes_on_tonic`, D major only; with `cadence_limits_key` off, the 24 keys of `ALL_KEYS`. The result never holds a key twice and is never empty.
+34. A final reading that is an unidentified sonority (a lone third such as C E, or C and C sharp), a seventh chord, a diminished or an augmented triad gives `ALL_KEYS`, and the key equals the 003d key of the same notes.
+35. Picardy test, for a final F sharp major triad: A sounding longer than A sharp before it makes the tonic reading F sharp minor; A sharp longer makes it F sharp major; neither sounding, with three sharps in the reference signature, makes it F sharp minor, and with six sharps F sharp major. A note that starts before the final event and sounds into it counts only up to its onset; the notes of the final event do not count.
+36. `phrase_key` ranks only its candidates, with the exact ranking and tie breaks of section 3.6; with the default candidates it gives the 003d result; with an empty tuple it raises `ValueError`.
+37. Synthetic phrase in E major with the chords E/G#, A, E, A in quarters: without the cadence it reads E major (as BWV 66.6, phrase 2 did); with it, A major, and the numerals are `V6`, `I`, `V`, `I`. Synthetic phrase F#m, C#, F# with A natural in the F#m chord reads F sharp minor and names the last chord `I`.
+38. BWV 66.6: phrases 2, 3 and 6 read A major, F sharp minor and F sharp minor (phrase 6 as stated if open question 2 is adopted; otherwise the key of section 7, item 7); phrases 1, 4 and 5 keep A major, F sharp minor and F sharp minor. The tests of 003d that assert the old keys (`test_the_keys_of_the_six_phrases_of_bwv66_6`, `test_every_phrase_of_bwv66_6_names_its_key_in_words`) are updated in the same PR, with this criterion as their reason.
+39. The committed `tests/eval/expected_reductions.txt` is regenerated and equals the output (criterion 16 still holds). Only key words and Roman numerals change: removing both from every line gives the 003d file unchanged. The PR description and section 7, item 7 report how many of the 2143 phrases change key, how many of them by a tonic reading, a Picardy third and a half cadence, and how many phrases keep their key because the final chord is not readable, by reason.
+40. **Manual, by Nico:** the review sample of section 5 is read in the evaluation file and, for BWV 66.6, in Sibelius (`reduce bach/bwv66.6 --names both`), and his verdict on each phrase is recorded in the PR description. Disagreements become open questions for a later slice, not changes to this one.
+
 ### All pull requests
 
 31. Every analysis function is deterministic (two runs, equal results) and permuting the parts of a score does not change windows, readings or keys (hypothesis).
@@ -556,6 +653,23 @@ New strategies: `spelled_chords()` (quality, root, inversion, voicing over sever
 
 Tests may also compare `symbol()` and `roman_numeral` with music21's `chordSymbolFromChord` and `romanNumeralFromChord` on the chords of criteria 14 and 25 (ADR 0006, decision 3); differences are listed in the test with their reason, not hidden.
 
+### Slice 003e
+
+Concrete cases:
+
+* **BWV 66.6, phrases 2, 3 and 6** (criterion 38): A major after E major, F sharp minor after C sharp major, F sharp minor after F sharp major; phrases 1, 4 and 5 unchanged.
+* **Synthetic phrases** with `tests/core_builders.py` (criteria 33 to 37): the final chords of criterion 33; the Picardy cases of criterion 35; the E/G#, A, E, A phrase of criterion 37, voiced so that without the cadence it reads E major; a phrase in C major ending on G after D7 (a half cadence that keeps C major); a phrase in C major ending on G7 (not readable, keeps C major).
+* **Review sample for Nico** (criterion 40), each with its line in the evaluation file and the key the rule is expected to give: BWV 66.6, phrases 2, 3 and 6 (A major, F sharp minor, F sharp minor); BWV 86.6, phrase 1 (E major ending E then A: A major), phrase 4 (E major ending F#m then C#: F sharp minor, a half cadence) and phrase 5 (B major ending B then E: E major); BWV 269, phrase 4 (G major ending G7 then C: C major, a phrase that closes on IV through I7); BWV 17.7, phrase 5 (A major ending A7 then D: D major); BWV 40.8, phrase 4 (F minor ending Eb then Ab: A flat major) and phrases 7 and 9 (C minor and F minor ending on a major tonic: the Picardy test, expected to keep them); BWV 267, phrase 5 (E minor ending on E major: the Picardy test decides between E minor and a half cadence in A minor) and phrase 7 (D major ending on the lone third D F#: unchanged, open question 3); BWV 38.6, phrase 1 (E major ending on E after a Phrygian approach, C then F#dim/A: unchanged, where a reader may hear a half cadence in A minor). The implementer adds the first five other phrases, in file order, whose key changes.
+
+Hypothesis properties:
+
+* **The cadence only overrides a contradicting key:** for any phrase, when the 003d key is among `cadential_keys`, `phrase_key` with the candidates gives the 003d key.
+* **The result is a candidate:** with a readable final chord, the key is one of `cadential_keys`; a minor final triad gives the minor key on its root.
+* **Unreadable cadence, plain key:** any final reading other than a major or minor triad gives the 003d key.
+* **Transposition:** transposing a phrase and its events by a spelled interval transposes the candidates and the key and leaves the Roman numerals unchanged (extends criterion 26).
+* **Order of notes and parts:** permuting the notes, or the parts of a score, does not change candidates or key (extends criterion 31).
+* **Picardy monotony:** lengthening a note on the minor third above the root of a major final chord, before it, never turns a minor tonic reading into a major one.
+
 ## 6. Decisions taken in this spec
 
 Musical readings are in ADR 0007; architecture in ADR 0006.
@@ -566,6 +680,7 @@ Musical readings are in ADR 0007; architecture in ADR 0006.
 4. **Evaluation over all 350 chorales**, voiced or not (section 3.10).
 5. **Reattacks:** every chord is attacked in every sounding voice (harmonic rhythm), even when a voice keeps its pitch.
 6. **Key signature of the reduction** from the part of the lowest plane, since three chorales encode the soprano with another key signature (spec 002, section 3.6).
+7. **The cadence limits the key** (003e, ADR 0008, proposed): the final chord of a phrase filters the keys among which the key profile chooses; no weight is added to the correlation.
 
 ## 7. To verify before implementation
 
@@ -642,6 +757,11 @@ Facts this spec relies on that need running code; the main session probes them a
    The identified windows have these qualities in the 350: 8811 major, 4127 minor, 637 diminished, 115 augmented, 913 dominant seventh, 166 major seventh, 686 minor seventh, 492 half diminished seventh, 460 diminished seventh and 65 augmented major seventh, 16472 in all (before the decisions: 9165 major, 4465 minor, 637 diminished, 115 augmented, 913 dominant seventh, 166 major seventh, 686 minor seventh, 492 half diminished seventh and 432 diminished seventh, 17071 in all). Of the 686 minor seventh windows, 122 have no fifth, and are minor sevenths by the reading of December 4; a half diminished reading of them is a decision to revisit.
 
    *Level 2, established December 6, 2026 (003d, default settings, over the 350 distinct chorales):* the 18727 level 1 events become 17624 level 2 events, so 1103 level 1 events (5.9%) merge into their predecessor, by the rule of same root and quality, inversion ignored. The 2255 unidentified sonorities never merge, so they are 2255 of the 17624 level 2 events (12.8%). The 2143 phrases have 1431 major keys and 712 minor keys. The augmented major seventh chord (`+M7`) has 64 level 2 events, from its 65 windows. `reduce` at level 1 writes the 333 voiceable chorales without error after the change of the carrier of section 3.8.
+7. **Slice 003e, before implementation** (the explorer or the implementer runs them; nothing here was run when the slice was written, on December 8, 2026):
+   1. **BWV 66.6, final chords:** the reading of the last level 1 event of phrases 1, 4 and 5, and confirmation of those of phrases 2 (A), 3 (F#m) and 6 (F#). If phrase 1 does not end on A or E major, or phrases 4 and 5 not on F#m, C# or F#, the table of section 3.12 is redone before implementation.
+   2. **BWV 66.6, ranking among the candidates:** in phrase 2, the correlations of A major, D major and D minor; in phrase 6, the durations of A and A sharp before beat 9.3 (the Picardy test) and the correlations of F sharp minor, B major and B minor, which decide phrase 6 if open question 2 is not adopted.
+   3. **Corpus, final readings of the 2143 phrases:** how many end on a major triad, a minor triad, a seventh chord, a diminished or augmented triad, a lone third and another unidentified sonority; and, with the rule, how many change key, split by tonic reading, Picardy third and half cadence, how many of the changes fall in a last phrase (open question 2), and how many phrases whose 003d key is major end on a minor triad (the deceptive cadences and phrases ending on a minor chord of open question 5). These figures replace the estimate of section 3.12 and go into the PR (criterion 39).
+   *Measured on December 8, 2026* with a probe outside the package: the figures are in section 3.12. The implementer confirms them with the package code in the PR.
 
 ## 8. Open questions for Nico
 
@@ -652,3 +772,16 @@ All answered by Nico on November 26, 2026: he adopted the recommendations of que
 3. **Voicing from the planes.** For four plane textures, the four voices take the four planes' notes, so the chorales return with their own voice leading, and the cost based voicing of architecture section 7 waits for textures without four lines. Where the tenor crosses below the bass, the bass voice keeps the bass plane, while the chord's inversion follows the lowest note. *Recommendation:* adopt; the alternative, sorting the four pitches by height at each chord, guarantees the bass is the lowest note but breaks lines at every crossing. Section 7, item 6 counts the crossings.
 4. **Key per phrase.** One key per phrase by the Krumhansl and Kessler profile, tonicizations inside a phrase written as chromatic degrees (II for V of V)? *Recommendation:* adopt for the first version; applied chord notation (`V/V`) is the natural next step and could be a small spec of its own.
 5. **Carrier and default of the names.** Roman numerals as lyrics on the bass, with ASCII accidentals (`bII6`) and the key label (`f#: i`) at each change of key; chord names `both` by default? *Recommendation:* yes to lyrics (they align with the notes and Sibelius edits them as text; a text direction below the staff does not align) and to `both` as default, since a student can hide either in Sibelius.
+
+### Slice 003e
+
+Open, December 8, 2026. Answers go into section 3.12 and ADR 0008 before implementation.
+
+1. **Filter or weight?** Should the final chord limit the keys among which the notes choose (the cadence always wins over the notes), or add a weight to the correlation (the notes can outvote the cadence)? *Recommendation:* the filter. It has no number to tune, is exact, and reads as a musician's reason ("the phrase is in a key in which its last chord is tonic or dominant"). A weight would need a value with no source and would hide the reason behind a score. If the review sample shows the cadence winning where it should not, a weight can come in a later slice.
+2. **Does the last phrase of a piece end on its tonic?** Then its final chord is never a half cadence, and BWV 66.6 ends in F sharp minor with a Picardy third (`iv6 iv I`) rather than in B minor on V (`i6 i V`). *Recommendation:* yes. A chorale closes on its tonic, and the key label of the last phrase is what a student reads as the key of the ending. The exception is a chorale ending on a Phrygian half cadence; the rule would read it in the key of its final chord (a last phrase in A minor ending on E major would read E major, or E minor by the Picardy test), which is the modal reading of that final. If Nico says no, step 6 of section 3.12, the setting `final_phrase_closes_on_tonic` and the last phrase cases of criteria 33 and 38 are removed.
+3. **A final lone third.** Many phrases end on a root and its third without fifth (D F#, A C), which ADR 0007, reading 8 leaves unidentified; this rule then keeps the 003d key, as in BWV 267, phrase 7, read in D major over D minor chords and an A7. Should the final event, and only for the key, read a lone third as the triad on its lower note? *Recommendation:* not in this slice. Count them first (section 7, item 7.3); at a fermata after a dominant the lone third is almost surely the tonic triad, so if the count is large it deserves a small slice of its own, which may also change the chord symbol at fermatas.
+4. **The penultimate chord.** Should V or V7 before the final chord force a tonic reading, and IV before it a plagal one? *Recommendation:* no. A7 to D is V7 to I in D and V7 of V to V in G (BWV 267, phrase 4); E to A is V to I in A and I to IV in E. The same pair of chords is both readings, and only the rest of the phrase tells them apart, which is what the profile does among the candidates.
+5. **A minor final chord fixes the key.** A phrase that ends on a minor triad is read in the minor key on its root, whatever the notes say. This includes a deceptive cadence at a fermata (V then vi in C major read as a cadence in A minor). *Recommendation:* accept for this slice. In the chorales a fermata on a minor chord is almost always a cadence in that key; the count of section 7, item 7.3 and the review sample will show whether deceptive endings are frequent enough for a later rule.
+6. **A phrase that closes on IV through I7.** BWV 269, phrase 4 (G major, G7 then C) and BWV 17.7, phrase 5 (A major, A7 then D) will read in the key of IV, with the last two chords as V7 and I. Is that the reading Nico wants, or should a phrase that closes on IV keep the key of the chorale? *Recommendation:* accept: the cadence tonicizes IV, and ADR 0007 already says a phrase normally cadences in the key that governs it; the label shows the tonicization, which one key per phrase cannot show otherwise.
+7. **The Picardy test in the last phrase** (found by the measurement). The last phrase of BWV 66.6 sounds F#/A# and F#7/A# before its iv6, iv, I ending, so A sharp sounds for 5/2 quarter lengths and A natural never, and rule 4 reads F# major. Should the last phrase decide the Picardy test by the key signature alone, since the mode of the piece is a fact of the whole score and not of its last bars? *Recommendation:* yes; it meets the target of BWV 66.6 and changes 113 last phrases instead of 107. The alternative, comparing the thirds over the whole score, is closer to the music but adds a second input to `cadential_keys`.
+8. **A cadence on the relative major** (found by the measurement). BWV 66.6, phrase 4 begins on F#m, passes through C#m and closes on A after C#m7/G#; the rule reads it in A major, where 003d read f# minor. Is a phrase that closes on III of the previous key read in that new key? *Recommendation:* yes, consistent with one key per phrase decided by its cadence; it is one of the changes Nico checks in Sibelius.
