@@ -10,7 +10,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Alter** (`SpelledPitch.alter`): the number of semitones an accidental moves a note away from its natural step: -2 double flat, -1 flat, 0 natural, 1 sharp, 2 double sharp.
 
-**Alto**: the second voice from the top of the four voice harmonic reduction, chosen by analysis and voicing. It is never a part of the source, even one named Alto. In spec 003 it takes the plane note of plane 2 (`VoicedChord.alto`).
+**Alto**: the second voice from the top of the four voice harmonic reduction, chosen by analysis and voicing. It is never a part of the source, even one named Alto. In spec 003 it takes the plane note of plane 2 (`VoicedChord.alto`); in phrases of more than four planes, spec 004 gives it the higher of the two inner pitches chosen by voicing by roles.
 
 **Anticipation** (`NonChordToneKind.ANTICIPATION`): an unaccented non chord tone, short, approached by melodic step and followed in its voice by the same pitch at the next tactus onset, where it belongs to the next harmony (ADR 0007, reading 5). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
@@ -22,9 +22,13 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Bar** (`Bar`): a measure of the score, with the number shown in the score, its onset and its actual duration. The code says bar, never measure, except when naming music21 objects.
 
-**Bass**: the lowest voice of the four voice harmonic reduction, the actual bass chosen by analysis. It is never a part of the source, even one named Bass. In spec 003 it takes the plane note of plane 4 (`VoicedChord.bass`), which is not always the lowest sounding pitch where another voice crosses below it.
+**Bass**: the lowest voice of the four voice harmonic reduction, the actual bass chosen by analysis. It is never a part of the source, even one named Bass. In spec 003 it takes the plane note of plane 4 (`VoicedChord.bass`), which is not always the lowest sounding pitch where another voice crosses below it; in spec 004 it takes the plane note of the bass plane, and the voiced chord records the source lowest note when it differs.
+
+**Bass plane**: the plane with the role bass in a phrase, whose plane note gives the bass of the reduction: the plane holding the vocal bass, else the continuo; in a phrase of at most four planes, the lowest plane (spec 003). Its plane note is its lowest voice, since a continuo doubling is the actual bass. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
 
 **Chord identity** (`ChordIdentity`): what a harmonic window is as a chord: its root, its chord quality, its bass as a pitch name and its inversion, found by stacking the spelled pitches of its chord tones in thirds (ADR 0007, reading 8). Defined by spec 003 (003b); the model is in `core/harmony.py` and the identification is in `analysis/chords.py` (`identify_chord`).
+
+**Chord member** (`ChordMember`, `ChordIdentity.member`): the place of a pitch name in a chord identity, by the letters above its root: root, third, fifth or seventh. Voicing by roles covers them in the order root, third, seventh, fifth, so the fifth is the first to be omitted. Defined by spec 004 (004a2); the model is in `core/harmony.py`.
 
 **Chord quality** (`ChordQuality`): the kind of a chord by the sizes of its third, fifth and seventh above the root: major, minor, diminished or augmented triad, or dominant, major, minor, half diminished or diminished seventh chord. Its values are the MusicXML `<kind>` names. Defined by spec 003 (003b); the model is in `core/harmony.py`, and the sizes of the intervals that give each quality are the vocabulary of `analysis/chords.py`.
 
@@ -76,6 +80,8 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Harmonic event** (`HarmonicEvent`): a node of the tree of harmonic events: a time span, a granularity level, a reading (a chord identity or an unidentified sonority), the harmonic windows it covers and its children at the level below (architecture, section 4). Defined by spec 003 (003b); the model is in `core/harmony.py`. A level 1 event covers exactly one window and has no children (`analyze_surface_harmony` in `analysis/harmony.py`).
 
+**Harmonic filler** (`PlaneRole.HARMONIC_FILLER`): the role of an instrumental plane that adds or reinforces harmony without carrying the melody, the bass or a vocal line, and that is neither a doubling, a pedal nor percussion, such as the brass in harmony of BWV 29.8 or the violin descant of BWV 172.6. Its notes are supporting notes. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
+
 **Harmonic reduction** (`Reduction`, `reduction_score`): the four voice chorale (soprano, alto, tenor, bass) that shows the harmonic structure supporting the texture, the product of the tool; the textural schema is its annex. In spec 003 it is a sequence of voiced chords, written on a grand staff with chord symbols and Roman numerals; slice 003c writes the level 1 events with chord symbols. Defined by spec 003 (003c); the model is in `core/reduction.py` and the score is written by `reduction_score`.
 
 **Harmonic rhythm**: the rhythm of the changes of harmony; as a rhythmic mode of the reduction (architecture, section 9), each chord is attacked once, in every sounding voice even when a voice keeps its pitch, and lasts as long as its harmonic event. Defined by spec 003 (003c); written by `reduction_score` in `core/reduction.py`.
@@ -88,7 +94,13 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Indented form**: a textural configuration written one node per line, children indented under their parent and every plane on its own line with the labels of its streams; the readable form of the textural schema (spec 002). Defined by spec 002; implemented in `core/texture.py` and `render/textural_schema.py`.
 
+**Inner line** (`PlaneRole.INNER_LINE`): the role of a plane, other than the melody and bass planes, that holds a vocal stream, such as Soprano 2, Alto or Tenor of BWV 27.6. Its vocal streams are kept streams, and voicing prefers it for the alto and the tenor, never moving it by octaves. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
+
+**Instrumental stretch** (`PhraseRoles.instrumental_stretches`): a span of a phrase of more than four planes in which the melody plane or the bass plane does not sound while another plane, not percussion, attacks, lasting at least `minimum_instrumental_stretch` whole tactus spans, as where the choir is silent in BWV 248.9 1. Spec 004a refuses to voice such a phrase; slice 004b reassigns melody and bass there. Defined by spec 004 (004a1); found by `instrumental_stretches` in `analysis/plane_roles.py`.
+
 **Inversion** (`ChordIdentity.inversion`): which member of a chord is its bass: 0 the root (root position), 1 the third, 2 the fifth, 3 the seventh. Defined by spec 003 (003b); computed in `analysis/chords.py`.
+
+**Kept stream** (`PlaneAssignment.kept_streams`): a stream whose notes count for the harmony in full, as in spec 003: in a phrase of more than four planes, the vocal streams of the melody plane and of the inner lines, and every stream of the bass plane; in a phrase of at most four planes, every stream. Notes of other streams are supporting notes or percussion notes. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
 
 **Key profile** (`KeySettings`): twelve weights saying how well each pitch class, counted from the tonic, fits a major or a minor key; spec 003 uses the probe tone ratings of Krumhansl and Kessler (1982) to find the local key. Defined by spec 003 (003d); the weights are in `analysis/settings.py` and `phrase_key` in `analysis/keys.py` uses them.
 
@@ -106,6 +118,10 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Melodic step**: a melodic interval of one or two semitones between adjacent notes of a voice, chromatic steps included and the augmented second excluded (`maximum_melodic_step_semitones`). Not to be confused with step, the letter name of a pitch. Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
+**Melody plane**: the plane with the role melody in a phrase, whose plane note gives the soprano of the reduction: the plane holding the vocal soprano (Soprano 1 when there are two), so that an instrumental descant above it is not the melody; without a vocal soprano, the highest plane that is not percussion; in a phrase of at most four planes, plane 1 (spec 003). Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
+
+**Melody stream** (`PhraseRoles.melody_stream`): the vocal soprano stream of the melody plane. Where it has a chord tone in a window, that note is the plane note of the melody plane, even when an instrument fused with it sounds higher (the cornett of BWV 112.5, bar 6, beat 2). Defined by spec 004 (004a1).
+
 **Metric weight**: whether an onset is accented. In spec 003 a note is accented when it starts at the onset of a tactus span and unaccented otherwise; beat strength inside the bar is not modeled (ADR 0007, reading 3). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
 **Neighbor tone** (`NonChordToneKind.NEIGHBOR`): an unaccented, short non chord tone approached by melodic step and left by step in the opposite direction, back to the same pitch (ADR 0007, reading 5). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
@@ -116,13 +132,25 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Note event** (`NoteEvent`): one notated note or divided chord of a notated voice, with its onset, duration, pitches with their ties, and fermata. Two notes tied together are two note events, not one.
 
+**Octave transfer** (`VoiceSource.octave_shift`): moving an instrumental note by whole octaves so that it fits between the bass and the soprano of the reduction, as the violin F5 of BWV 70.11, bar 2, beat 2 becomes F4 in an inner voice. Vocal inner lines are never moved. The voiced chord records the source pitch and the shift. Defined by spec 004 (004a2); done in `voicing/roles.py`.
+
+**Omitted chord tone** (`VoicedChord.omitted`): a pitch name of the window's chord tones that no voice of the voiced chord sings. The omission is admissible when only the fifth is missing and the chord is incomplete when the root, the third or the seventh is. Defined by spec 004 (004a2); recorded by `voice_reduction`.
+
 **Onset** (`onset`): the moment an event or bar begins, in quarter lengths from the start of the first bar, as an exact fraction.
 
 **Part** (`Part`): one part of the source score as stored in the file, identified by its position in score order (part 1 is the top one), with its name and instrument name as metadata and one or more notated voices. Ingestion keeps every part; the number and names of the parts never decide the strata (ADR 0004).
 
 **Passing tone** (`NonChordToneKind.PASSING`): an unaccented, short non chord tone approached and left by melodic step in the same direction (ADR 0007, reading 5). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
+**Pedal plane** (`PlaneRole.PEDAL`): the role of an instrumental plane whose notes in a phrase all have one pitch class and sound for at least `minimum_pedal_coverage` of it. A pedal is held through harmonies it does not belong to, so its notes count only where they double a pitch class of the kept streams, and voicing takes no voice from it. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
+
+**Percussion note** (`PercussionNote`): a note of a percussion plane attacked in a harmonic window, recorded with whether it reinforces the harmony (its pitch class is a chord tone of the window) or is an **accent** (it is not), as the timpani D of BWV 91.6, bar 8, beat 1 over A, C and E. Percussion notes never count for the harmony. Defined by spec 004 (004a1); the model is in `core/harmony.py`.
+
+**Percussion plane** (`PlaneRole.PERCUSSION`): the role of a plane whose parts have a percussion name, such as Timpani. Its notes are never chord tones, never open a window or set the bass, and give no voice to the reduction; they are recorded as percussion notes. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
+
 **Phrase** (`Phrase`): the local domain over which spec 002 computes one textural configuration. In the chorales a phrase ends at a fermata cluster; music with attacks after the last fermata is a last phrase, rests alone join the previous one, and a score without fermatas is one phrase (ADR 0005, a project decision, not Fessel's). Numbered from 1. Defined by spec 002; the model is in `core/texture.py`, and the segmentation is `segment_phrases` in `analysis/phrases.py`.
+
+**Phrase doubling** (`PlaneRole.DOUBLING`): the role of an instrumental plane that doubles a melody, bass or inner line plane inside one phrase, with at least `minimum_phrase_doubling_proportion` of coinciding attacks sharing a pitch class, without being fused over the whole score; for example horn 1 of BWV 250 where it follows the soprano. Its notes are supporting notes. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
 
 **Pickup bar**: an incomplete first bar, shorter than its time signature, that leads into the first full bar (also called anacrusis). Its length is given by `Score.pickup_duration()`.
 
@@ -134,7 +162,9 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Plane**: in Fessel (1996), an autonomous plane of musical organization distinguished in the simultaneity. In the code, the planes of a `+P` configuration are its children; a plane that is not divided further is a `-P` configuration. Spec 002 treats Fessel's plane (1996) and stratum (2000) as the same domain and keeps "stratum" for a plane with a characterization (open question 8 of spec 002). Defined by spec 002; implemented in `core/texture.py` and `render/textural_schema.py`. The planes of a phrase are ordered by register, highest first, by the mean sounding pitch of the pitches they attack in the phrase, ties broken by the first notated voice; the order is presentation only, since Fessel's configurations are unordered (1996, p. 79).
 
-**Plane note** (`PlaneNote`): the structural note of one plane in a harmonic window: its first chord tone sounding in the window, the lowest of its notated voices for the lowest plane and the highest for the others, with the notated voice it comes from. Voicing reads it. Defined by spec 003 (003a); the model is in `core/harmony.py` and the choice is in `analysis/harmonic_segmentation.py`.
+**Plane note** (`PlaneNote`): the structural note of one plane in a harmonic window: its first chord tone sounding in the window, the lowest of its notated voices for the lowest plane and the highest for the others, with the notated voice it comes from. Voicing reads it. Defined by spec 003 (003a); the model is in `core/harmony.py` and the choice is in `analysis/harmonic_segmentation.py`. Spec 004 takes the lowest voice for the bass plane instead of the last plane, the melody stream's note for the melody plane, and gives percussion planes no plane note.
+
+**Plane role** (`PlaneRole`, `PlaneAssignment`, `PhraseRoles`): the function of a plane in one phrase, assigned after spec 002 has identified the planes: melody, bass, inner line, doubling, harmonic filler, pedal or percussion, with the rule that assigned it and the streams whose notes count in full. It decides which notes count for the harmony and which plane gives each voice of the reduction; it never forms or splits planes, so it is not the classification of parts that ADR 0004 replaced. Part and instrument names are read only as evidence of timbre and of the soprano (ADR 0009). In a phrase of at most four planes the roles follow register, as in spec 003. Defined by spec 004 (004a1); the model is in `core/texture.py` and the assignment in `analysis/plane_roles.py`.
 
 **Planes** ([± planes], P, `TexturalFeatures.planes`): the textural feature that asks whether autonomous planes are distinguished in the simultaneity. `+P` says nothing about how many there are. In the code a configuration is `+P` exactly when it has two or more children. Defined by spec 002; the model is in `core/texture.py`, and the rule is in `analysis/features.py` (`decide_planes`).
 
@@ -156,9 +186,11 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Silent phrase** (`SilentPhraseError`): a phrase in which no notated voice attacks, so it has no plane and no textural configuration; the analysis refuses it with a domain error. It does not occur in the corpus chorales. Defined by spec 002; raised by `analyze_texture`.
 
-**Soprano**: the highest voice of the four voice harmonic reduction, which takes the structural note of the melody chosen by analysis. It is never a part of the source, even one named Soprano. In spec 003 it takes the plane note of plane 1 (`VoicedChord.soprano`).
+**Soprano**: the highest voice of the four voice harmonic reduction, which takes the structural note of the melody chosen by analysis. It is never a part of the source, even one named Soprano. In spec 003 it takes the plane note of plane 1 (`VoicedChord.soprano`); in spec 004, the plane note of the melody plane.
 
 **Sounding note** (`SoundingNote`): one pitch of a notated voice from its attack to the end of its tie chain, clipped to a phrase; the unit harmonic segmentation classifies. Defined by spec 003 (003a); the model is in `core/harmony.py` and the joining is in `analysis/sounding_notes.py` (`sounding_notes`).
+
+**Source lowest** (`VoicedChord.source_lowest`): the lowest chord tone of the source window, which sets the inversion of the reading, recorded on a voiced chord when its pitch class differs from the voiced bass, as where the tenor G3 lies below the bass B3 in BWV 250, bar 7, beat 4. It keeps the bass line of the reduction distinct from the lowest sounding note (Nico's draft of December 8, 2026, rule 2). Defined by spec 004 (004a2).
 
 **Staff** (`Staff`): one of the two staves of the grand staff, `Staff.UPPER` or `Staff.LOWER`.
 
@@ -171,6 +203,10 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 **Stratum**: a relatively autonomous domain of the texture, such as a melody, a bass, a pedal or a harmonic accompaniment, characterized by its function and its relations with the other strata. Strata form a hierarchy, and their number does not follow from the number of parts or staves (ADR 0004). Concept, not yet implemented.
 
 **Substratum**: an internal subdivision of a stratum, itself a stratum one level lower in the hierarchy. Concept, not yet implemented.
+
+**Supporting note**: a note of a stream that is neither a kept stream nor percussion, in a phrase of more than four planes: an instrument that carries neither the melody, nor the bass, nor a vocal line, including an instrument fused with a vocal line. It counts for the harmony when it lasts at least `minimum_supporting_chord_tone_duration` tactus, doubles a pitch class of the kept notes sounding at its onset, or is a chord seventh that its voice resolves down by step, with the next note or with the first note at or after the next tactus onset; otherwise it is a supporting ornament (ADR 0009). Defined by spec 004 (004a1); the rule is in `analysis/supporting_notes.py`.
+
+**Supporting ornament** (`NonChordToneKind.SUPPORTING_ORNAMENT`): a supporting note that does not count for the harmony, removed from its window like a passing tone and recorded among its non chord tones, such as the eighth G4 of horn 2 at BWV 252 bar 4 beat 1, which neither doubles the choir nor resolves as a seventh. Defined by spec 004 (004a1); classified by `classify_supporting_notes`.
 
 **Suspension** (`NonChordToneKind.SUSPENSION`): an accented non chord tone prepared by the same pitch in its voice (tied over or repeated) with a consonant preparation, dissonant at the tactus onset and resolving down by melodic step; in spec 003 its resolution takes its place from the tactus onset (ADR 0007, reading 6). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
@@ -196,12 +232,18 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Unidentified sonority** (`UnidentifiedSonority`): the reading of a harmonic window whose chord tones are outside the chord vocabulary, such as an augmented sixth chord or an open fifth, with the reason. A reading, not an error: it has no chord symbol and its Roman numeral is `?`. In the evaluation file it is written `?(C,C#)`, its pitch names separated by commas. Defined by spec 003 (003b); the model is in `core/harmony.py`.
 
-**Unsupported texture** (`UnsupportedTextureError`): a score that is analyzed and named but that voicing cannot reduce, because some phrase does not have exactly four planes (spec 003). Defined by spec 003 (003c); raised by `voice_from_planes` in `voicing/planes.py` and explained with bar numbers by the `reduce` command.
+**Unsupported texture** (`UnsupportedTextureError`): a score that is analyzed and named but that voicing cannot reduce, because some phrase does not have exactly four planes (spec 003). Defined by spec 003 (003c); raised by `voice_from_planes` in `voicing/planes.py` and explained with bar numbers by the `reduce` command. From spec 004 (004a2) `voice_reduction` raises it with a voicing refusal as its reason.
 
 **Verticality**: everything sounding at one moment of the score across all notated voices; the starting point of harmonic segmentation (architecture, section 3).
 
+**Vocal stream**: a stream of a part whose name or instrument name, normalized (lower case, no dots, no trailing number), is a soprano, alto, tenor or bass name of `PlaneRoleSettings`. It tells a sung line from an instrument, Fessel's timbral factor (ADR 0009). Defined by spec 004 (004a1); recognized in `analysis/plane_roles.py`.
+
 **Voice**: one of the four lines of the harmonic reduction (soprano, alto, tenor, bass), produced by voicing. Not to be confused with a notated voice of the source or with a line in Fessel's sense.
+
+**Voice source** (`VoiceSource`): where one voice of a voiced chord comes from: the stream of the source, the pitch as written there and the octave transfer applied, so that every note of the reduction can be traced to the score. Defined by spec 004 (004a2); the model is in `core/reduction.py`.
 
 **Voiced chord** (`VoicedChord`): one chord of the harmonic reduction: a time span, the pitch of each of the four voices or a rest, and whether it carries a fermata. Defined by spec 003 (003c); the model is in `core/reduction.py`.
 
-**Voicing**: the choice of which pitch each of the four voices of the harmonic reduction takes in a chord (architecture, section 7; package `voicing/`). In spec 003, for textures of four planes, each voice takes the plane note of one plane (`voice_from_planes`).
+**Voicing**: the choice of which pitch each of the four voices of the harmonic reduction takes in a chord (architecture, section 7; package `voicing/`). In spec 003, for textures of four planes, each voice takes the plane note of one plane (`voice_from_planes`). In spec 004, for more planes, soprano and bass take the melody and bass planes and alto and tenor the pair of other plane notes that best covers root, third, seventh and fifth, preferring vocal lines (`voice_reduction`).
+
+**Voicing refusal** (`VoicingRefusal`, `PhraseRefusal`): why a phrase is not voiced: fewer than four planes, an instrumental stretch, no vocal soprano, or neither vocal bass nor continuo. `refused_phrases` lists them; the evaluation file prints the first per chorale. Defined by spec 004 (004a2); in `core/errors.py` and `voicing/roles.py`.
