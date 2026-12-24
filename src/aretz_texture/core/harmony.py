@@ -7,7 +7,12 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from aretz_texture.core.notation import STEP_NAMES, SpelledPitch, StepName
+from aretz_texture.core.notation import (
+    SEMITONES_PER_OCTAVE,
+    STEP_NAMES,
+    SpelledPitch,
+    StepName,
+)
 from aretz_texture.core.texture import Phrase, StreamReference, TimeSpan
 
 
@@ -256,6 +261,23 @@ class Mode(StrEnum):
 
     MAJOR = "major"
     MINOR = "minor"
+
+
+class KeyCandidate(BaseModel):
+    """One of the 24 keys a phrase may be in: a tonic pitch class and a mode, not yet spelled."""
+
+    model_config = ConfigDict(frozen=True)
+
+    tonic_pitch_class: Annotated[int, Field(ge=0, lt=SEMITONES_PER_OCTAVE)]  # 0 is C, 11 is B
+    mode: Mode
+
+
+# By pitch class, major before minor.
+ALL_KEYS = tuple(
+    KeyCandidate(tonic_pitch_class=pitch_class, mode=mode)
+    for pitch_class in range(SEMITONES_PER_OCTAVE)
+    for mode in Mode
+)
 
 
 class LocalKey(BaseModel):
