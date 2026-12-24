@@ -172,9 +172,9 @@ def test_the_keys_of_the_six_phrases_of_bwv66_6() -> None:
 
     assert [phrase.key.words() for phrase in analysis.phrases] == [
         "A major",
-        "E major",
-        "C# major",
+        "A major",
+        "f# minor",
+        "A major",
         "f# minor",
         "f# minor",
-        "F# major",
     ]

@@ -1,9 +1,14 @@
 """Harmonic analysis: level 1 events per window, level 2 events and the key of each phrase."""
 
+from aretz_texture.analysis.cadences import cadential_keys
 from aretz_texture.analysis.chords import identify_chord
 from aretz_texture.analysis.harmonic_segmentation import segment_harmony
 from aretz_texture.analysis.keys import phrase_key
-from aretz_texture.analysis.settings import HarmonicAnalysisSettings, NonChordToneSettings
+from aretz_texture.analysis.settings import (
+    HarmonicAnalysisSettings,
+    KeySettings,
+    NonChordToneSettings,
+)
 from aretz_texture.analysis.sounding_notes import sounding_notes
 from aretz_texture.core.harmony import (
     ChordIdentity,
@@ -44,31 +49,47 @@ def analyze_harmony(
     Args:
         score: The score the texture analyzes.
         texture: Its textural analysis; the phrases and planes are read from it.
-        settings: The thresholds of the non chord tone rules and the key profiles.
+        settings: The thresholds of the non chord tone rules, the key profiles and how the
+            cadence limits the key.
 
     Returns:
         One `PhraseHarmony` per phrase; `cut` gives the events of level 1 or 2.
     """
     surface_events = analyze_surface_harmony(score, texture, settings.non_chord_tones)
+    last_phrase_number = texture.phrases[-1].phrase.number
     return HarmonicAnalysis(
         phrases=tuple(
-            PhraseHarmony(
-                phrase=phrase_texture.phrase,
-                key=phrase_key(
-                    _phrase_notes(score, phrase_texture),
-                    _reference_key_signature(score, phrase_texture),
-                    settings.keys,
+            _phrase_harmony(
+                score,
+                phrase_texture,
+                tuple(
+                    event
+                    for event in surface_events
+                    if event.windows[0].phrase_number == phrase_texture.phrase.number
                 ),
-                events=merge_harmonic_rhythm(
-                    tuple(
-                        event
-                        for event in surface_events
-                        if event.windows[0].phrase_number == phrase_texture.phrase.number
-                    )
-                ),
+                closes_piece=phrase_texture.phrase.number == last_phrase_number,
+                settings=settings.keys,
             )
             for phrase_texture in texture.phrases
         )
+    )
+
+
+def _phrase_harmony(
+    score: Score,
+    phrase_texture: PhraseTexture,
+    events: tuple[HarmonicEvent, ...],
+    *,
+    closes_piece: bool,
+    settings: KeySettings,
+) -> PhraseHarmony:
+    notes = _phrase_notes(score, phrase_texture)
+    signature = _reference_key_signature(score, phrase_texture)
+    candidates = cadential_keys(events, notes, signature, closes_piece, settings)
+    return PhraseHarmony(
+        phrase=phrase_texture.phrase,
+        key=phrase_key(notes, signature, settings, candidates=candidates),
+        events=merge_harmonic_rhythm(events),
     )
 
 
