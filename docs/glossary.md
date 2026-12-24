@@ -144,7 +144,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Pedal plane** (`PlaneRole.PEDAL`): the role of an instrumental plane whose notes in a phrase all have one pitch class and sound for at least `minimum_pedal_coverage` of it. A pedal is held through harmonies it does not belong to, so its notes count only where they double a pitch class of the kept streams, and voicing takes no voice from it. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
 
-**Percussion note** (`PercussionNote`): a note of a percussion plane attacked in a harmonic window, recorded with whether it reinforces the harmony (its pitch class is a chord tone of the window) or is an **accent** (it is not), as the timpani D of BWV 91.6, bar 8, beat 1 over A, C and E. Percussion notes never count for the harmony. Defined by spec 004 (004a1); the model is in `core/harmony.py`.
+**Percussion note** (`PercussionNote`): a note of a percussion stream, in any plane, attacked in a harmonic window, recorded with whether it reinforces the harmony (its pitch class is a chord tone of the window) or is an **accent** (it is not), as the timpani D of BWV 91.6, bar 8, beat 1 over A, C and E. Percussion notes never count for the harmony. Defined by spec 004 (004a1); the model is in `core/harmony.py`.
 
 **Percussion plane** (`PlaneRole.PERCUSSION`): the role of a plane whose parts have a percussion name, such as Timpani. Its notes are never chord tones, never open a window or set the bass, and give no voice to the reduction; they are recorded as percussion notes. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
 
