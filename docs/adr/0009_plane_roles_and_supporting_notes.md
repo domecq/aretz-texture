@@ -1,7 +1,7 @@
 # ADR 0009: plane roles and supporting notes for textures of more than four planes
 
 Date: December 8, 2026
-Status: Proposed, with spec 004 (slice 004a)
+Status: Accepted, December 24, 2026, with spec 004 (slice 004a)
 
 ## Context
 
