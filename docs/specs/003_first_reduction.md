@@ -666,7 +666,7 @@ Hypothesis properties:
 * **The cadence only overrides a contradicting key:** for any phrase, when the 003d key is among `cadential_keys`, `phrase_key` with the candidates gives the 003d key.
 * **The result is a candidate:** with a readable final chord, the key is one of `cadential_keys`; a minor final triad gives the minor key on its root.
 * **Unreadable cadence, plain key:** any final reading other than a major or minor triad gives the 003d key.
-* **Transposition:** transposing a phrase and its events by a spelled interval transposes the candidates and the key and leaves the Roman numerals unchanged (extends criterion 26).
+* **Transposition:** transposing a phrase and its events by a spelled interval transposes the candidates and the key and leaves the Roman numerals unchanged (extends criterion 26). The key is compared only where the final chord is readable: among all 24 keys an exact tie of the profile goes to the lower pitch class (section 3.6), which transposition does not keep, as with the lone tritone B F; that tie break stays as it is (decided by Claude on December 24, 2026, pending Nico's confirmation).
 * **Order of notes and parts:** permuting the notes, or the parts of a score, does not change candidates or key (extends criterion 31).
 * **Picardy monotony:** lengthening a note on the minor third above the root of a major final chord, before it, never turns a minor tonic reading into a major one.
 
