@@ -196,7 +196,8 @@ def test_reduce_first_numeral_carries_the_key_label(tmp_path: Path) -> None:
     lyrics = written_content(reduce_to(tmp_path, "--names", "roman"))[1]
 
     assert lyrics[0].startswith("A: ")
-    assert sum(": " in lyric for lyric in lyrics) == 5  # phrases 4 and 5 share f# minor
+    # Phrases 1 and 2 share a key, and so do 5 and 6, so four phrases are labelled.
+    assert sum(": " in lyric for lyric in lyrics) == 4
 
 
 def test_reduce_level_3_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
