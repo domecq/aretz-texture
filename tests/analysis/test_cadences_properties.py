@@ -8,6 +8,7 @@ from hypothesis import strategies as st
 from hypothesis.strategies import DrawFn
 from tests.analysis.cadence_events import chord_events, note
 from tests.chord_strategies import spelled_chords
+from tests.core_builders import spelled_pitch
 
 from aretz_texture.analysis.cadences import cadential_keys
 from aretz_texture.analysis.keys import phrase_key
@@ -47,6 +48,51 @@ def chord_lists(draw: DrawFn) -> Chords:
     return [tuple(text(pitch) for pitch in chord.pitches) for chord in chords]
 
 
+# A natural collection with F sharp and B flat: every pitch class has one spelling, and each
+# transposition below stays within double accidentals.
+POOL = [
+    f"{name}{octave}"
+    for name in ("C", "D", "E", "F", "F#", "G", "A", "Bb", "B")
+    for octave in (3, 4)
+]
+# C major and C minor, highest pitch first, to be moved to any natural root.
+TRIADS = (("G4", "E4", "C3"), ("G4", "Eb4", "C3"))
+SEMITONES_OF_LETTER = tuple(SEMITONES_OF_STEP.values())
+
+
+def highest_first(pitches: Sequence[str]) -> tuple[str, ...]:
+    return tuple(sorted(pitches, key=lambda p: spelled_pitch(p).highest_first_key()))
+
+
+@st.composite
+def readable_triads(draw: DrawFn) -> tuple[str, ...]:
+    """Generate a major or minor triad on a natural root."""
+    letters = draw(st.integers(min_value=0, max_value=6))
+    triad = draw(st.sampled_from(TRIADS))
+    return tuple(transposed(pitch, letters, SEMITONES_OF_LETTER[letters]) for pitch in triad)
+
+
+@st.composite
+def cadencing_chord_lists(draw: DrawFn) -> Chords:
+    """Generate any chords closed by a major or minor triad."""
+    return [*draw(chord_lists())[:-1], draw(readable_triads())]
+
+
+@st.composite
+def pool_chord_lists(draw: DrawFn) -> Chords:
+    """Generate chords of the pool closed by a major or minor triad.
+
+    Only a readable cadence moves with the music: among all 24 keys, an exact tie of the
+    profile goes to the lower pitch class (section 3.6), which transposition does not keep.
+    The keys a cadence allows never tie that far.
+    """
+    sonorities = st.lists(st.sampled_from(POOL), min_size=1, max_size=4, unique=True).map(
+        highest_first
+    )
+    chords = draw(st.lists(sonorities, min_size=0, max_size=3))
+    return [*chords, draw(readable_triads())]
+
+
 signatures = st.integers(min_value=-7, max_value=7).map(
     lambda sharps: KeySignatureChange(onset=Fraction(0), sharps=sharps)
 )
@@ -81,13 +127,12 @@ def test_the_cadence_only_overrides_a_contradicting_key(
     assert key == plain
 
 
-@given(chord_lists(), signatures, st.booleans())
+@given(cadencing_chord_lists(), signatures, st.booleans())
 def test_with_a_readable_final_chord_the_key_is_a_candidate(
     chords: Chords, signature: KeySignatureChange, closes_piece: bool
 ) -> None:
     phrase = chord_events(*chords)
     final = phrase[0][-1].reading
-    assume(isinstance(final, ChordIdentity) and final.quality in READABLE)
     assert isinstance(final, ChordIdentity)
 
     candidates, key = keys_of(phrase, signature, closes_piece)
@@ -134,10 +179,16 @@ def numerals(events: tuple[HarmonicEvent, ...], key: LocalKey) -> list[str]:
 INTERVALS = ((1, 1), (1, 2), (2, 3), (2, 4), (3, 5), (4, 7))
 
 
-@given(chord_lists(), signatures, st.booleans(), st.sampled_from(INTERVALS))
+@given(
+    pool_chord_lists(),
+    # Signatures that stay within seven sharps or flats after any of the intervals.
+    st.integers(min_value=-2, max_value=2),
+    st.booleans(),
+    st.sampled_from(INTERVALS),
+)
 def test_transposing_a_phrase_transposes_its_candidates_and_key_and_keeps_the_numerals(
     chords: Chords,
-    signature: KeySignatureChange,
+    sharps: int,
     closes_piece: bool,
     interval: tuple[int, int],
 ) -> None:
@@ -146,16 +197,14 @@ def test_transposing_a_phrase_transposes_its_candidates_and_key_and_keeps_the_nu
     phrase, moved = chord_events(*chords), chord_events(*moved_chords)
     tonic = transposed("C4", letters, semitones)
     fifths = SHARPS_OF_STEP[tonic[0]] + 7 * (tonic.count("#") - tonic[1:-1].count("b"))
-    assume(abs(signature.sharps + fifths) <= 7)
-    moved_signature = signature.model_copy(update={"sharps": signature.sharps + fifths})
-    # One spelling per pitch class, and a sounding tonic: an absent or doubly spelled tonic
-    # is named by the simplest spelling, which does not move with the music (section 3.6).
-    spellings = {(n.pitch.step, n.pitch.alter) for n in phrase[1]}
-    assume(len(spellings) == len({n.pitch.pitch_class() for n in phrase[1]}))
+    signature = KeySignatureChange(onset=Fraction(0), sharps=sharps)
+    moved_signature = KeySignatureChange(onset=Fraction(0), sharps=sharps + fifths)
 
     candidates, key = keys_of(phrase, signature, closes_piece)
     moved_candidates, moved_key = keys_of(moved, moved_signature, closes_piece)
 
+    # An absent tonic is named by the simplest spelling, which does not move with the music
+    # (section 3.6).
     assume(pitch_class(key.tonic) in {n.pitch.pitch_class() for n in phrase[1]})
     assert as_pairs(moved_candidates) == {
         ((tonic_class + semitones) % 12, mode) for tonic_class, mode in as_pairs(candidates)
