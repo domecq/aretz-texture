@@ -1,6 +1,6 @@
 # Aretz Texture: architecture
 
-Version 0.7, November 2026. Living document: every new decision is recorded as an ADR in `docs/adr/` and summarized here.
+Version 0.8, December 2026. Living document: every new decision is recorded as an ADR in `docs/adr/` and summarized here.
 
 ## 1. Goal
 
@@ -58,7 +58,7 @@ The **hierarchical tree of harmonic events** describes the harmony that the stra
 * hierarchical level and references to its children
 * traceability: which notes of the original score justify it
 
-Since spec 003 the tree of harmonic events exists for the chorales (`core/harmony.py`, built by `analysis/harmony.py`): one `PhraseHarmony` per phrase with its local key (found by key profile, `analysis/keys.py`) and its level 2 events, each holding its level 1 events as children and the harmonic windows it covers, which carry the structural note of each plane for the voicing.
+Since spec 003 the tree of harmonic events exists for the chorales (`core/harmony.py`, built by `analysis/harmony.py`): one `PhraseHarmony` per phrase with its local key (found by key profile, `analysis/keys.py`, among the keys its final chord allows, `analysis/cadences.py`, ADR 0008) and its level 2 events, each holding its level 1 events as children and the harmonic windows it covers, which carry the structural note of each plane for the voicing.
 
 Each granularity level is a **cut of the trees**. Renderers consume the cut; they never recompute analysis. This separates analysis from presentation and allows adding modes or levels without touching the core.
 
