@@ -4,7 +4,14 @@ from collections import defaultdict
 from fractions import Fraction
 
 from aretz_texture.analysis.settings import PITCH_CLASS_COUNT, KeySettings
-from aretz_texture.core.harmony import LocalKey, Mode, PitchName, SoundingNote
+from aretz_texture.core.harmony import (
+    ALL_KEYS,
+    KeyCandidate,
+    LocalKey,
+    Mode,
+    PitchName,
+    SoundingNote,
+)
 from aretz_texture.core.notation import SEMITONES_OF_STEP, STEP_NAMES, SpelledPitch
 from aretz_texture.core.score import KeySignatureChange
 
@@ -23,6 +30,8 @@ def phrase_key(
     notes: tuple[SoundingNote, ...],
     reference_key_signature: KeySignatureChange,
     settings: KeySettings,
+    *,
+    candidates: tuple[KeyCandidate, ...] = ALL_KEYS,
 ) -> LocalKey:
     """Find the key whose profile best correlates with the durations of the pitch classes.
 
@@ -37,24 +46,35 @@ def phrase_key(
         reference_key_signature: The key signature in effect at the phrase onset in the part
             of the lowest plane; this function sees only sounding notes.
         settings: The key profiles.
+        candidates: The keys to rank, by default all 24; the cadence of the phrase may
+            narrow them (spec 003, section 3.12).
 
     Returns:
         The key of the phrase; its tonic is spelled as the phrase spells it (ADR 0007,
         reading 9).
+
+    Raises:
+        ValueError: `candidates` is empty.
     """
+    if not candidates:
+        message = "a key needs at least one candidate"
+        raise ValueError(message)
     durations = _durations_by_pitch_class(notes)
-    candidates = [(pitch_class, mode) for pitch_class in range(PITCH_CLASS_COUNT) for mode in Mode]
-    best_pitch_class, best_mode = max(
+    best = max(
         candidates,
         key=lambda candidate: (
-            _ranking(durations, candidate[0], candidate[1], settings),
-            -_signature_distance(candidate[0], candidate[1], reference_key_signature.sharps),
-            candidate[1] is Mode.MAJOR,
-            -candidate[0],
+            _ranking(durations, candidate.tonic_pitch_class, candidate.mode, settings),
+            -_signature_distance(
+                candidate.tonic_pitch_class, candidate.mode, reference_key_signature.sharps
+            ),
+            candidate.mode is Mode.MAJOR,
+            -candidate.tonic_pitch_class,
         ),
     )
-    tonic = _tonic_spelling(notes, best_pitch_class, best_mode, reference_key_signature.sharps)
-    return LocalKey(tonic=tonic, mode=best_mode)
+    tonic = _tonic_spelling(
+        notes, best.tonic_pitch_class, best.mode, reference_key_signature.sharps
+    )
+    return LocalKey(tonic=tonic, mode=best.mode)
 
 
 def _durations_by_pitch_class(notes: tuple[SoundingNote, ...]) -> list[Fraction]:
