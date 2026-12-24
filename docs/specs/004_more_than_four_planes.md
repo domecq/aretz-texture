@@ -178,7 +178,7 @@ def instrumental_stretches(
 
 **Phrases of at most four planes** (project, decision 4): `register_roles`. In a phrase of four planes this is exactly spec 003 (ADR 0007, reading 12), whatever the part names, so the 333 chorales and the four plane phrases of BWV 29.8, 41.6 and 248.9 1 keep their analysis.
 
-**Phrases of more than four planes** (project, ADR 0009). Names are read from `Part.name` and `Part.instrument_name`, as evidence of timbre (voice or instrument, and which instrument; Fessel's timbral similarity and dissimilarity, architecture section 5) and of the carrier of the chorale melody (decision 1). A name is normalized by lowering its case, removing dots and a trailing ordinal written as digits or as a Roman numeral from I to IV, which becomes its number: "Soprano 1", "Soprano I" and "SOPRANO" are `soprano` with numbers 1, 1 and none. A stream is **vocal** when the normalized part or instrument name of its part is in one of the vocal name sets. Roles are assigned in this order, each plane taking the first that applies:
+**Phrases of more than four planes** (project, ADR 0009). Names are read from `Part.name` only, as evidence of timbre (voice or instrument, and which instrument; Fessel's timbral similarity and dissimilarity, architecture section 5) and of the carrier of the chorale melody (decision 1). `Part.instrument_name` is not read: in the corpus it is a generic `Instrument N` or absent, so it carries no evidence (section 7, item 1). A name is normalized by lowering its case and removing dots; its **key** is its first word, and its **number** is the word right after the first word when it is written in digits or as a Roman numeral from I to IV, else none: "Soprano 1", "Soprano I" and "SOPRANO" have key `soprano` and numbers 1, 1 and none. A name belongs to a name set when its key is in the set, so the combined names of BWV 41.6 are read by their first word: `Soprano Oboe 1 Violin1` is a soprano without number and `Bass Continuo` a vocal bass (section 7, item 1). A stream is **vocal** when the name of its part belongs to one of the vocal name sets. Roles are assigned in this order, each plane taking the first that applies:
 
 1. **Percussion**: a plane all of whose streams belong to parts with a percussion name. Its notes never count (section 4.4).
 2. **Melody** (decided by the main conversation, decision 1): the plane holding the soprano stream with the lowest number, ties to the plane of higher mean register (spec 002 order); that stream is `melody_stream`; rule `VOCAL_SOPRANO`. Without a vocal soprano, the highest plane that is not percussion, rule `HIGHEST_PLANE` (refused in 004a). So a descant above the soprano (the flutes of 161.6, the violin of 172.6 and 70.11) is never the melody.
@@ -194,15 +194,15 @@ def instrumental_stretches(
 
 ```python
 class PlaneRoleSettings(BaseModel):
-    # Normalized names (lower case, no dots, no trailing number). Parts whose name or
-    # instrument name is one of these carry the chorale melody when sung (decision 1).
+    # Keys of normalized part names (lower case, no dots, first word only). Parts whose name
+    # has one of these keys carry the chorale melody when sung (decision 1).
     soprano_names: frozenset[str] = frozenset({"soprano", "canto", "cantus"})
     # The same for the vocal bass, which gives the bass of the reduction first (decision 5).
     bass_names: frozenset[str] = frozenset({"bass", "bassus"})
     # The same for the other choir voices, kept as inner lines.
     inner_vocal_names: frozenset[str] = frozenset({"alto", "altus", "alt", "tenor", "tenore"})
     # The same for the continuo, which gives the bass when no vocal bass sings.
-    continuo_names: frozenset[str] = frozenset({"continuo", "basso continuo", "organo", "organ"})
+    continuo_names: frozenset[str] = frozenset({"continuo", "organo", "organ"})
     # The same for percussion, whose notes accent or reinforce but never make the harmony.
     percussion_names: frozenset[str] = frozenset({"timpani", "tympani", "timpano", "pauken"})
     # Ratio from 0 to 1. Share of the attacks of the sparser of an instrumental plane and a
@@ -218,7 +218,7 @@ class PlaneRoleSettings(BaseModel):
     minimum_instrumental_stretch: PositiveCount = 2
 ```
 
-The name sets are provisional: they are fixed from the names measured in the 17 chorales before 004a1 starts (section 7, item 1). "basso" is left out on purpose until the measurement shows whether it names the singer or the continuo in the corpus.
+The name sets come from the names measured in the 17 chorales (section 7, item 1). Every entry is a single word, since only the first word of a name is matched. "basso" is left out on purpose: it does not appear in the corpus, and as a first word it could name the singer or the continuo ("Basso continuo").
 
 ### 4.4 Which notes count for the harmonic reading (`analysis/`, 004a1)
 
@@ -354,7 +354,7 @@ def voice_reduction(
 ) -> Reduction: ...
 ```
 
-`VoicedChord` validators: at most one source per voice and only for sounding voices; each source's pitch equals the voice's pitch moved by `octave_shift` octaves (same step and alter). The new fields have defaults, so `voice_from_planes` and every existing construction are unchanged.
+`VoicedChord` validators: at most one source per voice and only for sounding voices; each voice's pitch equals its source's pitch moved by `octave_shift` octaves (same step and alter), so a source F5 voiced as F4 has shift minus 1 (criterion 20). The new fields have defaults, so `voice_from_planes` and every existing construction are unchanged.
 
 `voice_reduction` raises `UnsupportedTextureError` with the reason of the first refused phrase (section 4.9); otherwise it walks the phrases in order, with the events of `level` of each, and voices each event from its first window and the fermata of its last, as spec 003 does:
 
@@ -477,7 +477,7 @@ A criterion marked (7.N) takes its corpus value from item N of section 7; if the
 New strategy: `named_ensembles()`, a five to eight plane score built from a four part chorale of `scores()` with vocal names, plus instrumental parts drawn from doublings of a vocal part at the octave, independent lines, a held note and a part named Timpani.
 
 * **Four planes are untouched**: for any four part score, roles are `REGISTER_ORDER`, windows equal those computed with every stream kept, and `voice_reduction` equals `voice_from_planes` in pitches (criteria 2, 18).
-* **Percussion is inert**: adding a Timpani part with any notes to a score of more than four planes leaves the chord tones, plane notes and readings of every window unchanged.
+* **Percussion never counts**: adding a Timpani part with any notes to a score of more than four planes never makes a timpani note a chord tone, a plane note or the lowest note of a reading, and never creates a window boundary. The property does not claim that readings are unchanged: percussion still takes part in the classification of non chord tones (section 4.4, step 1, decision 11), so a timpani note can change whether a kept note is a suspension, and with it the chord tones of a window. That indirect effect is accepted for 004a and is listed by the evaluation if it occurs in the corpus.
 * **Doublings add no pitch class**: adding an instrument that doubles a vocal part at the octave above, in its rhythm, leaves the pitch classes of every window unchanged.
 * **The setting is monotone**: raising `minimum_supporting_chord_tone_duration` never adds a counting note.
 * **Voicing invariants** (voice leading, crossings): the soprano is the melody plane's note and the bass the bass plane's; the inner voices come from distinct planes that are neither melody, bass, pedal nor percussion; a transferred pitch keeps its pitch name and lies from the bass up to the soprano, so a transfer never crosses an outer voice; an inner line is never transferred.

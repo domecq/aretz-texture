@@ -236,7 +236,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Verticality**: everything sounding at one moment of the score across all notated voices; the starting point of harmonic segmentation (architecture, section 3).
 
-**Vocal stream**: a stream of a part whose name or instrument name, normalized (lower case, no dots, no trailing number), is a soprano, alto, tenor or bass name of `PlaneRoleSettings`. It tells a sung line from an instrument, Fessel's timbral factor (ADR 0009). Defined by spec 004 (004a1); recognized in `analysis/plane_roles.py`.
+**Vocal stream**: a stream of a part whose name, normalized (lower case, no dots) and read by its first word, is a soprano, alto, tenor or bass name of `PlaneRoleSettings`. It tells a sung line from an instrument, Fessel's timbral factor (ADR 0009). Defined by spec 004 (004a1); recognized in `analysis/plane_roles.py`.
 
 **Voice**: one of the four lines of the harmonic reduction (soprano, alto, tenor, bass), produced by voicing. Not to be confused with a notated voice of the source or with a line in Fessel's sense.
 
