@@ -1,7 +1,7 @@
 # ADR 0008: the cadence in the key of a phrase
 
 Date: December 8, 2026
-Status: Proposed, with slice 003e of spec 003 (pending Nico's approval, gate 1)
+Status: Accepted, December 24, 2026, with slice 003e of spec 003
 
 ## Context
 
@@ -18,9 +18,9 @@ For the chorales, extending ADR 0007, reading 9 (spec 003, section 3.12):
 1. **The final chord limits the key** (theory: a cadence confirms the tonal center, Caplin 2004, p. 70; Quinn 2010 finds cadential progressions the most key defining in the Bach chorales; the filter is project). The reading of the last level 1 event of a phrase gives a set of candidate keys, and the key profile chooses among them, with the exact ranking and tie breaks of spec 003, section 3.6. No weight is added to the correlation.
 2. **Readable final chord** (theory: a cadence closes on a stable consonant triad, Caplin 2004, p. 70; the restriction is project): a major or minor triad, in any inversion. Any other reading leaves all 24 keys, so the key is the one of reading 9.
 3. **Tonic reading** (theory, as 1): the key on the root of the final chord, minor for a minor triad, major for a major triad unless the Picardy test says minor.
-4. **Picardy test** (theory: the Picardy third is a major tonic chord ending a section in a minor key, frequent at the end of Bach's minor key chorales; the test is project): a major final chord is a Picardy third when, before it in the phrase, its minor third sounds longer than its major third; on equal durations, when the key signature spells the third above its root as a minor third.
+4. **Picardy test** (theory: the Picardy third is a major tonic chord ending a section in a minor key, frequent at the end of Bach's minor key chorales; the test is project): a major final chord is a Picardy third when, before it in the phrase, its minor third sounds longer than its major third; on equal durations, when the key signature spells the third above its root as a minor third. In the last phrase of a piece the key signature alone decides (decided by Nico on December 24, 2026).
 5. **Half cadence reading** (theory: a half cadence ends on the dominant, a stable major triad, Caplin 2004, p. 70): a major final chord also allows the major and the minor key a perfect fifth below its root.
-6. **The last phrase of a piece ends on its tonic** (project, pending Nico's answer to open question 2 of slice 003e): it has no half cadence reading.
+6. **The last phrase of a piece ends on its tonic** (project, decided by Nico on December 24, 2026): it has no half cadence reading.
 7. Both behaviors are settings of `KeySettings` (`cadence_limits_key`, `final_phrase_closes_on_tonic`), so the plain reading of ADR 0007 remains available for comparison.
 
 ## Rationale

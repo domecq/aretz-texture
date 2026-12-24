@@ -1,8 +1,8 @@
 # Spec 003: first four voice reduction of the chorales
 
 Issue: #25, "Spec 003: first four voice reduction of the chorales"
-Status: Approved by Nico, November 26, 2026 (gate 1); slices 003a to 003d merged. Slice 003e added December 8, 2026, pending Nico's approval (gate 1)
-Related: ADR 0003 (music21 boundary), ADR 0005 (readings of spec 002), ADR 0006 (pure harmonic analysis, Accepted), ADR 0007 (harmonic readings for the chorales, Accepted), ADR 0008 (the cadence in the key of a phrase, Proposed with 003e), spec 002
+Status: Approved by Nico, November 26, 2026 (gate 1); slices 003a to 003d merged. Slice 003e added December 8, 2026, approved by Nico on December 24, 2026 (gate 1)
+Related: ADR 0003 (music21 boundary), ADR 0005 (readings of spec 002), ADR 0006 (pure harmonic analysis, Accepted), ADR 0007 (harmonic readings for the chorales, Accepted), ADR 0008 (the cadence in the key of a phrase, Accepted with 003e), spec 002
 
 **Main points to review:** the slices and where the first Sibelius output appears (section 2, "Delivery"); harmonic segmentation (section 3.4); the decision to keep harmonic analysis pure (ADR 0006); the open questions of section 8. Every musical choice is marked **theory** (with source) or **project**.
 
@@ -530,9 +530,9 @@ def phrase_key(
 1. **Final chord** (project): the reading of the last level 1 event of the phrase. In the chorales it lies under the fermata (`fermata` of its window). Level 2 would give the same root and quality, since a level 2 event takes the reading of its first child and merges only equal roots and qualities.
 2. **Readable cadence** (theory: a cadence closes on a stable consonant triad, Caplin 2004, p. 70; the restriction to triads is project): the final chord is readable when it is a `ChordIdentity` of quality major or minor, in any inversion. Any other reading (an unidentified sonority, among them the lone third; a seventh chord; a diminished or augmented triad) is not readable, and `cadential_keys` returns `ALL_KEYS`, so the key is the one of 003d.
 3. **Tonic reading** (theory: a cadence confirms the tonal center, Caplin 2004, p. 70; Quinn 2010 finds cadential progressions the most key defining ones in the Bach chorales): the key whose tonic is the root of the final chord. Its mode is minor for a minor chord. For a major chord it is major, unless the Picardy test below says minor.
-4. **Picardy test** (theory: the Picardy third is a major tonic chord ending a section in minor, as in many of Bach's minor key chorales; the test is project): for a major final chord with root R, add the durations, in the notes of the phrase before the onset of the final event, of the pitch class a minor third above R and of the pitch class a major third above R, non chord tones included as in the profile, each note clipped at that onset. The minor third longer means a Picardy third: the tonic reading is minor. The major third longer means major. Equal durations, both absent included, are decided by the key signature: a Picardy third when the letter a third above the root's letter, with the accidental of `reference_key_signature`, lies three semitones above R. For the F sharp chord that ends BWV 66.6 the letter is A, natural in three sharps, three semitones above F sharp: a Picardy third. The final event is excluded because its own third is what the test asks about.
+4. **Picardy test** (theory: the Picardy third is a major tonic chord ending a section in minor, as in many of Bach's minor key chorales; the test is project): for a major final chord with root R, add the durations, in the notes of the phrase before the onset of the final event, of the pitch class a minor third above R and of the pitch class a major third above R, non chord tones included as in the profile, each note clipped at that onset. The minor third longer means a Picardy third: the tonic reading is minor. The major third longer means major. Equal durations, both absent included, are decided by the key signature: a Picardy third when the letter a third above the root's letter, with the accidental of `reference_key_signature`, lies three semitones above R. For the F sharp chord that ends BWV 66.6 the letter is A, natural in three sharps, three semitones above F sharp: a Picardy third. The final event is excluded because its own third is what the test asks about. **In the last phrase of a piece** (`closes_piece`), the test skips the durations and is decided by the key signature alone, since the mode of a piece is a fact of the whole score and not of its last bars (decided by Nico on December 24, 2026, open question 7 of slice 003e); so BWV 66.6 ends in F sharp minor with a Picardy third.
 5. **Half cadence reading** (theory: a half cadence ends on the dominant, a major triad in both modes, Caplin 2004, p. 70): for a major final chord, the major key and the minor key whose tonic lies a perfect fifth below its root (seven semitones). A minor final chord has no half cadence reading.
-6. **Last phrase of the piece** (project, pending open question 2 of slice 003e, recommended): when `closes_piece` and `final_phrase_closes_on_tonic`, the half cadence reading is dropped, so the piece ends on its tonic, with a Picardy third if the test says so.
+6. **Last phrase of the piece** (project, decided by Nico on December 24, 2026, open question 2 of slice 003e): when `closes_piece` and `final_phrase_closes_on_tonic`, the half cadence reading is dropped, so the piece ends on its tonic, with a Picardy third if the test says so.
 7. **Choice** (unchanged from section 3.6): `phrase_key` ranks only the candidates, with the exact ranking and the tie breaks of section 3.6. The tonic spelling is unchanged.
 
 So a major final chord allows three keys (its root, major or minor by the Picardy test, and the two keys a fifth below), or one in the last phrase; a minor final chord allows one key, the minor key on its root; any other final reading allows all 24. Two consequences follow from the rule and are tested as properties. **The cadence only overrides a contradicting key**: when the 003d key is among the candidates, it is still the result, since the best of all keys is the best of any subset holding it. **A minor final chord fixes the key**, whatever the profile says (open question 5 of slice 003e).
@@ -544,7 +544,7 @@ So a major final chord allows three keys (its root, major or minor by the Picard
     # is the tonic or the dominant; off gives the plain key profile of slice 003d.
     cadence_limits_key: bool = True
     # On or off. Whether the last phrase of a piece ends on its tonic, so that its final
-    # chord is never read as a half cadence (pending open question 2 of slice 003e).
+    # chord is never read as a half cadence (open question 2 of slice 003e).
     final_phrase_closes_on_tonic: bool = True
 ```
 
@@ -680,7 +680,7 @@ Musical readings are in ADR 0007; architecture in ADR 0006.
 4. **Evaluation over all 350 chorales**, voiced or not (section 3.10).
 5. **Reattacks:** every chord is attacked in every sounding voice (harmonic rhythm), even when a voice keeps its pitch.
 6. **Key signature of the reduction** from the part of the lowest plane, since three chorales encode the soprano with another key signature (spec 002, section 3.6).
-7. **The cadence limits the key** (003e, ADR 0008, proposed): the final chord of a phrase filters the keys among which the key profile chooses; no weight is added to the correlation.
+7. **The cadence limits the key** (003e, ADR 0008, adopted by Nico on December 24, 2026): the final chord of a phrase filters the keys among which the key profile chooses; no weight is added to the correlation.
 
 ## 7. To verify before implementation
 
@@ -775,7 +775,7 @@ All answered by Nico on November 26, 2026: he adopted the recommendations of que
 
 ### Slice 003e
 
-Open, December 8, 2026. Answers go into section 3.12 and ADR 0008 before implementation.
+Answered by Nico on December 24, 2026: he adopted the recommendation of every question, 1 to 8, to judge the rule in practice on the review sample (criterion 40) rather than on paper. For question 7 this means the variant: in the last phrase of a piece the Picardy test is decided by the key signature alone (section 3.12, rule 4).
 
 1. **Filter or weight?** Should the final chord limit the keys among which the notes choose (the cadence always wins over the notes), or add a weight to the correlation (the notes can outvote the cadence)? *Recommendation:* the filter. It has no number to tune, is exact, and reads as a musician's reason ("the phrase is in a key in which its last chord is tonic or dominant"). A weight would need a value with no source and would hide the reason behind a score. If the review sample shows the cadence winning where it should not, a weight can come in a later slice.
 2. **Does the last phrase of a piece end on its tonic?** Then its final chord is never a half cadence, and BWV 66.6 ends in F sharp minor with a Picardy third (`iv6 iv I`) rather than in B minor on V (`i6 i V`). *Recommendation:* yes. A chorale closes on its tonic, and the key label of the last phrase is what a student reads as the key of the ending. The exception is a chorale ending on a Phrygian half cadence; the rule would read it in the key of its final chord (a last phrase in A minor ending on E major would read E major, or E minor by the Picardy test), which is the modal reading of that final. If Nico says no, step 6 of section 3.12, the setting `final_phrase_closes_on_tonic` and the last phrase cases of criteria 33 and 38 are removed.
