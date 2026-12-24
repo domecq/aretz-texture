@@ -94,6 +94,7 @@ def test_a_chord_and_its_inversion_are_one_level_2_chord_in_the_line() -> None:
 
 
 def test_every_phrase_of_bwv66_6_names_its_key_in_words() -> None:
+    # Criterion 38 of spec 003: the cadence of each phrase now limits its key.
     keys = [line.split(", ")[2].split(":")[0] for line in corpus_lines("bach/bwv66.6")]
 
     assert keys == ["A major", "A major", "f# minor", "A major", "f# minor", "f# minor"]
