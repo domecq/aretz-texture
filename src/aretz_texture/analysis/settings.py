@@ -154,6 +154,35 @@ class HarmonicAnalysisSettings(BaseModel):
     keys: KeySettings = Field(default_factory=KeySettings)
 
 
+class PlaneRoleSettings(BaseModel):
+    """Settings of the roles of the planes of a phrase (spec 004, ADR 0009)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    # Keys of normalized part names (lower case, no dots, first word only). Parts whose name
+    # has one of these keys carry the chorale melody when sung.
+    soprano_names: frozenset[str] = frozenset({"soprano", "canto", "cantus"})
+    # The same for the vocal bass, which gives the bass of the reduction first.
+    bass_names: frozenset[str] = frozenset({"bass", "bassus"})
+    # The same for the other choir voices, kept as inner lines.
+    inner_vocal_names: frozenset[str] = frozenset({"alto", "altus", "alt", "tenor", "tenore"})
+    # The same for the continuo, which gives the bass when no vocal bass sings.
+    continuo_names: frozenset[str] = frozenset({"continuo", "organo", "organ"})
+    # The same for percussion, whose notes accent or reinforce but never make the harmony.
+    percussion_names: frozenset[str] = frozenset({"timpani", "tympani", "timpano", "pauken"})
+    # Ratio from 0 to 1. Share of the attacks of the sparser of an instrumental plane and a
+    # kept plane that must coincide, sharing a pitch class, for the instrument to double that
+    # plane in this phrase; the same as the fusion threshold of ADR 0005.
+    minimum_phrase_doubling_proportion: Proportion = Fraction(9, 10)
+    # Ratio from 0 to 1. Share of the phrase span that an instrumental plane holding one pitch
+    # class must sound for to be a pedal, not a held note.
+    minimum_pedal_coverage: Proportion = Fraction(1, 2)
+    # Tactus spans. Shortest stretch in which the melody or the bass plane is silent while
+    # another plane attacks for the phrase to need a later spec; a shorter link between lines,
+    # such as a breath of one beat, leaves the voice resting in the reduction.
+    minimum_instrumental_stretch: PositiveCount = 2
+
+
 class TexturalAnalysisSettings(BaseModel):
     """All settings of the textural analysis."""
 
@@ -162,3 +191,4 @@ class TexturalAnalysisSettings(BaseModel):
     phrases: PhraseSegmentationSettings = Field(default_factory=PhraseSegmentationSettings)
     doublings: DoublingSettings = Field(default_factory=DoublingSettings)
     features: FeatureSettings = Field(default_factory=FeatureSettings)
+    roles: PlaneRoleSettings = Field(default_factory=PlaneRoleSettings)

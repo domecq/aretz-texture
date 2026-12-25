@@ -6,6 +6,7 @@ from aretz_texture.analysis.attacks import voice_attacks
 from aretz_texture.analysis.doublings import FusedStream, fuse_doublings
 from aretz_texture.analysis.features import leaf_features, root_features
 from aretz_texture.analysis.phrases import segment_phrases
+from aretz_texture.analysis.plane_roles import assign_plane_roles
 from aretz_texture.analysis.settings import FeatureSettings, TexturalAnalysisSettings
 from aretz_texture.core.errors import SilentPhraseError
 from aretz_texture.core.score import Score
@@ -18,6 +19,9 @@ from aretz_texture.core.texture import (
     TimeSpan,
     register_roles,
 )
+
+# Voices of the reduction: a phrase of at most this many planes needs no choice of lines.
+VOICE_COUNT = 4
 
 
 def analyze_texture(score: Score, settings: TexturalAnalysisSettings) -> TexturalAnalysis:
@@ -53,9 +57,13 @@ def _phrase_texture(
     phrase: Phrase,
 ) -> PhraseTexture:
     configuration = _configuration_of(score, settings.features, fused_streams, phrase)
-    return PhraseTexture(
-        phrase=phrase, configuration=configuration, roles=register_roles(configuration)
-    )
+    planes = configuration.leaves()
+    # Spec 003 voices at most four planes by register; names are read only above that.
+    if len(planes) <= VOICE_COUNT:
+        roles = register_roles(configuration)
+    else:
+        roles = assign_plane_roles(score, phrase, planes, settings.roles)
+    return PhraseTexture(phrase=phrase, configuration=configuration, roles=roles)
 
 
 def _configuration_of(
