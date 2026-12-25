@@ -80,7 +80,8 @@ def segment_harmony(
 
     Returns:
         The windows of all phrases in order. Those of a phrase are contiguous, from its first
-        read attack to the latest end of a counting note in it, and never cross its boundary.
+        read attack or counting note to the latest end of a counting note in it, and never cross
+        its boundary.
     """
     return tuple(
         window
@@ -319,10 +320,18 @@ def _reading_instants(
         tone.from_onset for tone in notes.tones if tone.kind is NonChordToneKind.SUSPENSION
     }
     # Silence before the first attack belongs to no window, so notes carried into the phrase
-    # that end before it are not read.
-    first_attack = min(attacks, default=Fraction(0))
+    # that end before it are not read. A supporting note whose attack was removed starts to
+    # sound for the reading where it starts counting (ADR 0009), which may come earlier.
+    counting_starts = {
+        tone.until
+        for tone in notes.tones
+        if tone.kind is NonChordToneKind.SUPPORTING_ORNAMENT
+        and tone.until is not None
+        and tone.until < tone.note.end
+    }
+    first_heard = min(attacks | counting_starts, default=Fraction(0))
     instants = attacks | ends | suspensions | changes
-    return sorted(instant for instant in instants if instant >= first_attack)
+    return sorted(instant for instant in instants if instant >= first_heard)
 
 
 def _window_starts(

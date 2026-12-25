@@ -112,6 +112,22 @@ def test_a_note_that_stops_counting_while_it_is_the_lowest_opens_a_window() -> N
     ]
 
 
+def test_a_note_that_starts_counting_before_the_first_read_attack_opens_the_first_window() -> None:
+    score = ensemble(
+        ("Violin", line((None, EIGHTH), ("A5", 3 * EIGHTH), (None, 2))),
+        ("Soprano", line((None, 2), ("G4", EIGHTH), ("G4", EIGHTH), ("G4", 1))),
+        ("Alto", line((None, 2), ("D4", 2))),
+        ("Tenor", line((None, 2), ("B3", 2))),
+        ("Bass", line((None, 2), ("G3", 2))),
+        bars=1,
+    )
+
+    windows = windows_of(score)
+
+    assert [pitch_text(pitch) for pitch in windows[0].chord_tones] == ["A5"]
+    assert (windows[0].span.onset, windows[0].span.end) == (1, 2)
+
+
 def test_a_pedal_counts_only_where_it_doubles_the_choir() -> None:
     score = over_the_choir("Horn", held("A4", 4))
 
