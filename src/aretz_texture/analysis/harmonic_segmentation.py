@@ -80,7 +80,7 @@ def segment_harmony(
 
     Returns:
         The windows of all phrases in order. Those of a phrase are contiguous, from its first
-        attack to the latest end of a note in it, and never cross its boundary.
+        read attack to the latest end of a counting note in it, and never cross its boundary.
     """
     return tuple(
         window

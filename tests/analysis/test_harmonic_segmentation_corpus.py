@@ -176,8 +176,14 @@ def test_windows_of_every_chorale_tile_each_phrase_from_the_first_attack_to_the_
                 for stream in streams
                 for note in sounding_notes(score, stream, phrase.span)
             )
-            assert own[0].span.onset == first_attack, (identifier, phrase.number)
-            assert own[-1].span.end == latest_end, (identifier, phrase.number)
+            # With more than four planes a supporting ornament or percussion note neither
+            # opens nor prolongs a window (spec 004, section 4.4).
+            if len(phrase_texture.configuration.leaves()) <= FOUR_PLANES:
+                assert own[0].span.onset == first_attack, (identifier, phrase.number)
+                assert own[-1].span.end == latest_end, (identifier, phrase.number)
+            else:
+                assert first_attack <= own[0].span.onset, (identifier, phrase.number)
+                assert own[-1].span.end <= latest_end, (identifier, phrase.number)
             assert all(
                 previous.span.end == following.span.onset for previous, following in pairwise(own)
             ), (identifier, phrase.number)
@@ -218,4 +224,4 @@ def test_the_corpus_has_the_windows_counted_in_section_7_item_6_of_spec_003() ->
     assert len(identifiers) == 350
     assert len(four_planes) == 333
     assert corpus_measures(four_planes) == (17362, 3807, 94)
-    assert corpus_measures(identifiers) == (18727, 4449, 140)
+    assert corpus_measures(identifiers) == (18481, 4144, 120)
