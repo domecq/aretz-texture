@@ -54,10 +54,19 @@ def test_windows_tile_each_phrase_from_its_first_attack_to_its_latest_note_end(
         streams = [
             stream for leaf in phrase_texture.configuration.leaves() for stream in leaf.streams
         ]
+        # A non chord tone is read nowhere (ADR 0007, reading 7), so a phrase whose first
+        # attack is one starts its windows at the next attack that is read.
+        removed = {
+            (tone.note.stream, tone.note.onset) for window in own for tone in window.non_chord_tones
+        }
+        attacks = [
+            attack for stream in streams for attack in voice_attacks(score, stream, phrase.span)
+        ]
+        first_read_attack = own[0].span.onset if own else None
         first_attack = min(
             attack.onset
-            for stream in streams
-            for attack in voice_attacks(score, stream, phrase.span)
+            for attack in attacks
+            if (attack.stream, attack.onset) not in removed or attack.onset == first_read_attack
         )
         latest_end = max(
             note.end for stream in streams for note in sounding_notes(score, stream, phrase.span)
