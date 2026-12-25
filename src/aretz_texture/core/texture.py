@@ -207,13 +207,171 @@ class Phrase(BaseModel):
     closing: PhraseClosing
 
 
+class PlaneRole(StrEnum):
+    """The function of one plane in one phrase (spec 004, ADR 0009)."""
+
+    MELODY = "melody"  # gives the soprano
+    BASS = "bass"  # gives the bass
+    INNER_LINE = "inner line"  # a vocal line other than melody and bass
+    DOUBLING = "doubling"  # an instrument doubling a kept plane in this phrase
+    HARMONIC_FILLER = "harmonic filler"  # an instrument adding or reinforcing harmony
+    PEDAL = "pedal"  # an instrument holding one pitch class through the phrase
+    PERCUSSION = "percussion"  # timpani: never counts for the harmony
+
+
+class RoleRule(StrEnum):
+    """The rule that assigned a plane its role (spec 004, section 4.3)."""
+
+    REGISTER_ORDER = "register_order"  # at most four planes: spec 003 order
+    VOCAL_SOPRANO = "vocal_soprano"
+    HIGHEST_PLANE = "highest_plane"  # fallback; 004a refuses it
+    VOCAL_BASS = "vocal_bass"
+    CONTINUO = "continuo"
+    LOWEST_PLANE = "lowest_plane"  # fallback; 004a refuses it
+    VOCAL_LINE = "vocal_line"
+    PERCUSSION_INSTRUMENT = "percussion_instrument"
+    SINGLE_PITCH_CLASS = "single_pitch_class"
+    PHRASE_DOUBLING = "phrase_doubling"
+    INSTRUMENTAL_PLANE = "instrumental_plane"
+
+
+class PlaneAssignment(BaseModel):
+    """The role of one plane and which of its streams count for the harmony."""
+
+    model_config = ConfigDict(frozen=True)
+
+    plane_number: int  # as in spec 002: 1 is the highest plane of the phrase
+    role: PlaneRole
+    rule: RoleRule
+    kept_streams: tuple[StreamReference, ...]  # streams whose notes count in full
+    percussion_streams: tuple[StreamReference, ...] = ()  # streams that never count
+    doubled_plane_number: int | None = None  # only for DOUBLING: the kept plane it doubles
+    explanation: str  # one sentence for a musician, naming the streams
+
+
+# Roles of the planes that another plane can double (spec 004, section 4.2).
+DOUBLABLE_ROLES = frozenset({PlaneRole.MELODY, PlaneRole.BASS, PlaneRole.INNER_LINE})
+
+
+class PhraseRoles(BaseModel):
+    """The roles of the planes of one phrase."""
+
+    model_config = ConfigDict(frozen=True)
+
+    planes: tuple[PlaneAssignment, ...]  # one per leaf, by plane number
+    melody_stream: StreamReference | None = None  # the vocal soprano; none by register
+    instrumental_stretches: tuple[TimeSpan, ...] = ()  # empty by register
+
+    @model_validator(mode="after")
+    def _check_melody_and_bass_are_single(self) -> Self:
+        roles = [plane.role for plane in self.planes]
+        sounding = sum(role is not PlaneRole.PERCUSSION for role in roles)
+        if roles.count(PlaneRole.MELODY) != min(sounding, 1):
+            message = "a phrase with a plane that is not percussion needs exactly one melody"
+            raise ValueError(message)
+        if roles.count(PlaneRole.BASS) != int(sounding >= MINIMUM_PLANES_OF_A_PLUS_P_CONFIGURATION):
+            message = "a phrase with two planes that are not percussion needs exactly one bass"
+            raise ValueError(message)
+        return self
+
+    @model_validator(mode="after")
+    def _check_doublings_name_a_doublable_plane(self) -> Self:
+        role_of = {plane.plane_number: plane.role for plane in self.planes}
+        for plane in self.planes:
+            doubled = plane.doubled_plane_number
+            if (plane.role is PlaneRole.DOUBLING) != (doubled is not None):
+                message = "a doubled plane number is given exactly for a doubling"
+                raise ValueError(message)
+            if doubled is not None and role_of.get(doubled) not in DOUBLABLE_ROLES:
+                message = f"plane {doubled} is not a melody, bass or inner line to double"
+                raise ValueError(message)
+        return self
+
+
+def register_roles(configuration: TexturalConfiguration) -> PhraseRoles:
+    """Return the roles of a phrase by register alone, as spec 003 voices it (ADR 0009).
+
+    Plane 1 is the melody, the last plane the bass and the others inner lines; every stream
+    is kept.
+
+    Args:
+        configuration: The configuration of the phrase; its leaves are in register order.
+
+    Returns:
+        One assignment per leaf, all by `REGISTER_ORDER`.
+    """
+    leaves = configuration.leaves()
+    return PhraseRoles(
+        planes=tuple(
+            _register_assignment(number, leaf.streams, len(leaves))
+            for number, leaf in enumerate(leaves, start=1)
+        )
+    )
+
+
+def _register_assignment(
+    number: int, streams: tuple[StreamReference, ...], plane_count: int
+) -> PlaneAssignment:
+    if number == 1:
+        role = PlaneRole.MELODY
+    elif number == plane_count:
+        role = PlaneRole.BASS
+    else:
+        role = PlaneRole.INNER_LINE
+    names = " and ".join(stream.label() for stream in streams)
+    return PlaneAssignment(
+        plane_number=number,
+        role=role,
+        rule=RoleRule.REGISTER_ORDER,
+        kept_streams=streams,
+        explanation=f"{names} is the {role} by register order.",
+    )
+
+
 class PhraseTexture(BaseModel):
-    """A phrase with its textural configuration."""
+    """A phrase with its textural configuration and the roles of its planes."""
 
     model_config = ConfigDict(frozen=True)
 
     phrase: Phrase
     configuration: TexturalConfiguration  # its span equals the span of the phrase
+    roles: PhraseRoles
+
+    @model_validator(mode="after")
+    def _check_roles_match_the_leaves(self) -> Self:
+        leaves = self.configuration.leaves()
+        numbers = [plane.plane_number for plane in self.roles.planes]
+        if numbers != list(range(1, len(leaves) + 1)):
+            message = "a phrase needs one role per plane, numbered 1 to the plane count"
+            raise ValueError(message)
+        for plane, leaf in zip(self.roles.planes, leaves, strict=True):
+            _check_streams_of(plane, leaf.streams)
+        self._check_melody_stream()
+        if not all(self.phrase.span.contains(span) for span in self.roles.instrumental_stretches):
+            message = "an instrumental stretch lies outside the phrase"
+            raise ValueError(message)
+        return self
+
+    def _check_melody_stream(self) -> None:
+        stream = self.roles.melody_stream
+        if stream is None:
+            return
+        leaves = self.configuration.leaves()
+        for plane, leaf in zip(self.roles.planes, leaves, strict=True):
+            if plane.role is PlaneRole.MELODY and stream in leaf.streams:
+                return
+        message = "the melody stream must be a stream of the melody plane"
+        raise ValueError(message)
+
+
+def _check_streams_of(plane: PlaneAssignment, streams: tuple[StreamReference, ...]) -> None:
+    kept, percussion = set(plane.kept_streams), set(plane.percussion_streams)
+    if not (kept | percussion) <= set(streams):
+        message = f"plane {plane.plane_number} names a stream it does not hold"
+        raise ValueError(message)
+    if kept & percussion:
+        message = f"plane {plane.plane_number} keeps a percussion stream"
+        raise ValueError(message)
 
 
 class TexturalAnalysis(BaseModel):

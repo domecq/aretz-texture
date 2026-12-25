@@ -16,6 +16,7 @@ from aretz_texture.core.texture import (
     TexturalAnalysis,
     TexturalConfiguration,
     TimeSpan,
+    register_roles,
 )
 
 
@@ -39,12 +40,21 @@ def analyze_texture(score: Score, settings: TexturalAnalysisSettings) -> Textura
     fused_streams = fuse_doublings(score, settings.doublings)
     return TexturalAnalysis(
         phrases=tuple(
-            PhraseTexture(
-                phrase=phrase,
-                configuration=_configuration_of(score, settings.features, fused_streams, phrase),
-            )
+            _phrase_texture(score, settings, fused_streams, phrase)
             for phrase in segment_phrases(score, settings.phrases)
         )
+    )
+
+
+def _phrase_texture(
+    score: Score,
+    settings: TexturalAnalysisSettings,
+    fused_streams: tuple[FusedStream, ...],
+    phrase: Phrase,
+) -> PhraseTexture:
+    configuration = _configuration_of(score, settings.features, fused_streams, phrase)
+    return PhraseTexture(
+        phrase=phrase, configuration=configuration, roles=register_roles(configuration)
     )
 
 

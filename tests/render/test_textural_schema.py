@@ -22,6 +22,7 @@ from aretz_texture.core.texture import (
     TexturalConfiguration,
     TexturalFeatures,
     TimeSpan,
+    register_roles,
 )
 from aretz_texture.render.textural_schema import compact_schema, format_textural_schema
 
@@ -58,7 +59,7 @@ def phrase_texture(
         last_bar_number=number + 1,
         closing=closing,
     )
-    return PhraseTexture(phrase=phrase, configuration=tree)
+    return PhraseTexture(phrase=phrase, configuration=tree, roles=register_roles(tree))
 
 
 class TestCompactSchema:

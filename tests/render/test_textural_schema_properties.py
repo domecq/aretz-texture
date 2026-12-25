@@ -23,6 +23,7 @@ from aretz_texture.core.texture import (
     TexturalConfiguration,
     TexturalFeatures,
     TimeSpan,
+    register_roles,
 )
 from aretz_texture.render.textural_schema import compact_schema, format_textural_schema
 
@@ -42,7 +43,7 @@ def phrase_texture_of(
     phrase = Phrase(
         number=number, span=tree.span, first_bar_number=1, last_bar_number=1, closing=closing
     )
-    return PhraseTexture(phrase=phrase, configuration=tree)
+    return PhraseTexture(phrase=phrase, configuration=tree, roles=register_roles(tree))
 
 
 def analysis_of(tree: TexturalConfiguration) -> TexturalAnalysis:
