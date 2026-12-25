@@ -78,6 +78,12 @@ class NonChordToneSettings(BaseModel):
     # Semitones, from 1 to 3. Largest melodic interval heard as a step; 2 keeps the
     # augmented second (3 semitones) a leap.
     maximum_melodic_step_semitones: Annotated[int, Field(ge=1, le=3)] = 2
+    # Ratio of the tactus, greater than 0 and at most 1. Shortest time a supporting stream (an
+    # instrument that carries neither the melody, nor the bass, nor a vocal line) must sound
+    # a pitch inside one tactus for it to count in the harmony on its own; a shorter one
+    # counts only when it doubles a pitch class of the kept streams or acts as a chord
+    # seventh resolving down by step. 1 is a quarter in 4/4 (ADR 0009).
+    minimum_supporting_chord_tone_duration: Proportion = Fraction(1)
 
 
 # Probe tone ratings of Krumhansl and Kessler (1982), from the tonic up by semitone, as exact

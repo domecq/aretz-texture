@@ -1,8 +1,6 @@
 """The tree of textural configurations of each phrase of a score (spec 002, section 3.7)."""
 
-from fractions import Fraction
-
-from aretz_texture.analysis.attacks import voice_attacks
+from aretz_texture.analysis.attacks import mean_register, voice_attacks
 from aretz_texture.analysis.doublings import FusedStream, fuse_doublings
 from aretz_texture.analysis.features import leaf_features, root_features
 from aretz_texture.analysis.phrases import segment_phrases
@@ -114,7 +112,7 @@ def _planes_in(
     return sorted(
         present,
         key=lambda plane: (
-            -_mean_register(score, plane, phrase.span),
+            -mean_register(score, plane, phrase.span),
             plane[0].part_number,
             plane[0].voice_number,
         ),
@@ -125,14 +123,3 @@ def _voices_attacking(
     score: Score, fused: FusedStream, span: TimeSpan
 ) -> tuple[StreamReference, ...]:
     return tuple(stream for stream in fused.streams if voice_attacks(score, stream, span))
-
-
-def _mean_register(score: Score, plane: tuple[StreamReference, ...], span: TimeSpan) -> Fraction:
-    """Return the mean sounding pitch of the pitches a plane attacks, exact, in semitones."""
-    semitones = [
-        pitch.sounding_semitones()
-        for stream in plane
-        for attack in voice_attacks(score, stream, span)
-        for pitch in attack.pitches
-    ]
-    return Fraction(sum(semitones), len(semitones))

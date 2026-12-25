@@ -222,3 +222,27 @@ def test_the_analysis_assigns_roles_by_name_only_above_four_planes() -> None:
     ]
 
     assert rules == [RoleRule.INSTRUMENTAL_PLANE, RoleRule.REGISTER_ORDER]
+
+
+def test_planes_of_equal_register_get_the_same_roles_in_any_part_order() -> None:
+    parts = (
+        ("Oboe", line(("A5", 4), ("F5", 4))),
+        ("Violin", line(("F5", 4), ("A5", 4))),
+        ("Horn", line(("D4", 4), ("E4", 4))),
+        ("Viola", line(("C4", 4), ("B3", 4))),
+        ("Cello", line(("G2", 4), ("A2", 4))),
+    )
+
+    roles = [
+        {
+            stream.part_name: plane.role
+            for plane, leaf in zip(
+                texture.roles.planes, texture.configuration.leaves(), strict=True
+            )
+            for stream in leaf.streams
+        }
+        for order in (parts, (parts[1], parts[0], *parts[2:]))
+        for texture in analyze_texture(ensemble(*order), TexturalAnalysisSettings()).phrases
+    ]
+
+    assert roles[0] == roles[1]

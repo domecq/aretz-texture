@@ -143,3 +143,11 @@ def test_key_settings_are_immutable() -> None:
 
     with pytest.raises(ValidationError):
         settings.cadence_limits_key = False  # pyright: ignore[reportAttributeAccessIssue]
+
+
+@pytest.mark.parametrize("proportion", [Fraction(0), Fraction(11, 10), Fraction(2)])
+def test_a_supporting_note_duration_outside_zero_to_one_tactus_is_rejected(
+    proportion: Fraction,
+) -> None:
+    with pytest.raises(ValidationError):
+        NonChordToneSettings(minimum_supporting_chord_tone_duration=proportion)

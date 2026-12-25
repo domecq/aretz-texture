@@ -1,0 +1,198 @@
+"""The supporting note rule, percussion and plane notes: criteria 5 and 9 to 11 of spec 004."""
+
+from fractions import Fraction
+
+import pytest
+from tests.analysis.ensemble_scores import Events, ensemble, held
+from tests.analysis.harmony_scores import EIGHTH, line, pitch_text
+
+from aretz_texture.analysis.harmonic_segmentation import segment_harmony
+from aretz_texture.analysis.harmony import analyze_surface_harmony
+from aretz_texture.analysis.settings import NonChordToneSettings, TexturalAnalysisSettings
+from aretz_texture.analysis.texture import analyze_texture
+from aretz_texture.core.harmony import ChordIdentity, HarmonicWindow, NonChordToneKind
+from aretz_texture.core.score import Score
+
+SIXTEENTH = Fraction(1, 4)
+# A voice that repeats its pitch keeps three times the attacks of the voice that shares its
+# pitch class, so the two do not fuse and the phrase keeps five planes (issue #22).
+CHOIR = (
+    ("Soprano", line(("G4", 1), ("G4", 1), ("G4", 2))),
+    ("Alto", held("D4", 4)),
+    ("Tenor", held("B3", 4)),
+    ("Bass", held("G3", 4)),
+)
+
+
+def over_the_choir(name: str, events: Events) -> Score:
+    """Return the held G major choir under one instrument: a phrase of five planes."""
+    return ensemble((name, events), *CHOIR, bars=1)
+
+
+def windows_of(score: Score, settings: NonChordToneSettings | None = None) -> list[HarmonicWindow]:
+    texture = analyze_texture(score, TexturalAnalysisSettings())
+    return list(segment_harmony(score, texture, settings or NonChordToneSettings()))
+
+
+def symbols_of(score: Score) -> list[str]:
+    texture = analyze_texture(score, TexturalAnalysisSettings())
+    events = analyze_surface_harmony(score, texture, NonChordToneSettings())
+    return [
+        event.reading.symbol() if isinstance(event.reading, ChordIdentity) else "?"
+        for event in events
+    ]
+
+
+def ornaments_of(windows: list[HarmonicWindow]) -> list[tuple[str, Fraction, Fraction]]:
+    """Describe each supporting ornament as (pitch, from, until)."""
+    return [
+        (pitch_text(tone.note.pitch), tone.from_onset, tone.until or Fraction(0))
+        for window in windows
+        for tone in window.non_chord_tones
+        if tone.kind is NonChordToneKind.SUPPORTING_ORNAMENT
+    ]
+
+
+def chord_pitches(windows: list[HarmonicWindow]) -> set[str]:
+    return {pitch_text(pitch) for window in windows for pitch in window.chord_tones}
+
+
+@pytest.mark.parametrize(
+    ("notes", "counting"),
+    [
+        pytest.param([(None, 1), ("F5", 1)], "F5", id="a quarter counts by duration"),
+        pytest.param(
+            [(None, 1), ("F5", EIGHTH), ("E5", EIGHTH)], "F5", id="a seventh resolving by step"
+        ),
+        pytest.param([(None, 1), ("D6", SIXTEENTH)], "D6", id="a doubling"),
+        pytest.param([(None, 1), ("A4", 2), ("B4", SIXTEENTH)], "A4", id="a half note"),
+        pytest.param([(None, 1), ("D5", EIGHTH), ("D5", EIGHTH)], "D5", id="repetitions add up"),
+        pytest.param([(None, 1), ("A4", EIGHTH), ("A4", EIGHTH)], "A4", id="repeated foreign"),
+    ],
+)
+def test_a_supporting_note_counts(notes: list[tuple[str | None, Fraction]], counting: str) -> None:
+    windows = windows_of(over_the_choir("Violin", line(*notes)))
+
+    assert counting not in {pitch for pitch, _, _ in ornaments_of(windows)}
+
+
+def test_a_seventh_that_rises_is_a_supporting_ornament_and_the_window_reads_the_choir() -> None:
+    score = over_the_choir("Violin", line((None, 1), ("F5", EIGHTH), ("G5", EIGHTH)))
+
+    assert ornaments_of(windows_of(score)) == [("F5", 1, Fraction(3, 2))]
+    assert symbols_of(score) == ["G"]
+
+
+@pytest.mark.parametrize(("minimum", "counts"), [(Fraction(1, 2), True), (Fraction(1), False)])
+def test_the_shortest_counting_duration_is_a_setting(minimum: Fraction, counts: bool) -> None:
+    score = over_the_choir("Violin", line((None, 1), ("F5", EIGHTH), ("C5", EIGHTH)))
+    settings = NonChordToneSettings(minimum_supporting_chord_tone_duration=minimum)
+
+    assert ("F5" in chord_pitches(windows_of(score, settings))) is counts
+
+
+def test_a_held_over_note_is_judged_again_in_the_next_tactus() -> None:
+    score = over_the_choir("Horn", line((None, 1), ("A4", Fraction(3, 2)), ("D4", EIGHTH)))
+
+    windows = windows_of(score)
+
+    assert ornaments_of(windows) == [("A4", 2, Fraction(5, 2))]
+    assert [(window.span.onset, len(window.chord_tones)) for window in windows] == [(0, 4), (1, 5)]
+
+
+def test_a_note_that_stops_counting_while_it_is_the_lowest_opens_a_window() -> None:
+    score = over_the_choir("Horn", line((None, 1), ("A2", Fraction(3, 2))))
+
+    windows = windows_of(score)
+
+    assert [(window.span.onset, pitch_text(window.bass())) for window in windows] == [
+        (0, "G3"),
+        (1, "A2"),
+        (2, "G3"),
+    ]
+
+
+def test_a_pedal_counts_only_where_it_doubles_the_choir() -> None:
+    score = over_the_choir("Horn", held("A4", 4))
+
+    assert "A4" not in chord_pitches(windows_of(score))
+
+
+def test_the_passing_tones_of_spec_003_are_not_judged_again() -> None:
+    score = over_the_choir("Violin", line(("G5", Fraction(3, 2)), ("A5", EIGHTH), ("B5", 1)))
+
+    (tone,) = [tone for window in windows_of(score) for tone in window.non_chord_tones]
+
+    assert tone.kind is NonChordToneKind.PASSING
+
+
+A_MINOR = (
+    ("Soprano", held("C5", 4)),
+    ("Alto", line(("A4", 1), ("A4", 1), ("A4", 2))),
+    ("Tenor", held("E4", 4)),
+    ("Bass", held("A2", 4)),
+    ("Violin", line(("C6", 1), ("E6", 1), ("C6", 1), ("E6", 1))),
+)
+
+
+def under_timpani(*notes: tuple[str | None, int]) -> list[HarmonicWindow]:
+    return windows_of(ensemble(*A_MINOR, ("Timpani", line(*notes)), bars=1))
+
+
+def test_a_timpani_note_is_recorded_as_reinforcing_or_as_an_accent() -> None:
+    windows = under_timpani(("A2", 1), ("D3", 1))
+
+    recorded = [
+        (pitch_text(drum.note.pitch), drum.reinforces)
+        for window in windows
+        for drum in window.percussion_notes
+    ]
+    assert recorded == [("A2", True), ("D3", False)]
+
+
+def test_a_timpani_note_is_no_chord_tone_opens_no_window_and_is_no_plane_note() -> None:
+    windows = under_timpani(("D3", 1), ("G1", 1), ("D3", 2))
+
+    assert [window.span.onset for window in windows] == [0]
+    assert chord_pitches(windows) == {"C6", "C5", "A4", "E4", "A2"}
+    assert [pitch_text(note.pitch) for note in windows[0].plane_notes][-1] == "A2"
+
+
+def test_a_timpani_fused_with_the_vocal_bass_never_sets_the_bass() -> None:
+    bass = ["C3", "D3", "E3", "F3", "G3", "A3", "B3", "C4", "D4", "E4"]
+    timpani = [*bass[:4], "C2", *bass[5:]]
+    score = ensemble(
+        ("Soprano", held("G5", 10)),
+        ("Alto", held("E5", 10)),
+        ("Tenor", held("C5", 10)),
+        ("Oboe", held("A4", 10)),
+        ("Bass", line(*((pitch, 1) for pitch in bass))),
+        ("Timpani", line(*((pitch, 1) for pitch in timpani))),
+        bars=3,
+    )
+
+    windows = windows_of(score)
+
+    texture = analyze_texture(score, TexturalAnalysisSettings())
+    assert len(texture.phrases[0].configuration.leaves()) == 5
+    assert "C2" not in chord_pitches(windows)
+    assert "C2" not in {pitch_text(note.pitch) for w in windows for note in w.plane_notes}
+
+
+def test_the_melody_plane_takes_its_soprano_where_an_instrument_of_it_is_higher() -> None:
+    soprano = ["A4", "B4", "C5", "D5", "E5", "F5", "G5", "A4", "B4", "C5"]
+    cornet = [*soprano[:4], "B5", *soprano[5:]]
+    score = ensemble(
+        ("Cornet", line(*((pitch, 1) for pitch in cornet))),
+        ("Soprano", line(*((pitch, 1) for pitch in soprano))),
+        ("Alto", held("E4", 10)),
+        ("Tenor", held("C4", 10)),
+        ("Oboe", held("G3", 10)),
+        ("Bass", held("A2", 10)),
+        bars=3,
+    )
+
+    window = next(window for window in windows_of(score) if window.span.onset == 4)
+
+    assert "B5" in {pitch_text(pitch) for pitch in window.chord_tones}
+    assert pitch_text(window.plane_notes[0].pitch) == "E5"

@@ -21,11 +21,17 @@ from aretz_texture.core.texture import PhraseClosing, TexturalAnalysis, TimeSpan
 
 TEXTURE_SETTINGS = TexturalAnalysisSettings()
 NON_CHORD_TONE_SETTINGS = NonChordToneSettings()
+FOUR_PLANES = 4
 HEAVY_EXAMPLES = 50  # the examples of these properties analyze two scores each
 # These properties draw a whole score and then a second one inside the test, so hypothesis
 # measures the time of input generation too and its too_slow health check fires at random
 # on a loaded machine although the property is sound; the examples are capped instead.
-HEAVY_SETTINGS = settings(max_examples=HEAVY_EXAMPLES, suppress_health_check=[HealthCheck.too_slow])
+HEAVY_SETTINGS = settings(
+    max_examples=HEAVY_EXAMPLES, suppress_health_check=[HealthCheck.too_slow], deadline=None
+)
+# Above four planes the analysis assigns roles and judges supporting notes, so a large random
+# score can pass the default deadline on a loaded machine; timing is not what is tested.
+NO_DEADLINE = settings(deadline=None)
 
 
 def texture_of(score: Score) -> TexturalAnalysis:
@@ -41,6 +47,7 @@ def analyzed(score: Score) -> tuple[HarmonicWindow, ...]:
     return segment_harmony(score, texture_of(score), NON_CHORD_TONE_SETTINGS)
 
 
+@NO_DEADLINE
 @given(scores())
 def test_windows_tile_each_phrase_from_its_first_attack_to_its_latest_note_end(
     score: Score,
@@ -72,14 +79,18 @@ def test_windows_tile_each_phrase_from_its_first_attack_to_its_latest_note_end(
             note.end for stream in streams for note in sounding_notes(score, stream, phrase.span)
         )
         assert own
-        assert own[0].span.onset == first_attack
-        assert own[-1].span.end == latest_end
+        # Above four planes a supporting ornament or a percussion note may open or close the
+        # phrase without counting (spec 004, section 4.4).
+        if len(phrase_texture.configuration.leaves()) <= FOUR_PLANES:
+            assert own[0].span.onset == first_attack
+            assert own[-1].span.end == latest_end
         assert all(
             previous.span.end == following.span.onset for previous, following in pairwise(own)
         )
         assert phrase.span.contains(TimeSpan(onset=own[0].span.onset, end=own[-1].span.end))
 
 
+@NO_DEADLINE
 @given(scores())
 def test_only_the_last_window_of_a_phrase_closing_at_a_fermata_has_the_fermata(
     score: Score,
@@ -93,6 +104,7 @@ def test_only_the_last_window_of_a_phrase_closing_at_a_fermata_has_the_fermata(
         assert [window.fermata for window in own] == [False] * (len(own) - 1) + [closes]
 
 
+@NO_DEADLINE
 @given(scores())
 def test_two_runs_give_equal_windows(score: Score) -> None:
     assert analyzed(score) == analyzed(score)

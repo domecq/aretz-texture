@@ -7,7 +7,7 @@ never form, split or join planes, which spec 002 has already identified.
 from fractions import Fraction
 from typing import NamedTuple
 
-from aretz_texture.analysis.attacks import Attack, voice_attacks
+from aretz_texture.analysis.attacks import Attack, mean_register, voice_attacks
 from aretz_texture.analysis.doublings import coinciding_attack_proportion
 from aretz_texture.analysis.metric_grid import tactus_spans
 from aretz_texture.analysis.settings import PlaneRoleSettings
@@ -43,6 +43,7 @@ class _Plane(NamedTuple):
     percussion: tuple[StreamReference, ...]
 
 
+type _NoteOrder = tuple[Fraction, Fraction, tuple[int, int]]  # onset, end and pitch
 type _Found = tuple[PlaneRole, RoleRule, int | None]  # role, rule and doubled plane number
 
 
@@ -84,8 +85,9 @@ def assign_plane_roles(
         _split(number, plane, settings.percussion_names)
         for number, plane in enumerate(planes, start=1)
     )
-    melody, melody_stream = _melody_plane(split, settings)
-    found = _lead_roles(split, melody, melody_stream, settings)
+    ranked = _by_register(score, phrase, split)
+    melody, melody_stream = _melody_plane(ranked, settings)
+    found = _lead_roles(ranked, melody, melody_stream, settings)
     kept = {
         plane.number: _kept_streams(plane, found[plane.number], settings)
         for plane in split
@@ -154,6 +156,26 @@ def _split(number: int, plane: TexturalConfiguration, percussion: frozenset[str]
     )
 
 
+def _by_register(score: Score, phrase: Phrase, planes: tuple[_Plane, ...]) -> tuple[_Plane, ...]:
+    """Order the planes from the highest, breaking ties of register by names, then by notes.
+
+    Spec 002 breaks them by part number, which is only presentation there; here it would let
+    the order of the parts decide which plane is the melody or the bass.
+    """
+
+    def key(plane: _Plane) -> tuple[Fraction, list[tuple[str, int]], list[_NoteOrder]]:
+        streams = plane.sounding or plane.percussion
+        names = sorted((stream.part_name or "", stream.voice_number) for stream in streams)
+        notes = sorted(
+            (note.onset, note.end, note.pitch.highest_first_key())
+            for stream in streams
+            for note in sounding_notes(score, stream, phrase.span)
+        )
+        return -mean_register(score, streams, phrase.span), names, notes
+
+    return tuple(sorted(planes, key=key))
+
+
 def _named(plane: _Plane, names: frozenset[str]) -> tuple[StreamReference, ...]:
     return tuple(s for s in plane.sounding if normalized_name(s.part_name).key in names)
 
@@ -165,14 +187,17 @@ def _vocal_names(settings: PlaneRoleSettings) -> frozenset[str]:
 def _melody_plane(
     planes: tuple[_Plane, ...], settings: PlaneRoleSettings
 ) -> tuple[int | None, StreamReference | None]:
-    """Return the plane of the vocal soprano with the lowest number, else the highest plane."""
+    """Return the plane of the vocal soprano with the lowest number, else the highest plane.
+
+    The planes are given from the highest register.
+    """
     sopranos = [
-        (normalized_name(stream.part_name).number or 1, plane.number, stream)
-        for plane in planes
+        (normalized_name(stream.part_name).number or 1, rank, plane.number, stream)
+        for rank, plane in enumerate(planes)
         for stream in _named(plane, settings.soprano_names)
     ]
     if sopranos:
-        _, number, stream = min(sopranos, key=lambda found: found[:2])
+        _, _, number, stream = min(sopranos, key=lambda found: found[:2])
         return number, stream
     return next((plane.number for plane in planes if plane.sounding), None), None
 

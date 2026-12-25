@@ -269,11 +269,9 @@ class HarmonicWindow(BaseModel):
 def classify_supporting_notes(
     score: Score,
     kept: tuple[SoundingNote, ...],
-    supporting: tuple[SoundingNote, ...],
+    supporting: SupportingNotes,  # moving notes, and pedal notes that count only by doubling
     tones: tuple[NonChordTone, ...],  # spec 003's classification of all notes of the phrase
     settings: NonChordToneSettings,
-    *,
-    pedal: tuple[StreamReference, ...] = (),  # streams whose notes count only by doubling
 ) -> tuple[NonChordTone, ...]: ...  # the supporting ornaments
 
 

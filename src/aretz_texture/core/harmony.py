@@ -55,6 +55,7 @@ class NonChordToneKind(StrEnum):
     NEIGHBOR = "neighbor"
     SUSPENSION = "suspension"
     ANTICIPATION = "anticipation"
+    SUPPORTING_ORNAMENT = "supporting_ornament"  # spec 004, ADR 0009
 
 
 class NonChordTone(BaseModel):
@@ -68,12 +69,28 @@ class NonChordTone(BaseModel):
     # note for the other kinds.
     from_onset: Fraction
     resolution: SpelledPitch | None  # only for a suspension: the pitch it resolves to
+    # Only for a supporting ornament, which is judged tactus by tactus: where the stretch
+    # that does not count ends. The other kinds last to the end of the note.
+    until: Fraction | None = None
 
     @model_validator(mode="after")
     def _check_resolution_belongs_to_suspensions(self) -> Self:
         is_suspension = self.kind is NonChordToneKind.SUSPENSION
         if is_suspension != (self.resolution is not None):
             message = "a resolution is given exactly for a suspension"
+            raise ValueError(message)
+        return self
+
+    @model_validator(mode="after")
+    def _check_until_belongs_to_supporting_ornaments(self) -> Self:
+        if (self.kind is NonChordToneKind.SUPPORTING_ORNAMENT) != (self.until is not None):
+            message = "an end is given exactly for a supporting ornament"
+            raise ValueError(message)
+        stretch_is_inside = (
+            self.until is None or self.note.onset <= self.from_onset < self.until <= self.note.end
+        )
+        if not stretch_is_inside:
+            message = "a supporting ornament must be a stretch of its note"
             raise ValueError(message)
         return self
 
@@ -88,6 +105,15 @@ class PlaneNote(BaseModel):
     stream: StreamReference  # the notated voice it comes from
 
 
+class PercussionNote(BaseModel):
+    """A percussion note attacked in a window, which never counts for its harmony (ADR 0009)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    note: SoundingNote
+    reinforces: bool  # its pitch class is among the window's chord tones; else an accent
+
+
 class HarmonicWindow(BaseModel):
     """A span over which a single harmony is considered to hold, within one phrase."""
 
@@ -100,6 +126,7 @@ class HarmonicWindow(BaseModel):
     plane_notes: tuple[PlaneNote, ...]  # one per plane sounding in the window, by plane number
     non_chord_tones: tuple[NonChordTone, ...]  # those whose from_onset lies in the window
     fermata: bool  # last window of a phrase that closes at a fermata
+    percussion_notes: tuple[PercussionNote, ...] = ()  # attacked in the window, by onset
 
     @model_validator(mode="after")
     def _check_chord_tones_are_ordered(self) -> Self:
