@@ -218,4 +218,4 @@ def test_the_corpus_has_the_windows_counted_in_section_7_item_6_of_spec_003() ->
     assert len(identifiers) == 350
     assert len(four_planes) == 333
     assert corpus_measures(four_planes) == (17362, 3807, 94)
-    assert corpus_measures(identifiers) == (18727, 4449, 136)
+    assert corpus_measures(identifiers) == (18727, 4449, 140)

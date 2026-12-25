@@ -14,11 +14,12 @@ from aretz_texture.core.texture import TimeSpan
 DEFAULTS = DoublingSettings()
 FOUR_PARTS = 4
 
-# Chorale: (parts, fused streams) for the 19 chorales with more than four parts.
+# Chorale: (parts, fused streams) for the 19 chorales with more than four parts. The three
+# chorales of BWV 248 count the attack count ratio of issue #22 (spec 004, section 9).
 PARTS_AND_FUSED_STREAMS = {
     "bach/bwv41.6": (9, 9),
     "bach/bwv8.6": (5, 4),
-    "bach/bwv248.9-1": (8, 7),
+    "bach/bwv248.9-1": (8, 8),
     "bach/bwv91.6": (7, 7),
     "bach/bwv29.8": (8, 8),
     "bach/bwv27.6": (5, 5),
@@ -30,11 +31,11 @@ PARTS_AND_FUSED_STREAMS = {
     "bach/bwv251": (6, 5),
     "bach/bwv252": (6, 5),
     "bach/bwv136.6": (5, 5),
-    "bach/bwv248.23-2": (8, 8),
+    "bach/bwv248.23-2": (8, 10),
     "bach/bwv250": (6, 6),
     "bach/bwv70.11": (7, 7),
     "bach/bwv248.59-6": (5, 4),
-    "bach/bwv248.42-4": (12, 9),
+    "bach/bwv248.42-4": (12, 12),
 }
 
 

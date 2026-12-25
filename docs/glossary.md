@@ -56,7 +56,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Divergent span** (`DivergentSpan`): a tactus span in which at least two components attack and their sets of attack points inside the span are not all equal, with the two components that show it. One divergent span is enough to make a configuration `+D` (`minimum_divergent_tactus_spans`). Defined by spec 002; found by `measure_divergence` in `analysis/features.py`.
 
-**Doubling**: two or more notated voices heard as one line with density because their attacks coincide strictly and they move in parallel (Fessel, 2000). In spec 002, two notated voices are doublings when at least a set share of the attacks of the sparser one coincide in onset with an attack of the other sharing a pitch class (unison or octave), over the whole score (ADR 0005). Defined by spec 002; the proportion and the fusion are in `analysis/doublings.py`.
+**Doubling**: two or more notated voices heard as one line with density because their attacks coincide strictly and they move in parallel (Fessel, 2000). In spec 002, two notated voices are doublings when at least a set share of the attacks of the sparser one coincide in onset with an attack of the other sharing a pitch class (unison or octave), over the whole score (ADR 0005); since spec 004 (issue #22) the sparser voice must also have at least `minimum_attack_count_ratio` of the attacks of the denser one. Defined by spec 002; the proportion and the fusion are in `analysis/doublings.py`.
 
 **Duration** (`NoteEvent.duration`, `Bar.duration`): how long an event or bar lasts, in quarter lengths, as an exact fraction.
 

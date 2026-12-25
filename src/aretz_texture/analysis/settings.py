@@ -36,6 +36,10 @@ class DoublingSettings(BaseModel):
     # fall at the same onset as an attack of the other voice, with a common pitch class,
     # for the two voices to be heard as one line with density (Fessel 2000, p. 87).
     minimum_coinciding_attack_proportion: Proportion = Fraction(9, 10)
+    # Ratio from 0 to 1. Fewest attacks, as a share of those of the denser voice, that the
+    # sparser one must have for the two to fuse, so that a held voice is not heard as one
+    # line with a figuration that happens to strike with it (issue #22).
+    minimum_attack_count_ratio: Proportion = Fraction(1, 2)
 
 
 class FeatureSettings(BaseModel):
