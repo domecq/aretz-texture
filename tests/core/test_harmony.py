@@ -5,7 +5,10 @@ from pydantic import ValidationError
 from tests.core_builders import spelled_pitch
 
 from aretz_texture.core.harmony import (
+    ALL_KEYS,
     HarmonicWindow,
+    KeyCandidate,
+    Mode,
     NonChordTone,
     NonChordToneKind,
     PitchName,
@@ -151,3 +154,17 @@ def test_a_suspension_with_a_resolution_is_accepted() -> None:
 def test_a_sounding_note_must_end_after_its_onset() -> None:
     with pytest.raises(ValidationError, match="end"):
         sounding_note(onset=1, end=1)
+
+
+def test_all_keys_are_the_24_keys_by_pitch_class_major_before_minor() -> None:
+    assert [(key.tonic_pitch_class, key.mode) for key in ALL_KEYS] == [
+        (pitch_class, mode) for pitch_class in range(12) for mode in (Mode.MAJOR, Mode.MINOR)
+    ]
+
+
+@pytest.mark.parametrize("tonic_pitch_class", [-1, 12])
+def test_a_key_candidate_refuses_a_tonic_outside_the_twelve_pitch_classes(
+    tonic_pitch_class: int,
+) -> None:
+    with pytest.raises(ValidationError):
+        KeyCandidate(tonic_pitch_class=tonic_pitch_class, mode=Mode.MAJOR)

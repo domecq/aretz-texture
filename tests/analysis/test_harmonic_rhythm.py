@@ -166,15 +166,16 @@ def test_the_last_level_2_event_of_a_phrase_ending_at_a_fermata_has_the_fermata_
 
 
 def test_the_keys_of_the_six_phrases_of_bwv66_6() -> None:
+    # Criterion 38 of spec 003: the cadence of each phrase now limits its key.
     score, texture = corpus_score("bach/bwv66.6"), corpus_texture("bach/bwv66.6")
 
     analysis = analyze_harmony(score, texture, HarmonicAnalysisSettings())
 
     assert [phrase.key.words() for phrase in analysis.phrases] == [
         "A major",
-        "E major",
-        "C# major",
+        "A major",
+        "f# minor",
+        "A major",
         "f# minor",
         "f# minor",
-        "F# major",
     ]

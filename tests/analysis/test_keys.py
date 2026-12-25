@@ -10,7 +10,14 @@ from tests.core_builders import spelled_pitch
 
 from aretz_texture.analysis.keys import phrase_key
 from aretz_texture.analysis.settings import KeySettings
-from aretz_texture.core.harmony import LocalKey, Mode, PitchName, SoundingNote
+from aretz_texture.core.harmony import (
+    ALL_KEYS,
+    KeyCandidate,
+    LocalKey,
+    Mode,
+    PitchName,
+    SoundingNote,
+)
 from aretz_texture.core.score import KeySignatureChange
 from aretz_texture.core.texture import StreamReference
 
@@ -147,3 +154,28 @@ def test_transposing_a_phrase_transposes_its_key(
 
     assert moved.mode is original.mode
     assert pc(moved.tonic) == (pc(original.tonic) + semitones) % 12
+
+
+def test_the_key_is_chosen_among_the_candidates_only() -> None:
+    scale = notes_of(*[(f"{step}4", 1) for step in "CDEFGAB"])
+    candidates = (
+        KeyCandidate(tonic_pitch_class=7, mode=Mode.MAJOR),
+        KeyCandidate(tonic_pitch_class=2, mode=Mode.MINOR),
+    )
+
+    key = phrase_key(scale, NO_SIGNATURE, SETTINGS, candidates=candidates)
+
+    assert key == LocalKey(tonic=name("G"), mode=Mode.MAJOR)
+
+
+def test_the_default_candidates_are_all_the_keys() -> None:
+    scale = notes_of(*[(f"{step}4", 1) for step in "CDEFGAB"])
+
+    assert phrase_key(scale, NO_SIGNATURE, SETTINGS) == phrase_key(
+        scale, NO_SIGNATURE, SETTINGS, candidates=ALL_KEYS
+    )
+
+
+def test_no_candidate_is_an_error() -> None:
+    with pytest.raises(ValueError, match="candidate"):
+        phrase_key(notes_of(("C4", 1)), NO_SIGNATURE, SETTINGS, candidates=())

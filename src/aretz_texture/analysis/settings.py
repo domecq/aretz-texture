@@ -124,6 +124,12 @@ class KeySettings(BaseModel):
     major_profile: tuple[Fraction, ...] = KRUMHANSL_KESSLER_MAJOR
     # The same for minor keys.
     minor_profile: tuple[Fraction, ...] = KRUMHANSL_KESSLER_MINOR
+    # On or off. Whether the final chord of a phrase limits its key to the keys in which it
+    # is the tonic or the dominant; off gives the plain key profile of slice 003d.
+    cadence_limits_key: bool = True
+    # On or off. Whether the last phrase of a piece ends on its tonic, so that its final
+    # chord is never read as a half cadence (open question 2 of slice 003e).
+    final_phrase_closes_on_tonic: bool = True
 
     @field_validator("major_profile", "minor_profile")
     @classmethod

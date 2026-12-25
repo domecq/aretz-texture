@@ -45,7 +45,10 @@ def test_a_chord_on_the_beat_is_written_as_bar_dot_tactus_and_its_symbol() -> No
         bar_durations=(4,),
     )
 
-    assert phrase_line(score) == "synthetic: phrase 1, bars 1 to 1, C major: 1.1 C I | 1.3 Am/C vi6"
+    # The phrase ends on a minor triad, which puts it in a minor (ADR 0008).
+    assert (
+        phrase_line(score) == "synthetic: phrase 1, bars 1 to 1, a minor: 1.1 C III | 1.3 Am/C i6"
+    )
 
 
 def test_a_chord_off_the_beat_adds_the_quarter_lengths_after_the_tactus_onset() -> None:
@@ -91,9 +94,10 @@ def test_a_chord_and_its_inversion_are_one_level_2_chord_in_the_line() -> None:
 
 
 def test_every_phrase_of_bwv66_6_names_its_key_in_words() -> None:
+    # Criterion 38 of spec 003: the cadence of each phrase now limits its key.
     keys = [line.split(", ")[2].split(":")[0] for line in corpus_lines("bach/bwv66.6")]
 
-    assert keys == ["A major", "E major", "C# major", "f# minor", "f# minor", "F# major"]
+    assert keys == ["A major", "A major", "f# minor", "A major", "f# minor", "f# minor"]
 
 
 def test_a_chorale_with_four_planes_in_every_phrase_has_no_not_voiced_line() -> None:

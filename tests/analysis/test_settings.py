@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from aretz_texture.analysis.settings import (
     DoublingSettings,
     FeatureSettings,
+    KeySettings,
     NonChordToneSettings,
     PhraseSegmentationSettings,
     TexturalAnalysisSettings,
@@ -128,3 +129,17 @@ def test_non_chord_tone_duration_outside_zero_to_one_is_rejected(
 def test_a_melodic_step_outside_one_to_three_semitones_is_rejected(semitones: int) -> None:
     with pytest.raises(ValidationError):
         NonChordToneSettings(maximum_melodic_step_semitones=semitones)
+
+
+def test_the_cadence_limits_the_key_by_default_and_the_last_phrase_closes_on_its_tonic() -> None:
+    settings = KeySettings()
+
+    assert settings.cadence_limits_key
+    assert settings.final_phrase_closes_on_tonic
+
+
+def test_key_settings_are_immutable() -> None:
+    settings = KeySettings()
+
+    with pytest.raises(ValidationError):
+        settings.cadence_limits_key = False  # pyright: ignore[reportAttributeAccessIssue]
