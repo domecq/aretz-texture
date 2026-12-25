@@ -246,3 +246,15 @@ def test_planes_of_equal_register_get_the_same_roles_in_any_part_order() -> None
     ]
 
     assert roles[0] == roles[1]
+
+
+def test_voices_that_sing_before_the_soprano_enters_make_no_instrumental_stretch() -> None:
+    score = ensemble(
+        ("Soprano 1", line((None, 3), ("G5", 5))),
+        ("Soprano 2", line((None, 3), ("E5", 5))),
+        ("Alto", line(*(("B4", 1),) * 8)),
+        ("Tenor", held("D4")),
+        ("Bass", held("C3")),
+    )
+
+    assert roles_of(score).instrumental_stretches == ()

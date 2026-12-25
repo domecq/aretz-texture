@@ -102,7 +102,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Inner line** (`PlaneRole.INNER_LINE`): the role of a plane, other than the melody and bass planes, that holds a vocal stream, such as Soprano 2, Alto or Tenor of BWV 27.6. Its vocal streams are kept streams, and voicing prefers it for the alto and the tenor, never moving it by octaves. Defined by spec 004 (004a1); assigned in `analysis/plane_roles.py`.
 
-**Instrumental stretch** (`PhraseRoles.instrumental_stretches`): a span of a phrase of more than four planes in which the melody plane or the bass plane does not sound while another plane, not percussion, attacks, lasting at least `minimum_instrumental_stretch` whole tactus spans, as where the choir is silent in BWV 248.9 1. Spec 004a refuses to voice such a phrase; slice 004b reassigns melody and bass there. Defined by spec 004 (004a1); found by `instrumental_stretches` in `analysis/plane_roles.py`.
+**Instrumental stretch** (`PhraseRoles.instrumental_stretches`): a span of a phrase of more than four planes in which the melody plane or the bass plane does not sound while an instrument, not percussion, attacks, lasting at least `minimum_instrumental_stretch` whole tactus spans, as where the choir is silent in BWV 248.9 1. Spec 004a refuses to voice such a phrase; slice 004b reassigns melody and bass there. Defined by spec 004 (004a1); found by `instrumental_stretches` in `analysis/plane_roles.py`.
 
 **Inversion** (`ChordIdentity.inversion`): which member of a chord is its bass: 0 the root (root position), 1 the third, 2 the fifth, 3 the seventh. Defined by spec 003 (003b); computed in `analysis/chords.py`.
 

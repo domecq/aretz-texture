@@ -20,7 +20,7 @@ For the chorales, in phrases of more than four planes, and until a later ADR rep
 5. **Percussion never counts for the harmony.** Its notes are recorded in each window as reinforcing (a chord tone's pitch class) or as an accent.
 6. **The bass line and the lowest note stay distinct** (extends ADR 0007, reading 12): the bass voice is the plane with role bass; the reading's inversion follows the lowest counting chord tone; when their pitch classes differ the voiced chord records the source's lowest note.
 7. **Voicing by roles, without a cost**: the soprano is the melody plane's note and the bass the bass plane's; alto and tenor are the pair of other plane notes that best covers root, third, seventh and fifth, in that order, then keeps vocal lines, then continues the previous chord's streams, then needs fewer octave transfers. Only instrumental notes are moved by octaves, to fit between the outer voices; vocal lines keep their pitch and their crossings. Every voice records its source stream and transfer.
-8. **Phrases with an instrumental stretch** (melody or bass plane silent for two tactus spans or more while another plane attacks) are not voiced in this version.
+8. **Phrases with an instrumental stretch** (melody or bass plane silent for two tactus spans or more while an instrument attacks; voices entering one after another make none, decided by Claude on December 25, 2026, pending Nico's confirmation) are not voiced in this version.
 
 The thresholds live in typed settings (`analysis/settings.py`): `PlaneRoleSettings` and `NonChordToneSettings.minimum_supporting_chord_tone_duration`.
 

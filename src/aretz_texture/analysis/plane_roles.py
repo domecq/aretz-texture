@@ -115,17 +115,18 @@ def instrumental_stretches(
     score: Score,
     phrase: Phrase,
     silent_groups: tuple[tuple[StreamReference, ...], ...],
-    other_streams: tuple[StreamReference, ...],
+    instrument_streams: tuple[StreamReference, ...],
     minimum_tactus_spans: int,
 ) -> tuple[TimeSpan, ...]:
-    """Return the stretches of a phrase where a lead line is silent while others attack.
+    """Return the stretches of a phrase where a lead line is silent while instruments attack.
 
     Args:
         score: The score.
         phrase: The phrase.
         silent_groups: The kept streams of the melody plane and those of the bass plane; a
             group is silent where none of its notes sounds.
-        other_streams: Every stream that is not percussion.
+        instrument_streams: Every stream that is neither sung nor percussion: a voice that
+            enters before the soprano makes no instrumental stretch.
         minimum_tactus_spans: Whole tactus spans a silence must cover.
 
     Returns:
@@ -133,7 +134,7 @@ def instrumental_stretches(
     """
     attacks = [
         attack.onset
-        for stream in other_streams
+        for stream in instrument_streams
         for attack in voice_attacks(score, stream, phrase.span)
     ]
     grid = tactus_spans(score, phrase.span)
@@ -312,7 +313,12 @@ def _stretches_of(
             for plane in assignments
             if plane.role in (PlaneRole.MELODY, PlaneRole.BASS)
         ),
-        tuple(stream for plane in planes for stream in plane.sounding),
+        tuple(
+            stream
+            for plane in planes
+            for stream in plane.sounding
+            if normalized_name(stream.part_name).key not in _vocal_names(settings)
+        ),
         settings.minimum_instrumental_stretch,
     )
 

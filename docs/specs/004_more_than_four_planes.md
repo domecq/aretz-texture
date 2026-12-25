@@ -170,7 +170,7 @@ def instrumental_stretches(
     score: Score,
     phrase: Phrase,
     silent_groups: tuple[tuple[StreamReference, ...], ...],  # kept streams of melody, of bass
-    other_streams: tuple[StreamReference, ...],  # every stream that is not percussion
+    instrument_streams: tuple[StreamReference, ...],  # neither vocal nor percussion
     minimum_tactus_spans: int,
 ) -> tuple[TimeSpan, ...]: ...
 ```
@@ -193,7 +193,7 @@ A **percussion stream** is a stream of a part whose name belongs to the percussi
 
 **Kept streams** (decision 6): never a percussion stream; in the melody plane its vocal streams (all its streams that are not percussion under `HIGHEST_PLANE`); in the bass plane all its streams that are not percussion, since a continuo doubling is the actual bass (spec 003, section 3.4); in an inner line its vocal streams; in the other roles none. So the cornett fused with the soprano in BWV 112.5 is a supporting stream of the melody plane, and its B in bar 6 beat 2, against the soprano's A, is judged as a supporting note (draft: "evaluar por separado las notas de la corneta allí donde diverge").
 
-**Instrumental stretches** (decision 17), only for phrases of more than four planes: a maximal span of the phrase in which no note of the kept streams of the melody plane sounds (or none of the bass plane), that contains an attack of a plane that is not percussion, and that covers at least `minimum_instrumental_stretch` whole tactus spans. Stretches of the melody plane and of the bass plane are joined and listed in order.
+**Instrumental stretches** (decision 17), only for phrases of more than four planes: a maximal span of the phrase in which no note of the kept streams of the melody plane sounds (or none of the bass plane), that contains an attack of an instrumental stream, neither vocal nor percussion, and that covers at least `minimum_instrumental_stretch` whole tactus spans. Stretches of the melody plane and of the bass plane are joined and listed in order. That the attack must be an instrument's (decided by Claude on December 25, 2026, pending Nico's confirmation) follows a corpus fact the measurement of section 7 missed: in BWV 27.6 alto, tenor and bass sing three beats of bar 1 before the two sopranos enter, which with any attack would refuse a chorale whose choir sings throughout. *Rejected:* an attack of any plane that is not percussion.
 
 ```python
 class PlaneRoleSettings(BaseModel):
