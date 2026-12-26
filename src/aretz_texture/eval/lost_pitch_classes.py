@@ -23,7 +23,7 @@ from aretz_texture.analysis.supporting_notes import note_key
 from aretz_texture.analysis.texture import analyze_texture
 from aretz_texture.core.harmony import HarmonicWindow, NonChordTone, PitchName, SoundingNote
 from aretz_texture.core.score import Score
-from aretz_texture.core.texture import PhraseTexture, TexturalAnalysis
+from aretz_texture.core.texture import PhraseTexture, TexturalAnalysis, TimeSpan
 from aretz_texture.ingest.sources import list_distinct_corpus_chorales, read_score
 
 
@@ -96,8 +96,11 @@ def _phrase_lines(
     own = tuple(window for window in windows if window.phrase_number == phrase.number)
     removals = tuple(tone for window in own for tone in window.non_chord_tones)
     lines: list[str] = []
-    for tactus in tactus_spans(score, phrase.span):
-        onset = tactus.onset
+    # The grid of the whole score, as the analysis reads it: clipped to the phrase, a phrase
+    # that starts between beats would gain a beat there (ADR 0007, reading 3).
+    whole_score = TimeSpan(onset=Fraction(0), end=score.end())
+    onsets = [tactus.onset for tactus in tactus_spans(score, whole_score)]
+    for onset in (o for o in onsets if phrase.span.onset <= o < phrase.span.end):
         shortest = settings.minimum_strong_duration * tactus_at(score, onset)
         bar, beat, _ = tactus_position(score, onset)
         holding = tuple(w for w in own if w.span.onset <= onset < w.span.end)

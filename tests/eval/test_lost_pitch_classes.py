@@ -7,6 +7,7 @@ import pytest
 from pydantic import ValidationError
 from tests.analysis.ensemble_scores import ensemble
 from tests.analysis.harmony_scores import line, suspension_score, tied_alto
+from tests.core_builders import event, part_of, score_of
 from tests.corpus_scores import corpus_score, corpus_texture, distinct_corpus_chorales
 
 from aretz_texture.analysis.harmonic_segmentation import segment_harmony
@@ -198,3 +199,10 @@ def test_a_note_at_a_beat_no_window_holds_is_not_called_a_chord_tone() -> None:
     assert strong_lines(score) == (
         "synthetic: phrase 1, 1.1 C: Soprano (part 1, voice 1) C5 no window",
     )
+
+
+def test_a_phrase_that_starts_between_beats_has_no_strong_pitch_class_there() -> None:
+    soprano = [event(0, Fraction(3, 2), "C5", fermata=True), event(Fraction(3, 2), EIGHTH, "F5")]
+    score = score_of(part_of(soprano, name="Soprano"), bar_durations=(4,))
+
+    assert not any(" F:" in text for text in strong_lines(score))
