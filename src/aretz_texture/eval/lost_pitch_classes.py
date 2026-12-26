@@ -61,27 +61,71 @@ def _phrase_lines(
     settings: LostPitchClassSettings,
 ) -> list[str]:
     phrase = phrase_texture.phrase
-    notes = tuple(
-        note
-        for leaf in phrase_texture.configuration.leaves()
-        for stream in leaf.streams
-        for note in sounding_notes(score, stream, phrase.span)
-    )
+    notes = _pitched_notes(score, phrase_texture)
     lines: list[str] = []
     for tactus in tactus_spans(score, phrase.span):
         onset = tactus.onset
         shortest = settings.minimum_strong_duration * tactus_at(score, onset)
-        for note in notes:
-            if note.onset <= onset < note.end and note.end - onset >= shortest:
-                bar, beat, _ = tactus_position(score, onset)
-                name = PitchName(step=note.pitch.step, alter=note.pitch.alter).text()
+        bar, beat, _ = tactus_position(score, onset)
+        for carriers in _carriers_by_pitch_class(notes, onset):
+            if _sounds_until(notes, carriers, onset) - onset >= shortest:
+                texts = "; ".join(_carrier_text(note) for note in carriers)
                 lines.append(
-                    f"{identifier}: phrase {phrase.number}, {bar}.{beat} {name}: "
-                    f"{_carrier_text(note)}"
+                    f"{identifier}: phrase {phrase.number}, {bar}.{beat} "
+                    f"{_name_of(carriers[0])}: {texts}"
                 )
     return lines
 
 
+def _pitched_notes(score: Score, phrase_texture: PhraseTexture) -> tuple[SoundingNote, ...]:
+    """Return the sounding notes of a phrase, without those of its percussion streams."""
+    percussion = {
+        (stream.part_number, stream.voice_number)
+        for plane in phrase_texture.roles.planes
+        for stream in plane.percussion_streams
+    }
+    return tuple(
+        note
+        for leaf in phrase_texture.configuration.leaves()
+        for stream in leaf.streams
+        if (stream.part_number, stream.voice_number) not in percussion
+        for note in sounding_notes(score, stream, phrase_texture.phrase.span)
+    )
+
+
+def _carriers_by_pitch_class(
+    notes: tuple[SoundingNote, ...], moment: Fraction
+) -> list[list[SoundingNote]]:
+    """Return the notes sounding at a moment, one group per pitch class, highest first."""
+    sounding = sorted(
+        (note for note in notes if note.onset <= moment < note.end),
+        key=lambda note: (
+            note.pitch.highest_first_key(),
+            note.stream.part_number,
+            note.stream.voice_number,
+        ),
+    )
+    groups: dict[int, list[SoundingNote]] = {}
+    for note in sounding:
+        groups.setdefault(note.pitch.pitch_class(), []).append(note)
+    return list(groups.values())
+
+
+def _sounds_until(
+    notes: tuple[SoundingNote, ...], carriers: list[SoundingNote], onset: Fraction
+) -> Fraction:
+    """Return until when the pitch class of the carriers sounds without a gap, in any stream."""
+    pitch_class = carriers[0].pitch.pitch_class()
+    until = onset
+    for note in sorted(notes, key=lambda note: note.onset):
+        if note.pitch.pitch_class() == pitch_class and note.onset <= max(until, onset):
+            until = max(until, note.end)
+    return until
+
+
+def _name_of(note: SoundingNote) -> str:
+    return PitchName(step=note.pitch.step, alter=note.pitch.alter).text()
+
+
 def _carrier_text(note: SoundingNote) -> str:
-    name = PitchName(step=note.pitch.step, alter=note.pitch.alter).text()
-    return f"{note.stream.label()} {name}{note.pitch.octave} chord tone"
+    return f"{note.stream.label()} {_name_of(note)}{note.pitch.octave} chord tone"
