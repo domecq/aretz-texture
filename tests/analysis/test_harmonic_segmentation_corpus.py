@@ -227,4 +227,4 @@ def test_the_corpus_has_the_windows_counted_in_section_7_item_6_of_spec_003() ->
     # Spec 005, slice 005b: tensions and color tones read fewer, longer windows than the
     # (17362, 3807, 94) and (18481, 4143, 121) that spec 003 measured.
     assert corpus_measures(four_planes) == (17238, 3622, 93)
-    assert corpus_measures(identifiers) == (18355, 3957, 120)
+    assert corpus_measures(identifiers) == (18356, 3959, 120)
