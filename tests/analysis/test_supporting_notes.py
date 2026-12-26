@@ -128,6 +128,25 @@ def test_a_note_that_starts_counting_before_the_first_read_attack_opens_the_firs
     assert (windows[0].span.onset, windows[0].span.end) == (1, 2)
 
 
+def test_a_note_counts_where_the_kept_streams_complete_its_beat_of_that_pitch_class() -> None:
+    # The shape of BWV 252 bar 4 beat 1: the horn holds G over the barline of the beat for
+    # half a beat and the alto takes the same G for the other half (spec 004, section 4.4).
+    score = ensemble(
+        ("Horn", line((None, EIGHTH), ("G4", 1))),
+        ("Soprano", line(("C5", 1), ("C5", 1), ("C5", 2))),
+        ("Alto", line(("A4", 1), ("C4", EIGHTH), ("G4", EIGHTH), ("A4", 2))),
+        ("Tenor", held("E4", 4)),
+        ("Bass", held("C3", 4)),
+        bars=1,
+    )
+
+    windows = windows_of(score)
+
+    assert ornaments_of(windows) == [("G4", Fraction(1, 2), Fraction(1))]
+    at_beat_two = [window for window in windows if window.span.onset == 1]
+    assert "G4" in chord_pitches(at_beat_two)
+
+
 def test_a_pedal_counts_only_where_it_doubles_the_choir() -> None:
     score = over_the_choir("Horn", held("A4", 4))
 

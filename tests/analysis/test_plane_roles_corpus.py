@@ -136,7 +136,7 @@ def test_the_soprano_gives_the_melody_plane_note_where_the_cornett_differs() -> 
         ("bach/bwv161.6", 2, 1, "Dm7/F"),
         ("bach/bwv29.8", 6, 3, "A7/G"),
         ("bach/bwv91.6", 8, 1, "Am"),
-        ("bach/bwv252", 4, 1, "Am/C"),
+        ("bach/bwv252", 4, 1, "Am7/C"),
     ],
 )
 def test_the_readings_of_the_cases_of_the_draft(
@@ -154,7 +154,7 @@ def test_the_timpani_d_of_bwv91_6_bar_8_is_an_accent() -> None:
     assert accents == ["D3"]
 
 
-def test_the_horn_g_of_bwv252_bar_4_is_a_supporting_ornament() -> None:
+def test_the_horn_g_of_bwv252_bar_4_counts_with_the_alto_that_takes_it_over() -> None:
     window = event_at("bach/bwv252", 4, 1).windows[0]
 
     ornaments = [
@@ -162,4 +162,4 @@ def test_the_horn_g_of_bwv252_bar_4_is_a_supporting_ornament() -> None:
         for tone in window.non_chord_tones
         if tone.kind is NonChordToneKind.SUPPORTING_ORNAMENT
     ]
-    assert "G4" in ornaments
+    assert "G4" not in ornaments

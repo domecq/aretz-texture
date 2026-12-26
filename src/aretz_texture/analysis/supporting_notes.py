@@ -2,7 +2,8 @@
 
 A supporting note is a note of an instrument that carries neither the melody, nor the bass,
 nor a vocal line. It is judged tactus by tactus, so that a figure repeating one pitch through
-a beat counts and the tail of a note held into the next beat is weighed on its own.
+a beat counts and the tail of a note held into the next beat is weighed on its own, together
+with the time the kept streams sound its pitch class in that beat.
 """
 
 from bisect import bisect_left, bisect_right
@@ -83,16 +84,16 @@ class _Phrase:
         )
 
     def fills(self, note: SoundingNote, tactus: TimeSpan) -> bool:
-        """Return whether the voice sounds the pitch long enough inside one tactus span."""
-        sounded = sum(
-            (
-                max(Fraction(0), min(other.end, tactus.end) - max(other.onset, tactus.onset))
-                for other in self.voice_of(note)
-                if other.pitch == note.pitch
-            ),
-            Fraction(0),
-        )
+        """Return whether the note's pitch class sounds long enough inside one tactus span.
+
+        The time is that of the note's voice on its pitch together with that of the kept
+        streams on its pitch class, an instant sounded by both counting once.
+        """
+        own = (other for other in self.voice_of(note) if other.pitch == note.pitch)
+        pitch_class = note.pitch.pitch_class()
+        kept = (other for other in self.kept if other.pitch.pitch_class() == pitch_class)
         shortest = self.settings.minimum_supporting_chord_tone_duration
+        sounded = _time_covered([*own, *kept], tactus)
         return sounded >= shortest * tactus_at(self.score, tactus.onset)
 
     def is_resolving_seventh(self, note: SoundingNote, moment: Fraction) -> bool:
@@ -123,6 +124,17 @@ class _Phrase:
         )
 
 
+def _time_covered(notes: list[SoundingNote], span: TimeSpan) -> Fraction:
+    """Return how much of a span at least one of the notes sounds, in quarter notes."""
+    covered = Fraction(0)
+    reached = span.onset
+    for note in sorted(notes, key=lambda note: note.onset):
+        end = min(note.end, span.end)
+        covered += max(Fraction(0), end - max(note.onset, reached))
+        reached = max(reached, end)
+    return covered
+
+
 def classify_supporting_notes(
     score: Score,
     kept: tuple[SoundingNote, ...],
@@ -132,11 +144,11 @@ def classify_supporting_notes(
 ) -> tuple[NonChordTone, ...]:
     """Return the stretches of supporting notes that do not count for the harmony.
 
-    In each tactus span where a supporting note sounds, its part counts when its voice sounds
-    that pitch long enough inside the span, when a kept chord tone of its pitch class sounds
-    where the part starts, or when it is a chord seventh there that its voice resolves down by
-    step. A note of a pedal counts only by doubling. Notes that spec 003 already removed or
-    suspends are not judged.
+    In each tactus span where a supporting note sounds, its part counts when its pitch class
+    sounds long enough inside the span, in its voice or in the kept streams, when a kept chord
+    tone of its pitch class sounds where the part starts, or when it is a chord seventh there
+    that its voice resolves down by step. A note of a pedal counts only by doubling. Notes that
+    spec 003 already removed or suspends are not judged.
 
     Args:
         score: The score whose bars give the metric grid.

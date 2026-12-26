@@ -134,7 +134,14 @@ def test_an_octave_doubling_of_a_voice_adds_no_pitch_class(
             for beat in range(BEATS)
         ]
 
-    if len(analyze_texture(plain, TexturalAnalysisSettings()).phrases[0].roles.planes) > 4:
+    def kept(score: Score) -> set[str | None]:
+        roles = analyze_texture(score, TexturalAnalysisSettings()).phrases[0].roles
+        return {stream.part_name for plane in roles.planes for stream in plane.kept_streams}
+
+    # A new part may move the bass to another instrument, whose notes then count in full; the
+    # property is about the counting of notes, so it holds where the same streams are kept.
+    planes = analyze_texture(plain, TexturalAnalysisSettings()).phrases[0].roles.planes
+    if len(planes) > 4 and kept(plain) == kept(thicker):
         assert all(
             after <= before for before, after in zip(classes(plain), classes(thicker), strict=True)
         )
