@@ -16,6 +16,7 @@ from aretz_texture.analysis.metric_grid import tactus_at, tactus_spans
 from aretz_texture.analysis.settings import NonChordToneSettings
 from aretz_texture.core.harmony import (
     SEVENTH_CHORD_QUALITIES,
+    TENSION_KINDS,
     ChordIdentity,
     NonChordTone,
     NonChordToneKind,
@@ -70,9 +71,7 @@ class _Phrase:
             if not note.onset <= moment < note.end:
                 continue
             tone = self.tone_of.get(note_key(note))
-            if tone is None or (
-                tone.kind is NonChordToneKind.SUSPENSION and moment < tone.from_onset
-            ):
+            if tone is None or (tone.kind in TENSION_KINDS and moment < tone.from_onset):
                 pitches.append(note.pitch)
             elif tone.resolution is not None:
                 pitches.append(tone.resolution)
@@ -81,7 +80,7 @@ class _Phrase:
     def kept_chord_tone_times(self, pitch_class: int) -> Iterator[TimeSpan]:
         """Yield when the kept notes of a pitch class sound as chord tones.
 
-        A note that spec 003 removes as a non chord tone yields nothing. A suspension yields
+        A note that spec 003 removes as a non chord tone yields nothing. A tension yields
         the time before its tactus onset; from then on the note that sounds is dissonant, and
         its resolution adds time only once it sounds, as a kept note of its own.
         """
@@ -91,7 +90,7 @@ class _Phrase:
             tone = self.tone_of.get(note_key(note))
             if tone is None:
                 yield TimeSpan(onset=note.onset, end=note.end)
-            elif tone.kind is NonChordToneKind.SUSPENSION and note.onset < tone.from_onset:
+            elif tone.kind in TENSION_KINDS and note.onset < tone.from_onset:
                 yield TimeSpan(onset=note.onset, end=tone.from_onset)
 
     def doubles(self, note: SoundingNote, moment: Fraction) -> bool:
@@ -115,6 +114,17 @@ class _Phrase:
         shortest = self.settings.minimum_supporting_chord_tone_duration
         sounded = _time_covered([*own, *kept], tactus)
         return sounded >= shortest * tactus_at(self.score, tactus.onset)
+
+    def doubles_a_tension(self, note: SoundingNote, moment: Fraction) -> bool:
+        """Return whether a kept note of the note's pitch class is a tension sounding then."""
+        pitch_class = note.pitch.pitch_class()
+        return any(
+            tone.kind in TENSION_KINDS
+            and tone.from_onset <= moment < tone.note.end
+            and tone.note.pitch.pitch_class() == pitch_class
+            for kept in self.kept
+            if (tone := self.tone_of.get(note_key(kept))) is not None
+        )
 
     def is_resolving_seventh(self, note: SoundingNote, moment: Fraction) -> bool:
         return self._is_chord_seventh(note.pitch, moment) and self._resolves_down(note, moment)
@@ -213,7 +223,12 @@ def _ornaments_of(note: SoundingNote, phrase: _Phrase, *, is_pedal: bool) -> lis
         # doubling counts for it. The duration is tried first, as the cheapest clause.
         if (not is_pedal and phrase.fills(note, tactus)) or phrase.doubles(note, onset):
             continue
-        if not is_pedal and phrase.is_resolving_seventh(note, onset):
+        # A doubled dissonance is read as its resolution, so it is no seventh of its own
+        # (ADR 0010, reading 5).
+        is_seventh = not phrase.doubles_a_tension(note, onset) and phrase.is_resolving_seventh(
+            note, onset
+        )
+        if not is_pedal and is_seventh:
             continue
         ornaments.append(
             NonChordTone(

@@ -39,6 +39,7 @@ class SoundingNote(BaseModel):
     pitch: SpelledPitch
     onset: Fraction  # attack of the first event of its tie chain, clipped to the phrase
     end: Fraction  # end of the last event of the chain, clipped to the phrase
+    fermata: bool = False  # the last event of its tie chain carries a fermata, unclipped
 
     @model_validator(mode="after")
     def _check_end_is_after_onset(self) -> Self:
@@ -56,28 +57,32 @@ class NonChordToneKind(StrEnum):
     SUSPENSION = "suspension"
     ANTICIPATION = "anticipation"
     SUPPORTING_ORNAMENT = "supporting_ornament"  # spec 004, ADR 0009
+    APPOGGIATURA = "appoggiatura"  # accented, unprepared, resolving by step (ADR 0010)
+
+
+# The kinds whose dissonance the reduction shows: they resolve inside their harmony.
+TENSION_KINDS = frozenset({NonChordToneKind.SUSPENSION, NonChordToneKind.APPOGGIATURA})
 
 
 class NonChordTone(BaseModel):
-    """A sounding note, or the part of it from a tactus onset, removed from the harmony."""
+    """A sounding note, or the part of it from a tactus onset, that the harmony does not count."""
 
     model_config = ConfigDict(frozen=True)
 
     note: SoundingNote
     kind: NonChordToneKind
-    # Where it stops being a chord tone: the tactus onset for a suspension, the onset of the
+    # Where it stops being a chord tone: the tactus onset for a tension, the onset of the
     # note for the other kinds.
     from_onset: Fraction
-    resolution: SpelledPitch | None  # only for a suspension: the pitch it resolves to
+    resolution: SpelledPitch | None  # only for the tension kinds: the pitch it resolves to
     # Only for a supporting ornament, which is judged tactus by tactus: where the stretch
     # that does not count ends. The other kinds last to the end of the note.
     until: Fraction | None = None
 
     @model_validator(mode="after")
-    def _check_resolution_belongs_to_suspensions(self) -> Self:
-        is_suspension = self.kind is NonChordToneKind.SUSPENSION
-        if is_suspension != (self.resolution is not None):
-            message = "a resolution is given exactly for a suspension"
+    def _check_resolution_belongs_to_tensions(self) -> Self:
+        if (self.kind in TENSION_KINDS) != (self.resolution is not None):
+            message = "a resolution is given exactly for a suspension or an appoggiatura"
             raise ValueError(message)
         return self
 
@@ -93,6 +98,41 @@ class NonChordTone(BaseModel):
             message = "a supporting ornament must be a stretch of its note"
             raise ValueError(message)
         return self
+
+
+class ColorRule(StrEnum):
+    """Why a dissonance is heard as color, a chord member, and not as tension (ADR 0010)."""
+
+    CHORD_MEMBER = "chord_member"  # resolves only when the harmony changes, in a seventh chord
+    SUSTAINED_PITCH_CLASS = "sustained_pitch_class"  # its pitch class sounds on in another stream
+
+
+class ColorTone(BaseModel):
+    """A note that a rule of spec 005 kept as a chord tone although it could be removed."""
+
+    model_config = ConfigDict(frozen=True)
+
+    note: SoundingNote
+    rule: ColorRule
+    onset: Fraction  # the tactus onset at which the rule judged it
+
+
+class DissonanceClassification(BaseModel):
+    """What the dissonance rules say about the notes of a phrase (spec 005, section 3)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    non_chord_tones: tuple[NonChordTone, ...]  # by from_onset, then onset, then highest first
+    color_tones: tuple[ColorTone, ...]  # by onset, then highest first
+
+
+class PlaneTension(BaseModel):
+    """A tension with the plane that sounds it; its resolution starts where its note ends."""
+
+    model_config = ConfigDict(frozen=True)
+
+    plane_number: int  # the plane holding the tension's stream
+    tone: NonChordTone  # of a kind in TENSION_KINDS
 
 
 class PlaneNote(BaseModel):
@@ -127,6 +167,8 @@ class HarmonicWindow(BaseModel):
     non_chord_tones: tuple[NonChordTone, ...]  # those whose from_onset lies in the window
     fermata: bool  # last window of a phrase that closes at a fermata
     percussion_notes: tuple[PercussionNote, ...] = ()  # attacked in the window, by onset
+    tensions: tuple[PlaneTension, ...] = ()  # the tensions among non_chord_tones, by from_onset
+    color_tones: tuple[ColorTone, ...] = ()  # judged at an onset inside the window
 
     @model_validator(mode="after")
     def _check_chord_tones_are_ordered(self) -> Self:
@@ -147,6 +189,21 @@ class HarmonicWindow(BaseModel):
             raise ValueError(message)
         if numbers and (numbers[0] < 1 or numbers[-1] > self.plane_count):
             message = f"plane numbers must lie from 1 to the plane count, {self.plane_count}"
+            raise ValueError(message)
+        return self
+
+    @model_validator(mode="after")
+    def _check_tensions(self) -> Self:
+        for tension in self.tensions:
+            if tension.tone.kind not in TENSION_KINDS or tension.tone not in self.non_chord_tones:
+                message = "a window tension must be a tension among its non chord tones"
+                raise ValueError(message)
+            if not 1 <= tension.plane_number <= self.plane_count:
+                message = f"plane numbers must lie from 1 to the plane count, {self.plane_count}"
+                raise ValueError(message)
+        onsets = [tension.tone.from_onset for tension in self.tensions]
+        if any(following < previous for previous, following in pairwise(onsets)):
+            message = "tensions must be ordered by the onset they start at"
             raise ValueError(message)
         return self
 

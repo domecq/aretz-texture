@@ -12,7 +12,7 @@ from tests.core_builders import event, part_of, score_of, spelled_pitch
 from aretz_texture.analysis.harmonic_segmentation import segment_harmony
 from aretz_texture.analysis.settings import NonChordToneSettings, TexturalAnalysisSettings
 from aretz_texture.analysis.texture import analyze_texture
-from aretz_texture.core.harmony import HarmonicWindow, NonChordToneKind
+from aretz_texture.core.harmony import ColorRule, HarmonicWindow, NonChordToneKind
 from aretz_texture.core.score import Score
 
 
@@ -296,23 +296,37 @@ def test_the_end_of_the_bass_opens_a_window_with_the_next_lowest_pitch_as_bass()
     assert windows[1].bass() == spelled_pitch("B3")
 
 
-def test_the_tactus_onset_of_a_suspension_is_read_even_when_no_voice_attacks_there() -> None:
+def held_c_over_a_late_d(bass: str) -> Score:
+    """Return a C held over beat 2 and falling to B, against a D entering at beat 1 and a half."""
     alto = [event(0, Fraction(3, 2), "C4"), event(Fraction(3, 2), Fraction(5, 2), "B3")]
-    score = score_of(
+    return score_of(
         part_of(alto),
         part_of([event(0, 4, "G4")]),
         part_of([event(Fraction(1, 2), Fraction(7, 2), "D4")]),
-        part_of([event(0, 4, "C3")]),
+        part_of([event(0, 4, bass)]),
     )
 
-    windows = windows_of(score)
+
+def test_a_held_note_whose_pitch_class_the_bass_sustains_is_a_color_tone() -> None:
+    windows = windows_of(held_c_over_a_late_d("C3"))
+
+    assert [bounds(window) for window in windows] == [
+        (0, Fraction(1, 2)),
+        (Fraction(1, 2), Fraction(3, 2)),
+        (Fraction(3, 2), 4),
+    ]
+    assert [tone.rule for tone in windows[1].color_tones] == [ColorRule.SUSTAINED_PITCH_CLASS]
+
+
+def test_the_tactus_onset_of_a_suspension_is_read_even_when_no_voice_attacks_there() -> None:
+    windows = windows_of(held_c_over_a_late_d("E3"))
 
     assert [bounds(window) for window in windows] == [
         (0, Fraction(1, 2)),
         (Fraction(1, 2), 1),
         (1, 4),
     ]
-    assert chord(windows[2]) == ["G4", "D4", "B3", "C3"]
+    assert chord(windows[2]) == ["G4", "D4", "B3", "E3"]
     assert [tone.kind for tone in windows[2].non_chord_tones] == [NonChordToneKind.SUSPENSION]
 
 

@@ -1,13 +1,30 @@
-"""Non chord tones: passing, neighbor, anticipation and suspension (spec 003, section 3.4)."""
+"""Dissonances: surface ornaments, tensions and color tones (spec 003, section 3.4; spec 005).
+
+Tensions are suspensions and appoggiaturas, judged in three passes: every suspension candidate
+and its fate, then the appoggiaturas against the harmony those suspensions leave, then the
+unaccented ornaments among the notes that are neither a candidate nor the resolution of a
+tension (ADR 0010).
+"""
 
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from fractions import Fraction
 
+from aretz_texture.analysis.chords import identify_pitches
 from aretz_texture.analysis.metric_grid import tactus_at, tactus_spans
 from aretz_texture.analysis.settings import NonChordToneSettings
-from aretz_texture.core.harmony import NonChordTone, NonChordToneKind, SoundingNote
-from aretz_texture.core.notation import SEMITONES_PER_OCTAVE, SpelledPitch
+from aretz_texture.core.harmony import (
+    SEVENTH_CHORD_QUALITIES,
+    ChordIdentity,
+    ChordQuality,
+    ColorRule,
+    ColorTone,
+    DissonanceClassification,
+    NonChordTone,
+    NonChordToneKind,
+    SoundingNote,
+)
+from aretz_texture.core.notation import SEMITONES_PER_OCTAVE, STEP_NAMES, SpelledPitch
 from aretz_texture.core.score import Score
 from aretz_texture.core.texture import TimeSpan
 
@@ -17,6 +34,15 @@ DISSONANT_INTERVAL_CLASSES = frozenset({1, 2, 10, 11})
 # The fourth is dissonant only above the lowest sounding pitch (the bass), as in two voice
 # counterpoint.
 DISSONANT_ABOVE_BASS_INTERVAL_CLASSES = frozenset({5})
+# The cadential six four is named as a chord of its own (Nico, November 26, 2026).
+SIX_FOUR_QUALITIES = frozenset({ChordQuality.MAJOR, ChordQuality.MINOR})
+SECOND_INVERSION = 2
+# Letters above the root of the third and fifth; with the root (0) they make a triad's members.
+TRIAD_MEMBER_LETTERS = frozenset({0, 2, 4})
+
+type _VoiceKey = tuple[int, int]
+# The tensions of the suspensions, by the identity of their note: what the harmony reads.
+type _Suspended = dict[int, NonChordTone]
 
 
 @dataclass(frozen=True)
@@ -28,6 +54,16 @@ class _Neighbors:
 
 
 @dataclass(frozen=True)
+class _Candidate:
+    """A note that may be a tension at a tactus onset."""
+
+    note: SoundingNote
+    resolving: SoundingNote  # the next note of its voice, a step away
+    onset: Fraction  # the tactus onset at which it is judged
+    kind: NonChordToneKind
+
+
+@dataclass(frozen=True)
 class _Grid:
     """What the rules read besides the notes: the metric grid and the thresholds."""
 
@@ -35,6 +71,7 @@ class _Grid:
     settings: NonChordToneSettings
     tactus_onsets: tuple[Fraction, ...]  # ascending
     notes: tuple[SoundingNote, ...]  # every note, of every voice
+    pitched: tuple[SoundingNote, ...]  # without the percussion, which never counts (ADR 0009)
 
     def is_accented(self, note: SoundingNote) -> bool:
         index = bisect_left(self.tactus_onsets, note.onset)
@@ -44,16 +81,97 @@ class _Grid:
         index = bisect_right(self.tactus_onsets, moment)
         return self.tactus_onsets[index] if index < len(self.tactus_onsets) else None
 
+    def sounding_at(self, moment: Fraction) -> tuple[SoundingNote, ...]:
+        return tuple(note for note in self.pitched if note.onset <= moment < note.end)
+
+    def tactus_onsets_inside(self, note: SoundingNote) -> tuple[Fraction, ...]:
+        first = bisect_right(self.tactus_onsets, note.onset)
+        return self.tactus_onsets[first : bisect_left(self.tactus_onsets, note.end)]
+
+    def other_voices_at(self, note: SoundingNote, moment: Fraction) -> tuple[SoundingNote, ...]:
+        voice = _voice_key(note)
+        return tuple(other for other in self.sounding_at(moment) if _voice_key(other) != voice)
+
+    def chord_at(self, moment: Fraction) -> ChordIdentity | None:
+        """Return the chord of the vocabulary that the pitches sounding at a moment form."""
+        pitches = tuple(note.pitch for note in self.sounding_at(moment))
+        reading = identify_pitches(pitches)
+        return reading if isinstance(reading, ChordIdentity) else None
+
+
+def classify_dissonances(
+    score: Score,
+    notes: tuple[SoundingNote, ...],
+    settings: NonChordToneSettings,
+    *,
+    tension_streams: frozenset[_VoiceKey] | None = None,
+    percussion_streams: frozenset[_VoiceKey] = frozenset(),
+) -> DissonanceClassification:
+    """Classify every sounding note of a phrase as ornament, tension or color (ADR 0010).
+
+    The rules read only the raw notes and, for appoggiaturas and unaccented ornaments, the
+    tensions found before them, so the result does not depend on the order of the notes. Only
+    notes of voices without a divided event at the note and at its two neighbors are classified.
+
+    Args:
+        score: The score whose bars give the metric grid.
+        notes: The sounding notes of a phrase, of all its notated voices.
+        settings: The thresholds of the rules.
+        tension_streams: The (part, voice) numbers whose notes may be tensions or color; the
+            notes of the other streams keep the rules of spec 003. None means every stream.
+        percussion_streams: The (part, voice) numbers whose notes never count for the harmony.
+
+    Returns:
+        The non chord tones and the color tones of the phrase.
+    """
+    grid = _Grid(
+        score=score,
+        settings=settings,
+        tactus_onsets=_tactus_onsets(score),
+        notes=notes,
+        pitched=tuple(note for note in notes if _voice_key(note) not in percussion_streams),
+    )
+    classified = _classified_notes(notes)
+    judged, others = _split_by_stream(classified, tension_streams)
+    suspensions = [
+        candidate
+        for note, neighbors in judged
+        if (candidate := _suspension(note, neighbors, grid, chord_prepares=True)) is not None
+    ]
+    supporting = [
+        candidate
+        for note, neighbors in others
+        if (candidate := _suspension(note, neighbors, grid, chord_prepares=False)) is not None
+    ]
+    fates = [(candidate, _fate(candidate, grid)) for candidate in suspensions]
+    fates += [(candidate, _tension_of(candidate)) for candidate in supporting]
+    suspended = {
+        _identity(candidate.note): fate
+        for candidate, fate in fates
+        if isinstance(fate, NonChordTone)
+    }
+    taken = {_identity(candidate.note) for candidate, _ in fates}
+    appoggiaturas = [
+        candidate
+        for note, neighbors in judged
+        if _identity(note) not in taken
+        and _voice_key(note) not in percussion_streams
+        and (candidate := _appoggiatura(note, neighbors, grid, suspended)) is not None
+    ]
+    fates += [(candidate, _fate(candidate, grid)) for candidate in appoggiaturas]
+    return DissonanceClassification(
+        non_chord_tones=_ordered(
+            [fate for _, fate in fates if isinstance(fate, NonChordTone)]
+            + _ornaments(classified, fates, grid, tension_streams)
+        ),
+        color_tones=_ordered_colors([fate for _, fate in fates if isinstance(fate, ColorTone)]),
+    )
+
 
 def classify_non_chord_tones(
     score: Score, notes: tuple[SoundingNote, ...], settings: NonChordToneSettings
 ) -> tuple[NonChordTone, ...]:
-    """Classify the passing tones, neighbor tones, anticipations and suspensions of a phrase.
-
-    Each rule reads only the note, its adjacent notes in its voice and the pitches sounding
-    at a tactus onset, never the classification of another note, so the result does not
-    depend on the order of evaluation. Only notes of voices without a divided event at the
-    note or at its two neighbors are classified (ADR 0007, readings 5 and 6).
+    """Return the notes of a phrase that its harmony does not count, or counts as resolved.
 
     Args:
         score: The score whose bars give the metric grid.
@@ -63,19 +181,66 @@ def classify_non_chord_tones(
     Returns:
         The non chord tones by the onset from which they stop being chord tones.
     """
-    grid = _Grid(
-        score=score,
-        settings=settings,
-        tactus_onsets=_tactus_onsets(score),
-        notes=notes,
-    )
-    tones: list[NonChordTone] = []
-    for voice in _voices_of(notes):
-        for index in range(len(voice)):
-            neighbors = _neighbors_of(index, voice)
-            tone = None if neighbors is None else _classify(voice[index], neighbors, grid)
-            if tone is not None:
-                tones.append(tone)
+    return classify_dissonances(score, notes, settings).non_chord_tones
+
+
+def _classified_notes(
+    notes: tuple[SoundingNote, ...],
+) -> list[tuple[SoundingNote, _Neighbors]]:
+    return [
+        (voice[index], neighbors)
+        for voice in _voices_of(notes)
+        for index in range(len(voice))
+        if (neighbors := _neighbors_of(index, voice)) is not None
+    ]
+
+
+def _split_by_stream(
+    classified: list[tuple[SoundingNote, _Neighbors]], tension_streams: frozenset[_VoiceKey] | None
+) -> tuple[list[tuple[SoundingNote, _Neighbors]], list[tuple[SoundingNote, _Neighbors]]]:
+    """Return the notes of the tension streams and those of the other streams."""
+    if tension_streams is None:
+        return classified, []
+    judged = [pair for pair in classified if _voice_key(pair[0]) in tension_streams]
+    others = [pair for pair in classified if _voice_key(pair[0]) not in tension_streams]
+    return judged, others
+
+
+def _ornaments(
+    classified: list[tuple[SoundingNote, _Neighbors]],
+    fates: list[tuple[_Candidate, NonChordTone | ColorTone | None]],
+    grid: _Grid,
+    tension_streams: frozenset[_VoiceKey] | None,
+) -> list[NonChordTone]:
+    """Return the unaccented ornaments among the notes no tension rule has spoken for.
+
+    A candidate is not tested again, and the resolution of a tension of a tension stream is a
+    chord tone: the reduction must show where the tension goes (ADR 0010, reading 4).
+    """
+    spared = {_identity(candidate.note) for candidate, _ in fates} | {
+        _identity(candidate.resolving)
+        for candidate, fate in fates
+        if isinstance(fate, NonChordTone)
+        and (tension_streams is None or _voice_key(candidate.note) in tension_streams)
+    }
+    return [
+        tone
+        for note, neighbors in classified
+        if _identity(note) not in spared
+        and (tone := _unaccented_tone(note, neighbors, grid)) is not None
+    ]
+
+
+def _voice_key(note: SoundingNote) -> _VoiceKey:
+    return (note.stream.part_number, note.stream.voice_number)
+
+
+def _identity(note: SoundingNote) -> int:
+    # Two voices may hold equal notes; the classification is of this one.
+    return id(note)
+
+
+def _ordered(tones: list[NonChordTone]) -> tuple[NonChordTone, ...]:
     return tuple(
         sorted(
             tones,
@@ -83,6 +248,20 @@ def classify_non_chord_tones(
                 tone.from_onset,
                 tone.note.onset,
                 tone.note.pitch.highest_first_key(),
+                _voice_key(tone.note),
+            ),
+        )
+    )
+
+
+def _ordered_colors(tones: list[ColorTone]) -> tuple[ColorTone, ...]:
+    return tuple(
+        sorted(
+            tones,
+            key=lambda tone: (
+                tone.onset,
+                tone.note.pitch.highest_first_key(),
+                _voice_key(tone.note),
             ),
         )
     )
@@ -122,10 +301,70 @@ def _neighbors_of(index: int, voice: list[SoundingNote]) -> _Neighbors | None:
     return _Neighbors(previous=before[0] if before else None, following=after[0] if after else None)
 
 
-def _classify(note: SoundingNote, neighbors: _Neighbors, grid: _Grid) -> NonChordTone | None:
-    # A descending passing tone can also meet the suspension rule when it straddles a tactus
-    # onset; the suspension is the more specific reading, so it is tried first.
-    return _suspension(note, neighbors, grid) or _unaccented_tone(note, neighbors, grid)
+def _fate(candidate: _Candidate, grid: _Grid) -> NonChordTone | ColorTone | None:
+    """Return what a candidate is: a tension, a color tone, or None for a plain chord tone.
+
+    See ADR 0010, reading 3, for the order of the tests.
+    """
+    if _is_six_four(grid.chord_at(candidate.onset)):
+        return None
+    if _is_sustained(candidate, grid):
+        return _color_of(candidate, ColorRule.SUSTAINED_PITCH_CLASS)
+    chord = grid.chord_at(candidate.onset)
+    is_seventh_chord = chord is not None and chord.quality in SEVENTH_CHORD_QUALITIES
+    if _harmony_holds(candidate, grid) or not is_seventh_chord:
+        return _tension_of(candidate)
+    return _color_of(candidate, ColorRule.CHORD_MEMBER)
+
+
+def _tension_of(candidate: _Candidate) -> NonChordTone:
+    return NonChordTone(
+        note=candidate.note,
+        kind=candidate.kind,
+        from_onset=candidate.onset,
+        resolution=candidate.resolving.pitch,
+    )
+
+
+def _color_of(candidate: _Candidate, rule: ColorRule) -> ColorTone:
+    return ColorTone(note=candidate.note, rule=rule, onset=candidate.onset)
+
+
+def _is_six_four(chord: ChordIdentity | None) -> bool:
+    return (
+        chord is not None
+        and chord.inversion == SECOND_INVERSION
+        and chord.quality in SIX_FOUR_QUALITIES
+    )
+
+
+def _is_sustained(candidate: _Candidate, grid: _Grid) -> bool:
+    pitch_class = candidate.note.pitch.pitch_class()
+    return all(
+        any(
+            other.pitch.pitch_class() == pitch_class
+            for other in grid.other_voices_at(candidate.note, moment)
+        )
+        for moment in (candidate.onset, candidate.note.end)
+    )
+
+
+def _harmony_holds(candidate: _Candidate, grid: _Grid) -> bool:
+    """Return whether the harmony of the tactus onset still holds where the note resolves."""
+    resolves_at = candidate.note.end
+    following_onset = grid.first_tactus_onset_after(candidate.onset)
+    if following_onset is None or resolves_at < following_onset:
+        return True
+    return _lowest_class(candidate.note, candidate.onset, grid) == _lowest_class(
+        candidate.note, resolves_at, grid
+    )
+
+
+def _lowest_class(note: SoundingNote, moment: Fraction, grid: _Grid) -> int | None:
+    others = grid.other_voices_at(note, moment)
+    if not others:
+        return None
+    return min(others, key=lambda other: other.pitch.sounding_semitones()).pitch.pitch_class()
 
 
 def _semitones_between(first: SpelledPitch, second: SpelledPitch) -> int:
@@ -177,61 +416,136 @@ def _anticipation_kind(note: SoundingNote, grid: _Grid) -> NonChordToneKind | No
     return NonChordToneKind.ANTICIPATION if is_next_tactus else None
 
 
-def _suspension(note: SoundingNote, neighbors: _Neighbors, grid: _Grid) -> NonChordTone | None:
+def _suspension(
+    note: SoundingNote, neighbors: _Neighbors, grid: _Grid, *, chord_prepares: bool
+) -> _Candidate | None:
     following = neighbors.following
-    if following is None:
+    if following is None or not _steps_down(note, following, grid):
         return None
-    step_down = _semitones_between(note.pitch, following.pitch)
-    if not _is_step(step_down, grid) or step_down > 0:
+    dissonance = _first_dissonance(note, neighbors.previous, grid)
+    if dissonance is None:
         return None
+    onset, prepared = dissonance
     longest = grid.settings.maximum_suspension_duration * tactus_at(grid.score, note.onset)
-    for onset, prepared in _suspension_candidates(note, neighbors.previous, grid):
-        if (
-            note.end <= onset + longest
-            and _is_dissonant_at(note, onset, grid)
-            and not _is_dissonant_at(prepared, prepared.onset, grid)
-        ):
-            return NonChordTone(
-                note=note,
-                kind=NonChordToneKind.SUSPENSION,
-                from_onset=onset,
-                resolution=following.pitch,
-            )
-    return None
+    if note.end > onset + longest or not _is_prepared(
+        prepared, grid, chord_prepares=chord_prepares
+    ):
+        return None
+    return _Candidate(note, following, onset, NonChordToneKind.SUSPENSION)
 
 
-def _suspension_candidates(
+def _steps_down(note: SoundingNote, following: SoundingNote, grid: _Grid) -> bool:
+    step = _semitones_between(note.pitch, following.pitch)
+    return step < 0 and _is_step(step, grid)
+
+
+def _first_dissonance(
     note: SoundingNote, previous: SoundingNote | None, grid: _Grid
-) -> list[tuple[Fraction, SoundingNote]]:
-    """Return the tactus onsets at which the note could be a suspension, with its preparation.
+) -> tuple[Fraction, SoundingNote] | None:
+    """Return the first tactus onset at which the note is a dissonance it could suspend.
 
-    Tied over: the first tactus onset after the attack, if the note still sounds; the note
-    itself is prepared at its onset. Repeated: the attack itself, when it falls on a tactus
-    onset after a note of the same pitch, which is the preparation.
+    A repeated note is judged at its attack, prepared by the note before it; a held note at
+    every tactus onset after its attack, prepared by itself. A clash that is over before the
+    note resolves and lies further from the resolution than the longest suspension is passed
+    by, so that it does not hide a later one (ADR 0010, reading 2).
+
+    Returns:
+        The onset and the preparation, or None when the note is dissonant at no such onset.
     """
-    candidates: list[tuple[Fraction, SoundingNote]] = []
-    first_after = grid.first_tactus_onset_after(note.onset)
-    if first_after is not None and first_after < note.end:
-        candidates.append((first_after, note))
     repeats_previous = previous is not None and _semitones_between(previous.pitch, note.pitch) == 0
+    onsets: list[tuple[Fraction, SoundingNote]] = []
     if previous is not None and repeats_previous and grid.is_accented(note):
-        candidates.append((note.onset, previous))
-    return candidates
+        onsets.append((note.onset, previous))
+    onsets += [(onset, note) for onset in grid.tactus_onsets_inside(note)]
+    return next(
+        (
+            (onset, prepared)
+            for onset, prepared in onsets
+            if _is_dissonant_at(note, onset, grid) and not _is_passing_clash(note, onset, grid)
+        ),
+        None,
+    )
+
+
+def _is_passing_clash(note: SoundingNote, onset: Fraction, grid: _Grid) -> bool:
+    """Return whether a dissonance out of reach of the resolution ends before the note does."""
+    longest = grid.settings.maximum_suspension_duration * tactus_at(grid.score, note.onset)
+    if note.end <= onset + longest:
+        return False
+    changes = {other.onset for other in grid.notes if onset < other.onset < note.end}
+    changes |= {other.end for other in grid.notes if onset < other.end < note.end}
+    return not all(_is_dissonant_at(note, moment, grid) for moment in changes)
+
+
+def _is_prepared(prepared: SoundingNote, grid: _Grid, *, chord_prepares: bool) -> bool:
+    """Return whether the preparation is consonant or, if allowed, a member of a chord."""
+    if not _is_dissonant_at(prepared, prepared.onset, grid):
+        return True
+    return chord_prepares and grid.chord_at(prepared.onset) is not None
+
+
+def _appoggiatura(
+    note: SoundingNote, neighbors: _Neighbors, grid: _Grid, suspended: _Suspended
+) -> _Candidate | None:
+    following = neighbors.following
+    if following is None or not grid.is_accented(note):
+        return None
+    step = _semitones_between(note.pitch, following.pitch)
+    longest = grid.settings.maximum_appoggiatura_duration * tactus_at(grid.score, note.onset)
+    if not _is_step(step, grid) or note.end > note.onset + longest:
+        return None
+    harmony = _harmony_against(note, grid, suspended)
+    if not _clashes(note.pitch, harmony) or _is_triad_member(note.pitch, harmony):
+        return None
+    return _Candidate(note, following, note.onset, NonChordToneKind.APPOGGIATURA)
+
+
+def _harmony_against(
+    note: SoundingNote, grid: _Grid, suspended: _Suspended
+) -> tuple[SpelledPitch, ...]:
+    """Return the other pitches sounding where the note starts, suspensions read as resolved."""
+    pitches: list[SpelledPitch] = []
+    for other in grid.sounding_at(note.onset):
+        if other is note:
+            continue
+        tone = suspended.get(_identity(other))
+        is_resolved = tone is not None and tone.from_onset <= note.onset
+        pitches.append((tone.resolution if is_resolved and tone else None) or other.pitch)
+    return tuple(pitches)
+
+
+def _is_triad_member(pitch: SpelledPitch, harmony: tuple[SpelledPitch, ...]) -> bool:
+    """Return whether the pitch is the root, third or fifth of the chord it forms.
+
+    Dissonance between two voices is mutual, so without this the chord member beside a
+    dissonance would be read as the dissonance (ADR 0010, reading 2).
+    """
+    reading = identify_pitches((pitch, *harmony))
+    if not isinstance(reading, ChordIdentity):
+        return False
+    letters = STEP_NAMES.index(pitch.step) - STEP_NAMES.index(reading.root.step)
+    return letters % len(STEP_NAMES) in TRIAD_MEMBER_LETTERS
 
 
 def _is_dissonant_at(note: SoundingNote, moment: Fraction, grid: _Grid) -> bool:
     """Return whether the note forms a dissonance with a pitch sounding at the moment."""
-    others = [
-        other for other in grid.notes if other is not note and other.onset <= moment < other.end
-    ]
+    others = tuple(
+        other.pitch
+        for other in grid.notes
+        if other is not note and other.onset <= moment < other.end
+    )
+    return _clashes(note.pitch, others)
+
+
+def _clashes(pitch: SpelledPitch, others: tuple[SpelledPitch, ...]) -> bool:
+    """Return whether a pitch is dissonant against other pitches sounding with it."""
     if not others:
         return False
-    lowest = min(other.pitch.sounding_semitones() for other in [note, *others])
-    above_bass = (note.pitch.sounding_semitones() - lowest) % SEMITONES_PER_OCTAVE
+    lowest = min(other.sounding_semitones() for other in (pitch, *others))
+    above_bass = (pitch.sounding_semitones() - lowest) % SEMITONES_PER_OCTAVE
     if above_bass in DISSONANT_ABOVE_BASS_INTERVAL_CLASSES:
         return True
     return any(
-        abs(_semitones_between(other.pitch, note.pitch)) % SEMITONES_PER_OCTAVE
-        in DISSONANT_INTERVAL_CLASSES
+        abs(_semitones_between(other, pitch)) % SEMITONES_PER_OCTAVE in DISSONANT_INTERVAL_CLASSES
         for other in others
     )

@@ -182,8 +182,10 @@ def test_a_kept_passing_tone_does_not_complete_the_beat_of_a_supporting_note() -
         ("Horn", line((None, EIGHTH), ("G4", 1))),
         ("Soprano", line(("C5", 1), ("C5", 1), ("C5", 2))),
         ("Alto", line(("A4", 1), ("F4", EIGHTH), ("G4", EIGHTH), ("A4", 2))),
-        ("Tenor", held("E4", 4)),
-        ("Bass", held("C3", 4)),
+        # From beat 2 the alto's F4 is the root of F major, so it is no appoggiatura and the G4
+        # after it stays a passing tone (spec 005, section 3.3).
+        ("Tenor", line(("E4", 1), ("A3", 3))),
+        ("Bass", line(("C3", 1), ("F3", 3))),
         bars=1,
     )
 
@@ -192,9 +194,10 @@ def test_a_kept_passing_tone_does_not_complete_the_beat_of_a_supporting_note() -
     assert ornaments_of(windows) == [("G4", Fraction(1, 2), 1), ("G4", 1, Fraction(3, 2))]
 
 
-def test_a_suspension_adds_no_time_for_a_resolution_that_does_not_sound_yet() -> None:
-    # The shape of BWV 252 bar 9 beat 3: the alto suspends B into the beat and reaches A only
-    # as an anticipation, so no kept chord tone sounds A there (spec 004, section 4.4).
+def test_an_instrument_can_double_the_resolution_of_a_suspension() -> None:
+    # The shape of BWV 252 bar 9 beat 3: the alto suspends B into the beat and resolves to an A
+    # that it repeats on the next beat. A resolution is a chord tone and no anticipation (spec
+    # 005, section 3.3), so the horn's A doubles it.
     score = ensemble(
         ("Horn", line((None, 3 * EIGHTH), ("A4", EIGHTH))),
         ("Soprano", line(("D5", 1), ("C5", 1), ("C5", 2))),
@@ -206,7 +209,7 @@ def test_a_suspension_adds_no_time_for_a_resolution_that_does_not_sound_yet() ->
 
     windows = windows_of(score)
 
-    assert ornaments_of(windows) == [("A4", Fraction(3, 2), 2)]
+    assert ornaments_of(windows) == []
 
 
 def test_a_pedal_counts_only_where_it_doubles_the_choir() -> None:
@@ -293,3 +296,21 @@ def test_the_melody_plane_takes_its_soprano_where_an_instrument_of_it_is_higher(
 
     assert "B5" in {pitch_text(pitch) for pitch in window.chord_tones}
     assert pitch_text(window.plane_notes[0].pitch) == "E5"
+
+
+def test_an_instrument_doubling_an_appoggiatura_adds_no_chord_seventh() -> None:
+    # The alto's E4 on beat 2 is an appoggiatura to F4. The flute doubling it keeps the rules
+    # of spec 003 (spec 005, section 3.3), so only this keeps its E from counting as the
+    # seventh of F major resolving to the D of the last beat.
+    score = ensemble(
+        ("Soprano", line(("C5", 1), ("F5", 1), (None, 5), ("C5", 1))),
+        ("Alto", line(("C5", 1), ("E4", EIGHTH), ("F4", EIGHTH), (None, 5), ("D4", 1))),
+        ("Tenor", line(("C5", 1), (None, 5), ("C3", 1), ("C3", 1))),
+        ("Bass", line(("C5", 1), ("A3", 1), (None, 5), ("C3", 1))),
+        ("Violin", line(("C5", 1))),
+        ("Flute", line(("C6", 1), ("E5", EIGHTH), ("F5", EIGHTH), (None, 5), ("D5", 1))),
+    )
+
+    windows = windows_of(score)
+
+    assert ("E5", Fraction(1), Fraction(3, 2)) in ornaments_of(windows)

@@ -21,10 +21,20 @@ from aretz_texture.analysis.settings import (
 from aretz_texture.analysis.sounding_notes import sounding_notes
 from aretz_texture.analysis.supporting_notes import note_key
 from aretz_texture.analysis.texture import analyze_texture
-from aretz_texture.core.harmony import HarmonicWindow, NonChordTone, PitchName, SoundingNote
+from aretz_texture.core.harmony import (
+    HarmonicWindow,
+    NonChordTone,
+    NonChordToneKind,
+    PitchName,
+    SoundingNote,
+)
 from aretz_texture.core.score import Score
 from aretz_texture.core.texture import PhraseTexture, TexturalAnalysis, TimeSpan
 from aretz_texture.ingest.sources import list_distinct_corpus_chorales, read_score
+
+# Spec 005, section 3.8 (Nico, December 26, 2026): such a suspension is no tension in this
+# version, so it stays in the guard under its own reason.
+SUPPORTING_SUSPENSION_TEXT = "suspension of a supporting stream, judged by spec 004"
 
 
 class LostPitchClassSettings(BaseModel):
@@ -95,6 +105,12 @@ def _phrase_lines(
     notes = _pitched_notes(score, phrase_texture)
     own = tuple(window for window in windows if window.phrase_number == phrase.number)
     removals = tuple(tone for window in own for tone in window.non_chord_tones)
+    tensions = tuple(tension.tone for window in own for tension in window.tensions)
+    kept = {
+        (stream.part_number, stream.voice_number)
+        for plane in phrase_texture.roles.planes
+        for stream in plane.kept_streams
+    }
     lines: list[str] = []
     # The grid of the whole score, as the analysis reads it: clipped to the phrase, a phrase
     # that starts between beats would gain a beat there (ADR 0007, reading 3).
@@ -105,13 +121,18 @@ def _phrase_lines(
         bar, beat, _ = tactus_position(score, onset)
         holding = tuple(w for w in own if w.span.onset <= onset < w.span.end)
         taken = {pitch.pitch_class() for window in holding for pitch in window.chord_tones}
+        taken |= {
+            tone.note.pitch.pitch_class()
+            for tone in tensions
+            if tone.from_onset <= onset < tone.note.end
+        }
         for carriers in _carriers_by_pitch_class(notes, onset):
             is_strong = _sounds_until(notes, carriers, onset) - onset >= shortest
             if is_strong and carriers[0].pitch.pitch_class() not in taken:
                 # Removals are recorded in windows, so without one the kind is unknown.
                 unremoved = "chord tone" if holding else "no window"
                 texts = "; ".join(
-                    f"{_note_text(note)} {_kind_at(note, removals, onset) or unremoved}"
+                    f"{_note_text(note)} {_kind_at(note, removals, kept, onset) or unremoved}"
                     for note in carriers
                 )
                 lines.append(
@@ -175,11 +196,19 @@ def _note_text(note: SoundingNote) -> str:
     return f"{note.stream.label()} {_name_of(note)}{note.pitch.octave}"
 
 
-def _kind_at(note: SoundingNote, removals: tuple[NonChordTone, ...], moment: Fraction) -> str:
+def _kind_at(
+    note: SoundingNote,
+    removals: tuple[NonChordTone, ...],
+    kept: set[tuple[int, int]],
+    moment: Fraction,
+) -> str:
     """Return the kind that removes a note at a moment, in words, or nothing if none does."""
     for tone in removals:
         is_removed = tone.from_onset <= moment < (tone.until or tone.note.end)
         if is_removed and note_key(tone.note) == note_key(note):
+            is_supporting = (note.stream.part_number, note.stream.voice_number) not in kept
+            if is_supporting and tone.kind is NonChordToneKind.SUSPENSION:
+                return SUPPORTING_SUSPENSION_TEXT
             return tone.kind.value.replace("_", " ")
     return ""
 
