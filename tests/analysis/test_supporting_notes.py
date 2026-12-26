@@ -147,6 +147,21 @@ def test_a_note_counts_where_the_kept_streams_complete_its_beat_of_that_pitch_cl
     assert "G4" in chord_pitches(at_beat_two)
 
 
+def test_an_ornament_running_over_a_beat_is_no_reading_instant_at_the_beat() -> None:
+    score = ensemble(
+        ("Violin", line((None, EIGHTH), ("F#5", 1), (None, Fraction(5, 2)))),
+        ("Soprano", line(("G4", SIXTEENTH), ("G4", SIXTEENTH), ("G4", Fraction(7, 2)))),
+        ("Alto", held("D4", 4)),
+        ("Tenor", held("B3", 4)),
+        ("Bass", line(("G3", 3 * SIXTEENTH), ("A3", EIGHTH), ("B3", 11 * SIXTEENTH))),
+        bars=1,
+    )
+
+    windows = windows_of(score)
+
+    assert [window.span.onset for window in windows] == [0, Fraction(5, 4)]
+
+
 def test_a_pedal_counts_only_where_it_doubles_the_choir() -> None:
     score = over_the_choir("Horn", held("A4", 4))
 

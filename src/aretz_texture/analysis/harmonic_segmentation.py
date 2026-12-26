@@ -308,30 +308,37 @@ def _reading_instants(
         and note.end < phrase_end
         and (_stream_key(note.stream), note.end) not in continued
     }
-    changes = {
-        instant
-        for tone in notes.tones
-        for instant in (tone.from_onset, tone.until)
-        if instant is not None
-        and tone.kind is NonChordToneKind.SUPPORTING_ORNAMENT
-        and tone.note.onset < instant < tone.note.end
-    }
+    starts_counting, stops_counting = _counting_changes(notes.tones)
     suspensions = {
         tone.from_onset for tone in notes.tones if tone.kind is NonChordToneKind.SUSPENSION
     }
     # Silence before the first attack belongs to no window, so notes carried into the phrase
     # that end before it are not read. A supporting note whose attack was removed starts to
     # sound for the reading where it starts counting (ADR 0009), which may come earlier.
-    counting_starts = {
-        tone.until
-        for tone in notes.tones
-        if tone.kind is NonChordToneKind.SUPPORTING_ORNAMENT
-        and tone.until is not None
-        and tone.until < tone.note.end
-    }
-    first_heard = min(attacks | counting_starts, default=Fraction(0))
-    instants = attacks | ends | suspensions | changes
+    first_heard = min(attacks | starts_counting, default=Fraction(0))
+    instants = attacks | ends | suspensions | starts_counting | stops_counting
     return sorted(instant for instant in instants if instant >= first_heard)
+
+
+def _counting_changes(
+    tones: tuple[NonChordTone, ...],
+) -> tuple[set[Fraction], set[Fraction]]:
+    """Return where notes start and where they stop counting inside their duration.
+
+    Ornamental stretches that follow each other across a beat are one silence for the reading,
+    so the beat between them is no change (ADR 0009).
+    """
+    stretches = [
+        (note_key(tone.note), tone.from_onset, tone.until)
+        for tone in tones
+        if tone.kind is NonChordToneKind.SUPPORTING_ORNAMENT and tone.until is not None
+    ]
+    begins = {(key, begin) for key, begin, _ in stretches}
+    finishes = {(key, finish) for key, _, finish in stretches}
+    # A note key holds the onset and end of the note in its third and fourth places.
+    starts = {instant for key, instant in finishes - begins if instant < key[3]}
+    stops = {instant for key, instant in begins - finishes if key[2] < instant}
+    return starts, stops
 
 
 def _window_starts(
