@@ -492,6 +492,15 @@ Not measured: ninths (item 6), time (item 8) and resolutions that meet a bass pa
 
 **Found while testing criterion 30** (decided by Claude on December 26, 2026, pending Nico's confirmation): a random four part score can have a note carried into a phrase before its first attack, which lies in no window (spec 003), so the guard lists it as `no window`. No rule removes it, and the property leaves those lines out; the 333 four plane chorales have none.
 
+### Measured with 005b (the rules of section 3.3) on December 26, 2026
+
+On the code of the branch, 333 chorales of four planes / 17 others, before the protections of section 3.4.
+
+* **Item 5.** Tensions: suspensions 1921 / 74, appoggiaturas 770 / 45. Color tones: chord member 617 / 44, sustained pitch class 14 / 7. Windows 17362 to 17240 / 1119 to 1117; unidentified 1962 to 1442 / 192 to 169; level 2 events 16361 to 16144 / 1042 to 1038. Changed reduction lines 1177 / 56. Guard lines 2331 to 0 / 299 to 208 (182 supporting ornaments, 6 notes in no window, 18 of supporting stream suspensions and 2 with both).
+* **The suspensions of main** (2348 / 153) are now: suspensions 1704 / 61, color as chord member 550 / 34, color as sustained 4 / 1, six fours 90 / 1, supporting stream suspensions 0 / 56. New suspensions: 197 / 9 by the chord member preparation, 20 / 4 at a later tactus onset.
+* **A bass passing on the beat of the resolution** (the last count of item 5): 148 / 14 suspensions resolve on the next beat while the lowest voice passes by step there. The rule of the harmony holding reads it as a change of bass: 101 / 9 become color tones, 42 / 2 stay suspensions and 5 / 3 are neither.
+* **Item 6.** Unidentified windows stacking as root, third, seventh and ninth: 4 / 16 (3 dominant ninths in section 3.9, in the whole corpus); as a triad with an added ninth: 56 / 6 (148 before). No chord quality is added.
+
 ## 8. Open questions for Nico
 
 Answered by Nico on December 25, 2026: he adopted both recommendations. Question 1: a suspension is tied into its chord only when the source ties it and another voice attacks there; a repeated suspension stays attacked. Question 2: the appoggiatura limit stays at half a tactus in v1, and whole tactus cases are judged in the output.
