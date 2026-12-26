@@ -62,7 +62,7 @@ def test_a_pitch_class_sounding_half_a_tactus_from_a_beat_is_strong() -> None:
     score = ensemble(("Soprano", line(("C5", EIGHTH))), bars=1)
 
     assert strong_lines(score) == (
-        "synthetic: phrase 1, 1.1 C: Soprano (part 1, voice 1) C5 chord tone",
+        "synthetic: phrase 1, 1.1 C: Soprano (part 1, voice 1) C5 no window",
     )
 
 
@@ -80,7 +80,7 @@ def test_a_pitch_class_handed_to_another_stream_without_a_gap_is_strong() -> Non
     )
 
     assert strong_lines(score) == (
-        "synthetic: phrase 1, 1.1 C: Soprano (part 1, voice 1) C5 chord tone",
+        "synthetic: phrase 1, 1.1 C: Soprano (part 1, voice 1) C5 no window",
     )
 
 
@@ -98,8 +98,8 @@ def test_a_pitch_class_has_one_line_naming_every_note_that_sounds_it_at_the_beat
     score = ensemble(("Alto", line(("C4", EIGHTH))), ("Soprano", line(("C5", EIGHTH))), bars=1)
 
     assert strong_lines(score) == (
-        "synthetic: phrase 1, 1.1 C: Soprano (part 2, voice 1) C5 chord tone; "
-        "Alto (part 1, voice 1) C4 chord tone",
+        "synthetic: phrase 1, 1.1 C: Soprano (part 2, voice 1) C5 no window; "
+        "Alto (part 1, voice 1) C4 no window",
     )
 
 
@@ -189,3 +189,12 @@ def test_the_committed_file_names_only_distinct_chorales_in_the_order_of_the_lis
     listed = tuple(name for name in distinct_corpus_chorales() if name in named)
 
     assert named == listed
+
+
+def test_a_note_at_a_beat_no_window_holds_is_not_called_a_chord_tone() -> None:
+    # BWV 41.6, bar 4, beat 4: instruments alone, none of them a chord tone, open no window.
+    score = ensemble(("Soprano", line(("C5", 1))), bars=1)
+
+    assert strong_lines(score) == (
+        "synthetic: phrase 1, 1.1 C: Soprano (part 1, voice 1) C5 no window",
+    )
