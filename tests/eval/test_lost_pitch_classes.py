@@ -5,9 +5,10 @@ from fractions import Fraction
 import pytest
 from pydantic import ValidationError
 from tests.analysis.ensemble_scores import ensemble
-from tests.analysis.harmony_scores import line
+from tests.analysis.harmony_scores import line, suspension_score, tied_alto
 
-from aretz_texture.analysis.settings import TexturalAnalysisSettings
+from aretz_texture.analysis.harmonic_segmentation import segment_harmony
+from aretz_texture.analysis.settings import NonChordToneSettings, TexturalAnalysisSettings
 from aretz_texture.analysis.texture import analyze_texture
 from aretz_texture.core.score import Score
 from aretz_texture.eval.lost_pitch_classes import LostPitchClassSettings, lost_pitch_class_lines
@@ -20,6 +21,12 @@ def strong_lines(score: Score) -> tuple[str, ...]:
     """Write the lines against no window at all, so every strong pitch class is listed."""
     texture = analyze_texture(score, TexturalAnalysisSettings())
     return lost_pitch_class_lines("synthetic", score, texture, (), LostPitchClassSettings())
+
+
+def lines_of(score: Score) -> tuple[str, ...]:
+    texture = analyze_texture(score, TexturalAnalysisSettings())
+    windows = segment_harmony(score, texture, NonChordToneSettings())
+    return lost_pitch_class_lines("synthetic", score, texture, windows, LostPitchClassSettings())
 
 
 def test_the_shortest_strong_duration_is_half_a_tactus_by_default() -> None:
@@ -94,3 +101,37 @@ def test_a_percussion_stream_never_carries_a_strong_pitch_class() -> None:
     )
 
     assert not any(" F#:" in text for text in strong_lines(score))
+
+
+def test_the_chord_tones_of_the_window_give_no_line() -> None:
+    score = ensemble(
+        ("Soprano", line(("G4", 4))),
+        ("Alto", line(("E4", 4))),
+        ("Bass", line(("C3", 4))),
+        bars=1,
+    )
+
+    assert lines_of(score) == ()
+
+
+def test_a_suspension_gives_one_line_with_its_stream_pitch_and_kind() -> None:
+    score = suspension_score(tied_alto("B3", Fraction(9, 2)))
+
+    assert lines_of(score) == (
+        "synthetic: phrase 1, 2.1 C: unnamed (part 1, voice 1) C4 suspension",
+    )
+
+
+def test_a_kind_is_written_with_spaces() -> None:
+    score = ensemble(
+        ("Soprano", line(("G5", 4))),
+        ("Alto", line(("E5", 4))),
+        ("Tenor", line(("D4", 4))),
+        ("Oboe", line((None, 1), ("F#4", EIGHTH))),
+        ("Bass", line(("C3", 4))),
+        bars=1,
+    )
+
+    assert lines_of(score) == (
+        "synthetic: phrase 1, 1.2 F#: Oboe (part 4, voice 1) F#4 supporting ornament",
+    )

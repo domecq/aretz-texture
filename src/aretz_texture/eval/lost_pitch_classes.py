@@ -10,7 +10,8 @@ from pydantic import BaseModel, ConfigDict
 from aretz_texture.analysis.metric_grid import tactus_at, tactus_position, tactus_spans
 from aretz_texture.analysis.settings import Proportion
 from aretz_texture.analysis.sounding_notes import sounding_notes
-from aretz_texture.core.harmony import HarmonicWindow, PitchName, SoundingNote
+from aretz_texture.analysis.supporting_notes import note_key
+from aretz_texture.core.harmony import HarmonicWindow, NonChordTone, PitchName, SoundingNote
 from aretz_texture.core.score import Score
 from aretz_texture.core.texture import PhraseTexture, TexturalAnalysis
 
@@ -50,7 +51,7 @@ def lost_pitch_class_lines(
     return tuple(
         line
         for phrase_texture in texture.phrases
-        for line in _phrase_lines(identifier, score, phrase_texture, settings)
+        for line in _phrase_lines(identifier, score, phrase_texture, windows, settings)
     )
 
 
@@ -58,23 +59,38 @@ def _phrase_lines(
     identifier: str,
     score: Score,
     phrase_texture: PhraseTexture,
+    windows: tuple[HarmonicWindow, ...],
     settings: LostPitchClassSettings,
 ) -> list[str]:
     phrase = phrase_texture.phrase
     notes = _pitched_notes(score, phrase_texture)
+    own = tuple(window for window in windows if window.phrase_number == phrase.number)
+    removals = tuple(tone for window in own for tone in window.non_chord_tones)
     lines: list[str] = []
     for tactus in tactus_spans(score, phrase.span):
         onset = tactus.onset
         shortest = settings.minimum_strong_duration * tactus_at(score, onset)
         bar, beat, _ = tactus_position(score, onset)
+        taken = _taken_pitch_classes(own, onset)
         for carriers in _carriers_by_pitch_class(notes, onset):
-            if _sounds_until(notes, carriers, onset) - onset >= shortest:
-                texts = "; ".join(_carrier_text(note) for note in carriers)
+            is_strong = _sounds_until(notes, carriers, onset) - onset >= shortest
+            if is_strong and carriers[0].pitch.pitch_class() not in taken:
+                texts = "; ".join(_carrier_text(note, removals, onset) for note in carriers)
                 lines.append(
                     f"{identifier}: phrase {phrase.number}, {bar}.{beat} "
                     f"{_name_of(carriers[0])}: {texts}"
                 )
     return lines
+
+
+def _taken_pitch_classes(windows: tuple[HarmonicWindow, ...], moment: Fraction) -> set[int]:
+    """Return the pitch classes of the chord tones of the window holding a moment."""
+    return {
+        pitch.pitch_class()
+        for window in windows
+        if window.span.onset <= moment < window.span.end
+        for pitch in window.chord_tones
+    }
 
 
 def _pitched_notes(score: Score, phrase_texture: PhraseTexture) -> tuple[SoundingNote, ...]:
@@ -127,5 +143,15 @@ def _name_of(note: SoundingNote) -> str:
     return PitchName(step=note.pitch.step, alter=note.pitch.alter).text()
 
 
-def _carrier_text(note: SoundingNote) -> str:
-    return f"{note.stream.label()} {_name_of(note)}{note.pitch.octave} chord tone"
+def _carrier_text(note: SoundingNote, removals: tuple[NonChordTone, ...], moment: Fraction) -> str:
+    kind = _kind_at(note, removals, moment)
+    return f"{note.stream.label()} {_name_of(note)}{note.pitch.octave} {kind}"
+
+
+def _kind_at(note: SoundingNote, removals: tuple[NonChordTone, ...], moment: Fraction) -> str:
+    """Return the kind that removes a note at a moment, in words, else "chord tone"."""
+    for tone in removals:
+        is_removed = tone.from_onset <= moment < (tone.until or tone.note.end)
+        if is_removed and note_key(tone.note) == note_key(note):
+            return tone.kind.value.replace("_", " ")
+    return "chord tone"
