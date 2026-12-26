@@ -452,6 +452,42 @@ By the implementer, on main at 9ddcf4e, with 004a1 merged; 333 chorales with fou
 
 **Item for 005b, a question for Nico (BWV 252, bar 9, beat 3).** In phrase 5, on the second eighth of beat 3, the alto falls from its suspended B4 to A4 and horn 2 moves to A4 over F3 and C. Main reads `9.3+1/2 ?(C,F)`; before 004a1 it read `F VI`. The alto's A4 is classified as an anticipation (it is repeated on beat 4), and the supporting note rule adds to the horn's A only the time a kept stream has sounded A as a chord tone: the resolution of a kept suspension does not count before it sounds, so the horn's A is a supporting ornament. The guard does not show the lost A, which starts between beats; its line at that beat is the suspension itself, `bach/bwv252: phrase 5, 9.3 B: Alto (part 4, voice 1) B4 suspension`. The rule of section 3.3 that a resolution is a chord tone is expected to bring back the alto's A4 (not run). **Question:** should this eighth be read `F VI`, with the A4 counting as the arrival of the suspension, and should the time of a suspension's resolution count for an instrument's note of the same pitch class in the supporting note rule?
 
+### Measured during 005b on December 26, 2026: implementation stopped
+
+By the implementer, on main at d141822: the rules of section 3.3 implemented as written, and the protections of section 3.4 and every amendment below reproduced by probes outside the package. 333 chorales of four planes and 17 others (BWV 66.6 apart). **The rules of section 3.3 contradict criteria 10 and 16, section 3.11 and spec 004 criteria 12 and 13, so 005b waits for a decision.** Nothing below changes the design.
+
+**Contradictions.**
+
+1. **The appoggiatura rule takes chord members.** "Dissonant at t" is symmetric, so the consonant partner of a suspension, a root under a seventh or a note a second from a percussion note qualifies. BWV 66.6 bar 4 beat 1: the bass G#3, a seventh under the suspended F#4, falls to F#3 and becomes an appoggiatura, so the reading is `?(E,F#,B)` where criterion 16 asks for `E/G#`. BWV 136.6 bar 1 beat 4: the tenor's root C#4 gives `Em/G` for `C#m7b5/G`. BWV 91.6 bar 8 beat 1: the timpani D makes the soprano's C5 an appoggiatura and `Am` is lost. Of 964 appoggiaturas in the four plane chorales, 453 sound where all the pitches already form a chord of the vocabulary, and 500 are in the lowest voice.
+2. **Step 2 reads a bass that arrives with the resolution as sustaining.** BWV 66.6 bar 8: the bass sounds B2 at beat 3 and C#3 at beat 4 (item 3 above says B2 at beat 4, which is wrong). The tenor's C#4 to B3 therefore meets step 2 and is a color tone, where criterion 16 asks for a suspension.
+3. **The reading at bar 8 beat 3 of BWV 66.6 changes under any variant.** The alto E4 to D4 is a suspension prepared by a chord member, so the window reads `Bm` where main reads `?(E,F#,B)`, against "the reading of main" of criterion 16.
+4. **A tied note is judged only at the first tactus onset after its attack** (spec 003). BWV 184.5 bars 4 and 13 (the tenor D4 held from beat 1 to beat 4) cannot read as section 3.11 expects. 61 notes of the corpus would be suspensions only at a later onset.
+5. **Supporting streams keep their suspensions out of the tensions**, so 18 of them remain guard lines in the 17, against section 3.8 and criterion 20, which expect only supporting ornaments.
+
+**Candidate amendments, for Nico.** E: (a) the dissonance of an appoggiatura is judged against the harmony (suspensions read as resolved, percussion left out); (b) a note that is then the root, third or fifth of a chord of the vocabulary is no appoggiatura; (c) step 2 asks the other voice to sound the pitch class at t and at the resolution. E meets criteria 9 to 11, keeps every spec 004 draft reading and reads `E/G#` at BWV 66.6 bar 4; contradictions 3 to 5 remain. Excluding every chord member instead would break criterion 10 (F4 over G, B, D forms G7).
+
+| Count (333 / 17) | main | as written | E |
+|---|---|---|---|
+| Suspension tensions | (2329 in 331, item 4) | 1891 / 69 | 1929 / 71 |
+| Appoggiaturas | none | 964 / 62 | 777 / 46 |
+| Color, chord member | none | 611 / 45 | 618 / 45 |
+| Color, sustained pitch class | none | 168 / 375 | 13 / 354 |
+| Windows | 17362 / 1119 | 17256 / 1162 | 17247 / 1162 |
+| Unidentified windows | 1962 / 192 | 1573 / 201 | 1452 / 193 |
+| Level 2 events | 16361 / 1042 | 16196 / 1082 | 16153 / 1081 |
+| Changed reduction lines | | 1264 / 58 | 1178 / 57 |
+| Guard lines | 2331 / 299 | 0 / 104 | 0 / 105 |
+
+As written, the protections of section 3.4 fire only in the 17: the sustained pitch class 351 times and the fermata once.
+
+**Item 2, the preparation.** Suspension candidates before the fate tests: consonant preparation 2348 / 97; chord member (section 3.3) 2660 / 120; chord tones of the window (unaccented ornaments left out of the preparation) 2643 / 121. Neither choice affects BWV 161.6: the Recorders are a supporting stream, which has no tensions, and the fermata protection alone gives the final `E` its G#.
+
+**The 1179 other suspension lines of the guard**, as written: 1015 over a lowest voice that moves before the resolution (542 color as chord member, 428 suspensions, 39 color as sustained, 6 chord tones), 84 in the lowest voice (all suspensions), 68 against an upper voice (67 suspensions, 1 color) and 12 with another figure over a held lowest note (all suspensions). Of the 546 4 3 lines, 459 stay suspensions, 83 become chord tones (six four) and 4 color; 9 8: 287 suspensions, 1 color; 7 6: 318 suspensions.
+
+**Readings** (as written and under E unless said). BWV 252 bar 4 beat 1: `Am7/C`, unchanged. BWV 252 bar 9 beat 3: `?(C,F)` becomes `F` on the second eighth, because the alto's A4 is now a resolution and so a chord tone. BWV 269 bar 12 beats 1 and 3 and bar 15 beat 2: the 7 6, 4 3 and 9 8 are suspensions, readings unchanged. BWV 161.6 final chord: `E`, with the recorders' G#5. BWV 318 13.2 and BWV 322, 334, 264: `D`. BWV 291 3.3: `C`. BWV 86.6 4.2: `F#7`. BWV 351 9.3: `G`, a suspension (the C is prepared). BWV 94.8 11.4: `E7`, no longer a ninth sonority.
+
+Not measured: ninths (item 6), time (item 8) and resolutions that meet a bass passing tone.
+
 ## 8. Open questions for Nico
 
 Answered by Nico on December 25, 2026: he adopted both recommendations. Question 1: a suspension is tied into its chord only when the source ties it and another voice attacks there; a repeated suspension stays attacked. Question 2: the appoggiatura limit stays at half a tactus in v1, and whole tactus cases are judged in the output.
