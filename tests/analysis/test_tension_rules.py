@@ -232,3 +232,26 @@ def test_a_percussion_note_sustains_no_pitch_class() -> None:
     result = classification(with_timpani, percussion_streams=frozenset({(5, 1)}))
 
     assert colors_of(result) == []
+
+
+def test_a_dissonance_too_early_to_resolve_does_not_hide_a_later_suspension() -> None:
+    # The shape of BWV 184.5 bar 4: held from beat 1, clashing with the passing bass of beat 2,
+    # consonant again, and clashing on beat 3, from where it resolves within a beat.
+    score = voices(
+        [*tied("D4", 2, BEAT + 1), event(BEAT + 1, 3, "C#4")],
+        [event(0, BEAT, "F#5"), event(BEAT, BEAT, "E5")],
+        [
+            event(0, 3, "B2"),
+            event(3, EIGHTH, "A2"),
+            event(BEAT - EIGHTH, EIGHTH, "G2"),
+            event(BEAT, 4, "A2"),
+        ],
+    )
+
+    result = classification(score)
+
+    # The bass's passing G2 is an ordinary neighbor tone between two A2.
+    assert tones_of(result) == [
+        ("G2", NonChordToneKind.NEIGHBOR, BEAT - EIGHTH),
+        ("D4", SUSPENSION, BEAT),
+    ]

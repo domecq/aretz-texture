@@ -296,3 +296,21 @@ def test_the_melody_plane_takes_its_soprano_where_an_instrument_of_it_is_higher(
 
     assert "B5" in {pitch_text(pitch) for pitch in window.chord_tones}
     assert pitch_text(window.plane_notes[0].pitch) == "E5"
+
+
+def test_an_instrument_doubling_an_appoggiatura_adds_no_chord_seventh() -> None:
+    # The alto's E4 on beat 2 is an appoggiatura to F4. The flute doubling it keeps the rules
+    # of spec 003 (spec 005, section 3.3), so only this keeps its E from counting as the
+    # seventh of F major resolving to the D of the last beat.
+    score = ensemble(
+        ("Soprano", line(("C5", 1), ("F5", 1), (None, 5), ("C5", 1))),
+        ("Alto", line(("C5", 1), ("E4", EIGHTH), ("F4", EIGHTH), (None, 5), ("D4", 1))),
+        ("Tenor", line(("C5", 1), (None, 5), ("C3", 1), ("C3", 1))),
+        ("Bass", line(("C5", 1), ("A3", 1), (None, 5), ("C3", 1))),
+        ("Violin", line(("C5", 1))),
+        ("Flute", line(("C6", 1), ("E5", EIGHTH), ("F5", EIGHTH), (None, 5), ("D5", 1))),
+    )
+
+    windows = windows_of(score)
+
+    assert ("E5", Fraction(1), Fraction(3, 2)) in ornaments_of(windows)

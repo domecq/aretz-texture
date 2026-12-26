@@ -445,7 +445,9 @@ def _first_dissonance(
     """Return the first tactus onset at which the note is a dissonance it could suspend.
 
     A repeated note is judged at its attack, prepared by the note before it; a held note at
-    every tactus onset after its attack, prepared by itself (ADR 0010, reading 2).
+    every tactus onset after its attack, prepared by itself. A clash that is over before the
+    note resolves and lies further from the resolution than the longest suspension is passed
+    by, so that it does not hide a later one (ADR 0010, reading 2).
 
     Returns:
         The onset and the preparation, or None when the note is dissonant at no such onset.
@@ -455,7 +457,24 @@ def _first_dissonance(
     if previous is not None and repeats_previous and grid.is_accented(note):
         onsets.append((note.onset, previous))
     onsets += [(onset, note) for onset in grid.tactus_onsets_inside(note)]
-    return next((pair for pair in onsets if _is_dissonant_at(note, pair[0], grid)), None)
+    return next(
+        (
+            (onset, prepared)
+            for onset, prepared in onsets
+            if _is_dissonant_at(note, onset, grid) and not _is_passing_clash(note, onset, grid)
+        ),
+        None,
+    )
+
+
+def _is_passing_clash(note: SoundingNote, onset: Fraction, grid: _Grid) -> bool:
+    """Return whether a dissonance out of reach of the resolution ends before the note does."""
+    longest = grid.settings.maximum_suspension_duration * tactus_at(grid.score, note.onset)
+    if note.end <= onset + longest:
+        return False
+    changes = {other.onset for other in grid.notes if onset < other.onset < note.end}
+    changes |= {other.end for other in grid.notes if onset < other.end < note.end}
+    return not all(_is_dissonant_at(note, moment, grid) for moment in changes)
 
 
 def _is_prepared(prepared: SoundingNote, grid: _Grid, *, chord_prepares: bool) -> bool:

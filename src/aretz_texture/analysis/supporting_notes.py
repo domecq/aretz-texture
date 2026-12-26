@@ -115,6 +115,17 @@ class _Phrase:
         sounded = _time_covered([*own, *kept], tactus)
         return sounded >= shortest * tactus_at(self.score, tactus.onset)
 
+    def doubles_a_tension(self, note: SoundingNote, moment: Fraction) -> bool:
+        """Return whether a kept note of the note's pitch class is a tension sounding then."""
+        pitch_class = note.pitch.pitch_class()
+        return any(
+            tone.kind in TENSION_KINDS
+            and tone.from_onset <= moment < tone.note.end
+            and tone.note.pitch.pitch_class() == pitch_class
+            for kept in self.kept
+            if (tone := self.tone_of.get(note_key(kept))) is not None
+        )
+
     def is_resolving_seventh(self, note: SoundingNote, moment: Fraction) -> bool:
         return self._is_chord_seventh(note.pitch, moment) and self._resolves_down(note, moment)
 
@@ -212,7 +223,12 @@ def _ornaments_of(note: SoundingNote, phrase: _Phrase, *, is_pedal: bool) -> lis
         # doubling counts for it. The duration is tried first, as the cheapest clause.
         if (not is_pedal and phrase.fills(note, tactus)) or phrase.doubles(note, onset):
             continue
-        if not is_pedal and phrase.is_resolving_seventh(note, onset):
+        # A doubled dissonance is read as its resolution, so it is no seventh of its own
+        # (ADR 0010, reading 5).
+        is_seventh = not phrase.doubles_a_tension(note, onset) and phrase.is_resolving_seventh(
+            note, onset
+        )
+        if not is_pedal and is_seventh:
             continue
         ornaments.append(
             NonChordTone(
