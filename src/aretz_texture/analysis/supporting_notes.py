@@ -3,10 +3,11 @@
 A supporting note is a note of an instrument that carries neither the melody, nor the bass,
 nor a vocal line. It is judged tactus by tactus, so that a figure repeating one pitch through
 a beat counts and the tail of a note held into the next beat is weighed on its own, together
-with the time the kept streams sound its pitch class in that beat.
+with the time the kept streams sound its pitch class as a chord tone in that beat.
 """
 
 from bisect import bisect_left, bisect_right
+from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -77,6 +78,22 @@ class _Phrase:
                 pitches.append(tone.resolution)
         return pitches
 
+    def kept_chord_tone_times(self, pitch_class: int) -> Iterator[TimeSpan]:
+        """Yield when the kept notes of a pitch class sound as chord tones.
+
+        A note that spec 003 removes as a non chord tone yields nothing. A suspension yields
+        the time before its tactus onset; from then on the note that sounds is dissonant, and
+        its resolution adds time only once it sounds, as a kept note of its own.
+        """
+        for note in self.kept:
+            if note.pitch.pitch_class() != pitch_class:
+                continue
+            tone = self.tone_of.get(note_key(note))
+            if tone is None:
+                yield TimeSpan(onset=note.onset, end=note.end)
+            elif tone.kind is NonChordToneKind.SUSPENSION and note.onset < tone.from_onset:
+                yield TimeSpan(onset=note.onset, end=tone.from_onset)
+
     def doubles(self, note: SoundingNote, moment: Fraction) -> bool:
         return any(
             pitch.pitch_class() == note.pitch.pitch_class()
@@ -86,12 +103,15 @@ class _Phrase:
     def fills(self, note: SoundingNote, tactus: TimeSpan) -> bool:
         """Return whether the note's pitch class sounds long enough inside one tactus span.
 
-        The time is that of the note's voice on its pitch together with that of the kept
-        streams on its pitch class, an instant sounded by both counting once.
+        The time is that of the note's voice on its pitch together with that of the kept chord
+        tones of its pitch class, an instant sounded by both counting once.
         """
-        own = (other for other in self.voice_of(note) if other.pitch == note.pitch)
-        pitch_class = note.pitch.pitch_class()
-        kept = (other for other in self.kept if other.pitch.pitch_class() == pitch_class)
+        own = (
+            TimeSpan(onset=other.onset, end=other.end)
+            for other in self.voice_of(note)
+            if other.pitch == note.pitch
+        )
+        kept = self.kept_chord_tone_times(note.pitch.pitch_class())
         shortest = self.settings.minimum_supporting_chord_tone_duration
         sounded = _time_covered([*own, *kept], tactus)
         return sounded >= shortest * tactus_at(self.score, tactus.onset)
@@ -124,13 +144,13 @@ class _Phrase:
         )
 
 
-def _time_covered(notes: list[SoundingNote], span: TimeSpan) -> Fraction:
-    """Return how much of a span at least one of the notes sounds, in quarter notes."""
+def _time_covered(sounding: list[TimeSpan], span: TimeSpan) -> Fraction:
+    """Return how much of a span at least one of the sounding times covers, in quarter notes."""
     covered = Fraction(0)
     reached = span.onset
-    for note in sorted(notes, key=lambda note: note.onset):
-        end = min(note.end, span.end)
-        covered += max(Fraction(0), end - max(note.onset, reached))
+    for time in sorted(sounding, key=lambda time: time.onset):
+        end = min(time.end, span.end)
+        covered += max(Fraction(0), end - max(time.onset, reached))
         reached = max(reached, end)
     return covered
 
@@ -145,7 +165,7 @@ def classify_supporting_notes(
     """Return the stretches of supporting notes that do not count for the harmony.
 
     In each tactus span where a supporting note sounds, its part counts when its pitch class
-    sounds long enough inside the span, in its voice or in the kept streams, when a kept chord
+    sounds long enough inside the span, in its voice or as a kept chord tone, when a kept chord
     tone of its pitch class sounds where the part starts, or when it is a chord seventh there
     that its voice resolves down by step. A note of a pedal counts only by doubling. Notes that
     spec 003 already removed or suspends are not judged.

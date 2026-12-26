@@ -177,6 +177,38 @@ def test_a_phrase_of_percussion_planes_alone_has_no_window() -> None:
     assert windows_of(score) == []
 
 
+def test_a_kept_passing_tone_does_not_complete_the_beat_of_a_supporting_note() -> None:
+    score = ensemble(
+        ("Horn", line((None, EIGHTH), ("G4", 1))),
+        ("Soprano", line(("C5", 1), ("C5", 1), ("C5", 2))),
+        ("Alto", line(("A4", 1), ("F4", EIGHTH), ("G4", EIGHTH), ("A4", 2))),
+        ("Tenor", held("E4", 4)),
+        ("Bass", held("C3", 4)),
+        bars=1,
+    )
+
+    windows = windows_of(score)
+
+    assert ornaments_of(windows) == [("G4", Fraction(1, 2), 1), ("G4", 1, Fraction(3, 2))]
+
+
+def test_a_suspension_adds_no_time_for_a_resolution_that_does_not_sound_yet() -> None:
+    # The shape of BWV 252 bar 9 beat 3: the alto suspends B into the beat and reaches A only
+    # as an anticipation, so no kept chord tone sounds A there (spec 004, section 4.4).
+    score = ensemble(
+        ("Horn", line((None, 3 * EIGHTH), ("A4", EIGHTH))),
+        ("Soprano", line(("D5", 1), ("C5", 1), ("C5", 2))),
+        ("Alto", line(("B4", 3 * EIGHTH), ("A4", EIGHTH), ("A4", 2))),
+        ("Tenor", line(("D4", 1), ("E4", 3))),
+        ("Bass", line(("G3", 1), ("C3", 3))),
+        bars=1,
+    )
+
+    windows = windows_of(score)
+
+    assert ornaments_of(windows) == [("A4", Fraction(3, 2), 2)]
+
+
 def test_a_pedal_counts_only_where_it_doubles_the_choir() -> None:
     score = over_the_choir("Horn", held("A4", 4))
 
