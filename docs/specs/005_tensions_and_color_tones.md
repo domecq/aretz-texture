@@ -490,6 +490,8 @@ As written, the protections of section 3.4 fire only in the 17: the sustained pi
 
 Not measured: ninths (item 6), time (item 8) and resolutions that meet a bass passing tone.
 
+**Found while testing criterion 30** (decided by Claude on December 26, 2026, pending Nico's confirmation): a random four part score can have a note carried into a phrase before its first attack, which lies in no window (spec 003), so the guard lists it as `no window`. No rule removes it, and the property leaves those lines out; the 333 four plane chorales have none.
+
 ## 8. Open questions for Nico
 
 Answered by Nico on December 25, 2026: he adopted both recommendations. Question 1: a suspension is tied into its chord only when the source ties it and another voice attacks there; a repeated suspension stays attacked. Question 2: the appoggiatura limit stays at half a tactus in v1, and whole tactus cases are judged in the output.
