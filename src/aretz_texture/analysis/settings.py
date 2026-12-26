@@ -85,6 +85,14 @@ class NonChordToneSettings(BaseModel):
     # pitch class of the kept streams or acts as a chord seventh resolving down by step. 1 is a
     # quarter in 4/4 (ADR 0009).
     minimum_supporting_chord_tone_duration: Proportion = Fraction(1)
+    # Ratio of the tactus, from 0 to 1. Longest an appoggiatura (an unprepared dissonance
+    # attacked on a tactus onset) may sound before it resolves by step; a longer one stays a
+    # chord tone. 1/2 is an eighth in 4/4 (ADR 0010).
+    maximum_appoggiatura_duration: Proportion = Fraction(1, 2)
+    # Ratio of the tactus, from 0 to 1. Shortest time a pitch class must sound without a gap
+    # from a tactus onset, carried by two or more streams, for its notes there to be chord
+    # tones (color) and not ornaments. 1/2 is an eighth in 4/4 (ADR 0010).
+    minimum_sustained_pitch_class_duration: Proportion = Fraction(1, 2)
 
 
 # Probe tone ratings of Krumhansl and Kessler (1982), from the tonic up by semitone, as exact
