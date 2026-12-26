@@ -94,6 +94,8 @@ def _phrase_windows(
     score: Score, phrase_texture: PhraseTexture, settings: NonChordToneSettings
 ) -> tuple[HarmonicWindow, ...]:
     notes = _phrase_notes(score, phrase_texture, settings)
+    if not notes.counted:
+        return ()  # percussion alone sounds no harmony (spec 004, section 4.4)
     spans = _chord_tone_spans(notes.counted, notes.tones, _plane_numbers(phrase_texture))
     attack_points = _reading_instants(score, phrase_texture, notes)
     starts = _window_starts(attack_points, spans)

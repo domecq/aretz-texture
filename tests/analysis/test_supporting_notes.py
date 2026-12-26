@@ -162,6 +162,21 @@ def test_an_ornament_running_over_a_beat_is_no_reading_instant_at_the_beat() -> 
     assert [window.span.onset for window in windows] == [0, Fraction(5, 4)]
 
 
+def test_a_phrase_of_percussion_planes_alone_has_no_window() -> None:
+    score = ensemble(
+        *(
+            (
+                "Timpani",
+                line((None, number * SIXTEENTH), (pitch, 1), (None, 3 - number * SIXTEENTH)),
+            )
+            for number, pitch in enumerate(("C3", "D3", "E3", "F3", "G3"))
+        ),
+        bars=1,
+    )
+
+    assert windows_of(score) == []
+
+
 def test_a_pedal_counts_only_where_it_doubles_the_choir() -> None:
     score = over_the_choir("Horn", held("A4", 4))
 
