@@ -16,6 +16,7 @@ from aretz_texture.analysis.metric_grid import tactus_at, tactus_spans
 from aretz_texture.analysis.settings import NonChordToneSettings
 from aretz_texture.core.harmony import (
     SEVENTH_CHORD_QUALITIES,
+    TENSION_KINDS,
     ChordIdentity,
     NonChordTone,
     NonChordToneKind,
@@ -70,9 +71,7 @@ class _Phrase:
             if not note.onset <= moment < note.end:
                 continue
             tone = self.tone_of.get(note_key(note))
-            if tone is None or (
-                tone.kind is NonChordToneKind.SUSPENSION and moment < tone.from_onset
-            ):
+            if tone is None or (tone.kind in TENSION_KINDS and moment < tone.from_onset):
                 pitches.append(note.pitch)
             elif tone.resolution is not None:
                 pitches.append(tone.resolution)
@@ -81,7 +80,7 @@ class _Phrase:
     def kept_chord_tone_times(self, pitch_class: int) -> Iterator[TimeSpan]:
         """Yield when the kept notes of a pitch class sound as chord tones.
 
-        A note that spec 003 removes as a non chord tone yields nothing. A suspension yields
+        A note that spec 003 removes as a non chord tone yields nothing. A tension yields
         the time before its tactus onset; from then on the note that sounds is dissonant, and
         its resolution adds time only once it sounds, as a kept note of its own.
         """
@@ -91,7 +90,7 @@ class _Phrase:
             tone = self.tone_of.get(note_key(note))
             if tone is None:
                 yield TimeSpan(onset=note.onset, end=note.end)
-            elif tone.kind is NonChordToneKind.SUSPENSION and note.onset < tone.from_onset:
+            elif tone.kind in TENSION_KINDS and note.onset < tone.from_onset:
                 yield TimeSpan(onset=note.onset, end=tone.from_onset)
 
     def doubles(self, note: SoundingNote, moment: Fraction) -> bool:

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from aretz_texture.analysis.attacks import voice_attacks
-from aretz_texture.analysis.non_chord_tones import classify_non_chord_tones
+from aretz_texture.analysis.non_chord_tones import classify_dissonances
 from aretz_texture.analysis.settings import NonChordToneSettings
 from aretz_texture.analysis.sounding_notes import sounding_notes
 from aretz_texture.analysis.supporting_notes import (
@@ -14,11 +14,14 @@ from aretz_texture.analysis.supporting_notes import (
     note_key,
 )
 from aretz_texture.core.harmony import (
+    TENSION_KINDS,
+    ColorTone,
     HarmonicWindow,
     NonChordTone,
     NonChordToneKind,
     PercussionNote,
     PlaneNote,
+    PlaneTension,
     SoundingNote,
 )
 from aretz_texture.core.notation import STEP_NAMES, SpelledPitch
@@ -41,7 +44,7 @@ class _ChordToneSpan:
 
     stream: StreamReference
     plane_number: int
-    pitch: SpelledPitch  # the note's pitch, or the resolution of a suspension that has resolved
+    pitch: SpelledPitch  # the note's pitch, or the resolution of a tension that has started
     onset: Fraction
     end: Fraction
     attack: Fraction | None  # where the voice attacks it; None for a resolution, not attacked
@@ -54,6 +57,8 @@ class _PhraseNotes:
     counted: tuple[SoundingNote, ...]  # every note that is not percussion
     percussion: tuple[SoundingNote, ...]
     tones: tuple[NonChordTone, ...]  # non chord tones of the counted notes
+    colors: tuple[ColorTone, ...]
+    tension_streams: frozenset[StreamKey]  # the streams whose tensions the windows record
 
 
 @dataclass(frozen=True)
@@ -96,7 +101,8 @@ def _phrase_windows(
     notes = _phrase_notes(score, phrase_texture, settings)
     if not notes.counted:
         return ()  # percussion alone sounds no harmony (spec 004, section 4.4)
-    spans = _chord_tone_spans(notes.counted, notes.tones, _plane_numbers(phrase_texture))
+    plane_of = _plane_numbers(phrase_texture)
+    spans = _chord_tone_spans(notes.counted, notes.tones, plane_of)
     attack_points = _reading_instants(score, phrase_texture, notes)
     starts = _window_starts(attack_points, spans)
     if not starts:
@@ -116,6 +122,8 @@ def _phrase_windows(
             ),
             fermata=closes_at_fermata and index == len(starts) - 1,
             percussion_notes=_percussion_in(notes.percussion, start, end),
+            tensions=_tensions_in(notes, plane_of, start.onset, end),
+            color_tones=tuple(tone for tone in notes.colors if start.onset <= tone.onset < end),
         )
         for index, (start, end) in enumerate(zip(starts, ends, strict=True))
     )
@@ -137,15 +145,21 @@ def _phrase_notes(
     )
     planes = phrase_texture.roles.planes
     leaves = phrase_texture.configuration.leaves()
-    kept_streams = {_stream_key(stream) for plane in planes for stream in plane.kept_streams}
-    drums = _percussion_keys(phrase_texture)
+    kept_streams = frozenset(
+        _stream_key(stream) for plane in planes for stream in plane.kept_streams
+    )
+    drums = frozenset(_percussion_keys(phrase_texture))
     pedals = {
         _stream_key(stream)
         for plane, leaf in zip(planes, leaves, strict=True)
         if plane.role is PlaneRole.PEDAL
         for stream in leaf.streams
     }
-    tones = classify_non_chord_tones(score, notes, settings)
+    # Supporting and percussion streams keep the rules of spec 003 (spec 005, section 3.3).
+    classification = classify_dissonances(
+        score, notes, settings, tension_streams=kept_streams, percussion_streams=drums
+    )
+    tones = classification.non_chord_tones
     counted = tuple(note for note in notes if _stream_key(note.stream) not in drums)
     supporting = tuple(note for note in counted if _stream_key(note.stream) not in kept_streams)
     ornaments = classify_supporting_notes(
@@ -159,6 +173,8 @@ def _phrase_notes(
         settings,
     )
     return _PhraseNotes(
+        colors=classification.color_tones,
+        tension_streams=kept_streams,
         counted=counted,
         percussion=tuple(note for note in notes if _stream_key(note.stream) in drums),
         tones=tuple(
@@ -171,6 +187,18 @@ def _phrase_notes(
                 ),
             )
         ),
+    )
+
+
+def _tensions_in(
+    notes: _PhraseNotes, plane_of: dict[StreamKey, int], onset: Fraction, end: Fraction
+) -> tuple[PlaneTension, ...]:
+    return tuple(
+        PlaneTension(plane_number=plane_of[_stream_key(tone.note.stream)], tone=tone)
+        for tone in notes.tones
+        if tone.kind in TENSION_KINDS
+        and onset <= tone.from_onset < end
+        and _stream_key(tone.note.stream) in notes.tension_streams
     )
 
 
@@ -212,9 +240,9 @@ def _chord_tone_spans(
 ) -> list[_ChordToneSpan]:
     """Return when each note counts as a chord tone, with the pitch it counts as.
 
-    A passing tone, neighbor tone or anticipation never counts; a suspension counts as itself
-    before its tactus onset and as its resolution from then on (ADR 0007, reading 6); a
-    supporting note counts outside its ornamental stretches (ADR 0009).
+    A passing tone, neighbor tone or anticipation never counts; a tension counts as itself
+    before its tactus onset and as its resolution from then on (ADR 0007, reading 6; ADR
+    0010); a supporting note counts outside its ornamental stretches (ADR 0009).
     """
     tones_of: dict[NoteKey, list[NonChordTone]] = {}
     for tone in tones:
@@ -238,7 +266,7 @@ def _spans_of(note: SoundingNote, tones: list[NonChordTone], number: int) -> lis
     if tones[0].kind is NonChordToneKind.SUPPORTING_ORNAMENT:
         return [span(note.pitch, onset, end) for onset, end in _counting_stretches(note, tones)]
     (tone,) = tones
-    if tone.kind is not NonChordToneKind.SUSPENSION or tone.resolution is None:
+    if tone.kind not in TENSION_KINDS or tone.resolution is None:
         return []
     before = [span(note.pitch, note.onset, tone.from_onset)] if note.onset < tone.from_onset else []
     resolved = _ChordToneSpan(note.stream, number, tone.resolution, tone.from_onset, note.end, None)
@@ -271,14 +299,14 @@ def _reading_instants(
 ) -> list[Fraction]:
     """Return the instants at which a reduced verticality is read.
 
-    Attacks of notes that do not start as a removed tone (attacks of suspensions count), ends
+    Attacks of notes that do not start as a removed tone (attacks of tensions count), ends
     before the end of the phrase of chord tones whose voice then rests, the tactus onset of
-    every suspension and, inside a supporting note, where it starts or stops counting. A
+    every tension and, inside a supporting note, where it starts or stops counting. A
     removed note is read nowhere: its attack would leave the verticality without its voice,
     and a window would open (ADR 0007, reading 7). The start of a tie chain clipped at the
     phrase boundary is no attack of this phrase.
     """
-    removals = [tone for tone in notes.tones if tone.kind is not NonChordToneKind.SUSPENSION]
+    removals = [tone for tone in notes.tones if tone.kind not in TENSION_KINDS]
     removed_at_attack = {
         note_key(tone.note) for tone in removals if tone.from_onset == tone.note.onset
     }
@@ -311,14 +339,12 @@ def _reading_instants(
         and (_stream_key(note.stream), note.end) not in continued
     }
     starts_counting, stops_counting = _counting_changes(notes.tones)
-    suspensions = {
-        tone.from_onset for tone in notes.tones if tone.kind is NonChordToneKind.SUSPENSION
-    }
+    tensions = {tone.from_onset for tone in notes.tones if tone.kind in TENSION_KINDS}
     # Silence before the first attack belongs to no window, so notes carried into the phrase
     # that end before it are not read. A supporting note whose attack was removed starts to
     # sound for the reading where it starts counting (ADR 0009), which may come earlier.
     first_heard = min(attacks | starts_counting, default=Fraction(0))
-    instants = attacks | ends | suspensions | starts_counting | stops_counting
+    instants = attacks | ends | tensions | starts_counting | stops_counting
     return sorted(instant for instant in instants if instant >= first_heard)
 
 

@@ -182,8 +182,10 @@ def test_a_kept_passing_tone_does_not_complete_the_beat_of_a_supporting_note() -
         ("Horn", line((None, EIGHTH), ("G4", 1))),
         ("Soprano", line(("C5", 1), ("C5", 1), ("C5", 2))),
         ("Alto", line(("A4", 1), ("F4", EIGHTH), ("G4", EIGHTH), ("A4", 2))),
-        ("Tenor", held("E4", 4)),
-        ("Bass", held("C3", 4)),
+        # From beat 2 the alto's F4 is the root of F major, so it is no appoggiatura and the G4
+        # after it stays a passing tone (spec 005, section 3.3).
+        ("Tenor", line(("E4", 1), ("A3", 3))),
+        ("Bass", line(("C3", 1), ("F3", 3))),
         bars=1,
     )
 
@@ -192,9 +194,10 @@ def test_a_kept_passing_tone_does_not_complete_the_beat_of_a_supporting_note() -
     assert ornaments_of(windows) == [("G4", Fraction(1, 2), 1), ("G4", 1, Fraction(3, 2))]
 
 
-def test_a_suspension_adds_no_time_for_a_resolution_that_does_not_sound_yet() -> None:
-    # The shape of BWV 252 bar 9 beat 3: the alto suspends B into the beat and reaches A only
-    # as an anticipation, so no kept chord tone sounds A there (spec 004, section 4.4).
+def test_an_instrument_can_double_the_resolution_of_a_suspension() -> None:
+    # The shape of BWV 252 bar 9 beat 3: the alto suspends B into the beat and resolves to an A
+    # that it repeats on the next beat. A resolution is a chord tone and no anticipation (spec
+    # 005, section 3.3), so the horn's A doubles it.
     score = ensemble(
         ("Horn", line((None, 3 * EIGHTH), ("A4", EIGHTH))),
         ("Soprano", line(("D5", 1), ("C5", 1), ("C5", 2))),
@@ -206,7 +209,7 @@ def test_a_suspension_adds_no_time_for_a_resolution_that_does_not_sound_yet() ->
 
     windows = windows_of(score)
 
-    assert ornaments_of(windows) == [("A4", Fraction(3, 2), 2)]
+    assert ornaments_of(windows) == []
 
 
 def test_a_pedal_counts_only_where_it_doubles_the_choir() -> None:

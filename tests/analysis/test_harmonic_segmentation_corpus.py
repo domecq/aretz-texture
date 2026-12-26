@@ -99,9 +99,10 @@ def test_bwv66_6_has_the_non_chord_tones_of_the_probe_by_kind() -> None:
     counts = Counter(kind for *_, kind in tones_of_bwv66_6())
 
     assert counts == {
-        NonChordToneKind.PASSING: 12,
-        NonChordToneKind.NEIGHBOR: 5,
-        NonChordToneKind.SUSPENSION: 4,
+        NonChordToneKind.PASSING: 11,
+        NonChordToneKind.NEIGHBOR: 3,
+        NonChordToneKind.SUSPENSION: 5,
+        NonChordToneKind.APPOGGIATURA: 2,
     }
 
 
@@ -223,5 +224,7 @@ def test_the_corpus_has_the_windows_counted_in_section_7_item_6_of_spec_003() ->
 
     assert len(identifiers) == 350
     assert len(four_planes) == 333
-    assert corpus_measures(four_planes) == (17362, 3807, 94)
-    assert corpus_measures(identifiers) == (18481, 4143, 121)
+    # Spec 005, slice 005b: tensions and color tones read fewer, longer windows than the
+    # (17362, 3807, 94) and (18481, 4143, 121) that spec 003 measured.
+    assert corpus_measures(four_planes) == (17240, 3626, 93)
+    assert corpus_measures(identifiers) == (18357, 3961, 120)

@@ -13,6 +13,7 @@ from tests.corpus_scores import corpus_score, corpus_texture, distinct_corpus_ch
 from aretz_texture.analysis.harmonic_segmentation import segment_harmony
 from aretz_texture.analysis.settings import NonChordToneSettings, TexturalAnalysisSettings
 from aretz_texture.analysis.texture import analyze_texture
+from aretz_texture.core.notation import TieType
 from aretz_texture.core.score import Score
 from aretz_texture.eval.lost_pitch_classes import (
     LostPitchClassSettings,
@@ -129,11 +130,29 @@ def test_the_chord_tones_of_the_window_give_no_line() -> None:
     assert lines_of(score) == ()
 
 
-def test_a_suspension_gives_one_line_with_its_stream_pitch_and_kind() -> None:
+def test_the_dissonance_of_a_tension_is_taken() -> None:
     score = suspension_score(tied_alto("B3", Fraction(9, 2)))
 
+    assert lines_of(score) == ()
+
+
+def test_a_suspension_of_a_supporting_stream_is_listed_with_its_own_reason() -> None:
+    oboe = [
+        event(3, 1, "C5", tie=TieType.START),
+        event(4, EIGHTH, "C5", tie=TieType.STOP),
+        event(Fraction(9, 2), Fraction(7, 2), "B4"),
+    ]
+    score = ensemble(
+        ("Soprano", line(("G5", 4), ("G5", 4))),
+        ("Alto", line(("E4", 4), ("D4", 4))),
+        ("Tenor", line(("C4", 4), ("B3", 4))),
+        ("Oboe", oboe),
+        ("Bass", line(("C3", 4), ("G2", 4))),
+    )
+
     assert lines_of(score) == (
-        "synthetic: phrase 1, 2.1 C: unnamed (part 1, voice 1) C4 suspension",
+        "synthetic: phrase 1, 2.1 C: Oboe (part 4, voice 1) C5 "
+        "suspension of a supporting stream, judged by spec 004",
     )
 
 
@@ -152,14 +171,9 @@ def test_a_kind_is_written_with_spaces() -> None:
     )
 
 
-def test_bwv66_6_loses_exactly_its_four_suspensions() -> None:
-    # Spec 005, section 7, item 3.
-    assert corpus_lines("bach/bwv66.6") == (
-        "bach/bwv66.6: phrase 4, 4.1 F#: Alto (part 2, voice 1) F#4 suspension",
-        "bach/bwv66.6: phrase 5, 7.1 F#: Alto (part 2, voice 1) F#4 suspension",
-        "bach/bwv66.6: phrase 5, 7.2 C#: Tenor (part 3, voice 1) C#4 suspension",
-        "bach/bwv66.6: phrase 6, 8.3 C#: Tenor (part 3, voice 1) C#4 suspension",
-    )
+def test_bwv66_6_loses_no_strong_pitch_class() -> None:
+    # Spec 005, criterion 16: its suspensions are tensions, so none is lost.
+    assert corpus_lines("bach/bwv66.6") == ()
 
 
 def test_bwv252_keeps_the_g_of_bar_4_beat_1() -> None:
