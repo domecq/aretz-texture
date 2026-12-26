@@ -12,6 +12,8 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Alto**: the second voice from the top of the four voice harmonic reduction, chosen by analysis and voicing. It is never a part of the source, even one named Alto. In spec 003 it takes the plane note of plane 2 (`VoicedChord.alto`); in phrases of more than four planes, spec 004 gives it the higher of the two inner pitches chosen by voicing by roles.
 
+**Appoggiatura** (`NonChordToneKind.APPOGGIATURA`): a tension attacked on a tactus onset without preparation, dissonant against the harmony there and resolving by melodic step up or down within `maximum_appoggiatura_duration` of the tactus; by its function it includes the accented passing and neighbor tones. The harmony reads suspensions as their resolutions and leaves percussion out, and the root, third or fifth of the chord formed is never one (ADR 0010, reading 2). Defined by spec 005 (005b); the rule is in `analysis/non_chord_tones.py`.
+
 **Anticipation** (`NonChordToneKind.ANTICIPATION`): an unaccented non chord tone, short, approached by melodic step and followed in its voice by the same pitch at the next tactus onset, where it belongs to the next harmony (ADR 0007, reading 5). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
 **Association factors**: the factors that favor hearing a succession of sounds as one line: intervallic proximity, proximity of attacks, formal variability, directional convergence and timbral similarity (Fessel, 2000). Concept, not yet implemented.
@@ -36,7 +38,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Chord symbol** (`ChordIdentity.symbol`, `ChordSymbolMark`): the name of a chord by its root, quality and bass, such as `G7/B`, written above the upper staff as a MusicXML `<harmony>` element; one of the two chord names of the reduction. The string is `ChordIdentity.symbol` (003b, ASCII: `G7/B`, `Bdim`, `F#m7b5`, `Bbmaj7`, `Ebaug`, `C#dim7/E`); the mark that writes it on the score is `ChordSymbolMark`, built by `chord_symbol_marks` in `core/reduction.py` and written by `render/chord_names.py` (003c). Defined by spec 003 (003b and 003c).
 
-**Chord tone**: a pitch sounding in a harmonic window that belongs to its harmony, that is, not removed as a non chord tone; a suspension's resolution takes the suspension's place from the tactus onset. Defined by spec 003 (003a); the removal and the replacement of a suspension are in `analysis/harmonic_segmentation.py`.
+**Chord tone**: a pitch sounding in a harmonic window that belongs to its harmony, that is, not removed as a non chord tone; a tension's resolution takes its place from the tension's tactus onset, and a color tone is a chord tone. Defined by spec 003 (003a); the removal and the replacement of a suspension are in `analysis/harmonic_segmentation.py`.
 
 **Chord vocabulary** (`CHORD_VOCABULARY`): the ten chord qualities that `identify_chord` names, by the sizes in semitones of the third, the fifth and the seventh above the root: major (4, 7), minor (3, 7), diminished (3, 6) and augmented (4, 8) triads, and dominant (4, 7, 10), major (4, 7, 11), minor (3, 7, 10), half diminished (3, 6, 10), diminished (3, 6, 9) and augmented major (4, 8, 11) seventh chords. A seventh chord without its fifth is read by its third and seventh: the fifth is diminished under a diminished seventh, perfect otherwise. A third alone is unidentified. Anything else is an unidentified sonority (ADR 0007, reading 8). Defined by spec 003 (003b); implemented in `analysis/chords.py`.
 
@@ -92,7 +94,11 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Harmonic rhythm**: the rhythm of the changes of harmony; as a rhythmic mode of the reduction (architecture, section 9), each chord is attacked once, in every sounding voice even when a voice keeps its pitch, and lasts as long as its harmonic event. Defined by spec 003 (003c); written by `reduction_score` in `core/reduction.py`.
 
-**Harmonic window** (`HarmonicWindow`): a span of time over which a single harmony is considered to hold, the result of merging reduced verticalities in harmonic segmentation (architecture, section 3). In spec 003 a new window starts where a pitch class appears that the current window does not hold, or where its lowest chord tone changes pitch class; windows never cross a phrase (ADR 0007, reading 7). Each records its chord tones, the plane note of each plane and the non chord tones it removed. Defined by spec 003 (003a); the model is in `core/harmony.py` and the segmentation is in `analysis/harmonic_segmentation.py` (`segment_harmony`).
+**Color tone** (`ColorTone`, `ColorRule`): a dissonance that is a chord member and not a tension, so it counts as a chord tone and names the chord: one whose pitch class another voice sounds both at its tactus onset and at its resolution (`SUSTAINED_PITCH_CLASS`), or one that resolves only when the harmony changes and belongs to a seventh chord (`CHORD_MEMBER`) (ADR 0010, reading 3). Recorded in its window. Defined by spec 005 (005b); the model is in `core/harmony.py` and the rules are in `analysis/non_chord_tones.py`.
+
+**Guard** (lost pitch class file, `tests/eval/expected_lost_pitch_classes.txt`): the committed file with one line per strong pitch class that the reading neither takes as a chord tone nor keeps as a tension, so that a rule that loses one shows in review (ADR 0010, reading 8). Defined by spec 005 (005a); written by `eval/lost_pitch_classes.py`.
+
+**Harmonic window** (`HarmonicWindow`): a span of time over which a single harmony is considered to hold, the result of merging reduced verticalities in harmonic segmentation (architecture, section 3). In spec 003 a new window starts where a pitch class appears that the current window does not hold, or where its lowest chord tone changes pitch class; windows never cross a phrase (ADR 0007, reading 7). Each records its chord tones, the plane note of each plane, its non chord tones, its tensions by plane and its color tones. Defined by spec 003 (003a); the model is in `core/harmony.py` and the segmentation is in `analysis/harmonic_segmentation.py` (`segment_harmony`).
 
 **Heading** (`ScoreHeading`): the title, optional subtitle and composer written at the head of a piano score as MusicXML metadata. `ingest/` reads the title and composer of a source into `IngestedScore`; `reduce` adds the subtitle "Harmonic reduction". Requested by Nico on December 6, 2026; the model is in `core/score.py`.
 
@@ -134,7 +140,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Neighbor tone** (`NonChordToneKind.NEIGHBOR`): an unaccented, short non chord tone approached by melodic step and left by step in the opposite direction, back to the same pitch (ADR 0007, reading 5). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
 
-**Non chord tone** (`NonChordTone`): a sounding note, or the part of it from a tactus onset on, that does not belong to the harmony of its window and is removed by harmonic segmentation: a passing tone, neighbor tone, suspension or anticipation in spec 003. Defined by spec 003 (003a); the model is in `core/harmony.py` and the rules are in `analysis/non_chord_tones.py` (`classify_non_chord_tones`).
+**Non chord tone** (`NonChordTone`): a sounding note, or the part of it from a tactus onset on, that does not belong to the harmony of its window: a tension, which the harmony reads as its resolution, or a surface ornament, which harmonic segmentation removes. Defined by spec 003 (003a); the model is in `core/harmony.py` and the rules are in `analysis/non_chord_tones.py` (`classify_non_chord_tones`).
 
 **Notated voice** (`NotatedVoice`, `Part.voices`): one of the voices written on the staff of a part, as in MusicXML, holding its note events in order of onset with its own rhythm. Most parts have one; a part with two voices on its staff has two. A fact of the notation, not a line.
 
@@ -212,6 +218,8 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Stratum**: a relatively autonomous domain of the texture, such as a melody, a bass, a pedal or a harmonic accompaniment, characterized by its function and its relations with the other strata. Strata form a hierarchy, and their number does not follow from the number of parts or staves (ADR 0004). Concept, not yet implemented.
 
+**Sustained pitch class**: a pitch class that other voices or streams keep sounding, so that a dissonance on it belongs to the harmony; see color tone (ADR 0010, reading 3). Defined by spec 005 (005b).
+
 **Strong pitch class** (`LostPitchClassSettings`): a pitch class of a phrase that sounds at a tactus onset and from there without a gap for at least `minimum_strong_duration` of the tactus, in one or more streams, percussion excluded. A term of the lost pitch class file, with its own setting so that tuning the analysis does not move it. Defined by spec 005 (005a); implemented in `eval/lost_pitch_classes.py`.
 
 **Substratum**: an internal subdivision of a stratum, itself a stratum one level lower in the hierarchy. Concept, not yet implemented.
@@ -220,7 +228,11 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Supporting ornament** (`NonChordToneKind.SUPPORTING_ORNAMENT`): the stretch of a supporting note, from `from_onset` to `until`, that does not count for the harmony, removed from its window like a passing tone and recorded among its non chord tones, such as a short figure of a descant that fills no beat with the kept streams, doubles none of them and resolves no seventh. Defined by spec 004 (004a1); classified by `classify_supporting_notes`.
 
-**Suspension** (`NonChordToneKind.SUSPENSION`): an accented non chord tone prepared by the same pitch in its voice (tied over or repeated) with a consonant preparation, dissonant at the tactus onset and resolving down by melodic step; in spec 003 its resolution takes its place from the tactus onset (ADR 0007, reading 6). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
+**Surface ornament**: a passing tone, neighbor tone, anticipation or supporting ornament: short, on a weak part or without harmonic weight, and removed from the reduction at levels 1 and 2 (ADR 0010, reading 1). Defined by spec 005 (005b).
+
+**Suspension** (`NonChordToneKind.SUSPENSION`): a tension prepared by the same pitch in its voice (repeated, or held), with a preparation that is consonant or a member of a chord of the vocabulary, dissonant at a tactus onset and resolving down by melodic step; a held note is judged at the first tactus onset at which it is dissonant. Its resolution takes its place in the harmony from that onset (ADR 0007, reading 6; ADR 0010, reading 2). Defined by spec 003 (003a); the rule is in `analysis/non_chord_tones.py`.
+
+**Tension** (`TENSION_KINDS`, `PlaneTension`): a dissonance that resolves inside its harmony, a suspension or an appoggiatura. The harmony reads it as its resolution, so the chord names what it resolves into, and its window records it with the plane that sounds it (ADR 0010, reading 1). Defined by spec 005 (005b); the models are in `core/harmony.py`.
 
 **Tactus** (`tactus_duration`): the time span within which attack divergence is judged (Fessel, 1996). In spec 002 it is the beat of the time signature: a quarter in 4/4 and 3/4, a half in 3/2, a dotted quarter in 6/8 and 12/8 (ADR 0005). Defined by spec 002; implemented in `analysis/metric_grid.py`.
 
