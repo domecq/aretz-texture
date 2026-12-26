@@ -444,6 +444,8 @@ By the main session, with throwaway probes outside the package (music21 10.5.2, 
 
 ## 8. Open questions for Nico
 
+Answered by Nico on December 25, 2026: he adopted both recommendations. Question 1: a suspension is tied into its chord only when the source ties it and another voice attacks there; a repeated suspension stays attacked. Question 2: the appoggiatura limit stays at half a tactus in v1, and whole tactus cases are judged in the output.
+
 1. **Tie a suspension into its chord when the source ties it?** In harmonic rhythm every chord is attacked in every voice (spec 003, decision 5), so a suspension prepared by a tie would be written attacked, and a student would read it as an appoggiatura. *Recommendation:* tie it, only when the source ties it (`tied_into`), and only where another voice attacks, so the chord change stays visible and the Roman numeral keeps its carrier; a repeated suspension (BWV 66.6, bar 4) stays attacked, as Bach wrote it. If you say no, `tied_into` is removed and every dissonance is attacked.
 2. **Appoggiaturas of a whole tactus.** An unprepared dissonance on the beat that resolves on the next beat over the same bass, such as BWV 86.6 bar 1 beat 2 (`?(E,A,B)`, then `E V` on beat 3), stays a chord tone with the default of half a tactus, so its window stays unidentified. In the chorales the harmony changes about once per beat, so a whole beat dissonance is as often a chord of its own (a suspended chord, a passing six four) as an appoggiatura. *Recommendation:* keep half a tactus in v1, judge the remaining whole beat cases in the output (they are the unidentified sonorities of a tactus in the reductions file), and widen the setting later if your ear asks for it.
 
