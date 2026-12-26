@@ -25,6 +25,7 @@ from aretz_texture.core.texture import (
     TexturalConfiguration,
     TexturalFeatures,
     TimeSpan,
+    register_roles,
 )
 
 
@@ -72,9 +73,8 @@ def phrase_texture(number: int, onset: int, end: int, span_end: int | None = Non
         closing=PhraseClosing.FERMATA,
     )
     leaf_span = one_span(onset, end if span_end is None else span_end)
-    return PhraseTexture(
-        phrase=phrase, configuration=leaf_of(line_features(), stream(1), span=leaf_span)
-    )
+    leaf = leaf_of(line_features(), stream(1), span=leaf_span)
+    return PhraseTexture(phrase=phrase, configuration=leaf, roles=register_roles(leaf))
 
 
 class TestImmutability:

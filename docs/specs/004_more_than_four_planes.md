@@ -133,6 +133,7 @@ class PlaneAssignment(BaseModel):
     role: PlaneRole
     rule: RoleRule
     kept_streams: tuple[StreamReference, ...]  # streams whose notes count in full
+    percussion_streams: tuple[StreamReference, ...] = ()  # streams that never count
     doubled_plane_number: int | None  # only for DOUBLING: the kept plane it doubles
     explanation: str  # one sentence for a musician, naming the streams
 
@@ -152,7 +153,7 @@ class PhraseTexture(BaseModel):
     roles: PhraseRoles  # new, required
 ```
 
-Validators: `PhraseTexture` has one assignment per leaf, numbered 1 to the leaf count in order; each `kept_streams` is a subset of the streams of its leaf; with two or more planes exactly one `MELODY` and one `BASS`, on different planes (one plane: one `MELODY`); `doubled_plane_number` is given exactly for `DOUBLING` and names a plane with role melody, bass or inner line; `melody_stream`, when given, is a stream of the melody plane; stretches lie inside the phrase. `register_roles` is pure core: plane 1 melody, the last plane bass, the others inner lines, every stream kept, rule `REGISTER_ORDER`. Test builders that construct a `PhraseTexture` by hand use it (three test files).
+Validators: `PhraseTexture` has one assignment per leaf, numbered 1 to the leaf count in order; each `kept_streams` is a subset of the streams of its leaf, as is each `percussion_streams`, and the two share no stream; with two or more planes exactly one `MELODY` and one `BASS`, on different planes (one plane: one `MELODY`); `doubled_plane_number` is given exactly for `DOUBLING` and names a plane with role melody, bass or inner line; `melody_stream`, when given, is a stream of the melody plane; stretches lie inside the phrase. `register_roles` is pure core: plane 1 melody, the last plane bass, the others inner lines, every stream kept, rule `REGISTER_ORDER`. Test builders that construct a `PhraseTexture` by hand use it (three test files).
 
 ### 4.3 Assigning roles (`analysis/plane_roles.py`, 004a1)
 
@@ -168,8 +169,8 @@ def assign_plane_roles(
 def instrumental_stretches(
     score: Score,
     phrase: Phrase,
-    silent_planes: tuple[TexturalConfiguration, ...],
-    other_planes: tuple[TexturalConfiguration, ...],
+    silent_groups: tuple[tuple[StreamReference, ...], ...],  # kept streams of melody, of bass
+    instrument_streams: tuple[StreamReference, ...],  # neither vocal nor percussion
     minimum_tactus_spans: int,
 ) -> tuple[TimeSpan, ...]: ...
 ```
@@ -192,7 +193,7 @@ A **percussion stream** is a stream of a part whose name belongs to the percussi
 
 **Kept streams** (decision 6): never a percussion stream; in the melody plane its vocal streams (all its streams that are not percussion under `HIGHEST_PLANE`); in the bass plane all its streams that are not percussion, since a continuo doubling is the actual bass (spec 003, section 3.4); in an inner line its vocal streams; in the other roles none. So the cornett fused with the soprano in BWV 112.5 is a supporting stream of the melody plane, and its B in bar 6 beat 2, against the soprano's A, is judged as a supporting note (draft: "evaluar por separado las notas de la corneta allí donde diverge").
 
-**Instrumental stretches** (decision 17), only for phrases of more than four planes: a maximal span of the phrase in which no note of the kept streams of the melody plane sounds (or none of the bass plane), that contains an attack of a plane that is not percussion, and that covers at least `minimum_instrumental_stretch` whole tactus spans. Stretches of the melody plane and of the bass plane are joined and listed in order.
+**Instrumental stretches** (decision 17), only for phrases of more than four planes: a maximal span of the phrase in which no note of the kept streams of the melody plane sounds (or none of the bass plane), that contains an attack of an instrumental stream, neither vocal nor percussion, and that covers at least `minimum_instrumental_stretch` whole tactus spans. Stretches of the melody plane and of the bass plane are joined and listed in order. That the attack must be an instrument's (decided by Claude on December 25, 2026, pending Nico's confirmation) follows a corpus fact the measurement of section 7 missed: in BWV 27.6 alto, tenor and bass sing three beats of bar 1 before the two sopranos enter, which with any attack would refuse a chorale whose choir sings throughout. *Rejected:* an attack of any plane that is not percussion.
 
 ```python
 class PlaneRoleSettings(BaseModel):
@@ -234,18 +235,25 @@ The change is entirely inside `segment_harmony`; `analyze_harmony` and `segment_
 2. The notes split into **kept notes** (of kept streams), **percussion notes** (of percussion streams, in any plane) and **supporting notes** (all others).
 3. Kept notes count as in spec 003.
 4. **Percussion notes never count** (draft rule 5; decision 8): they are not chord tones, open no window and are no reading instant. Each window records the percussion notes attacked in it, as `PercussionNote(note, reinforces)`, where `reinforces` says whether its pitch class is among the window's chord tones; one that does not reinforce is an **accent**. The draft case: the timpani D of BWV 91.6 bar 8 beat 1, over A, C and E, is an accent, and the reading is A minor.
-5. **Supporting notes** that spec 003 left as chord tones (not passing, neighbor, anticipation or suspension) are judged by the **supporting note rule** (decided by the main conversation, refined by Claude, decision 2). A supporting note counts when at least one of these holds:
-   1. **Duration** (project): it lasts at least `minimum_supporting_chord_tone_duration` times the tactus of the bar holding its onset.
-   2. **Doubling** (draft rule 3: "los doblajes cuentan como refuerzo"): at its onset a kept chord tone of the same pitch class sounds (a suspension counting as its resolution from its tactus onset, as in spec 003).
-   3. **Chord seventh** (theory: the seventh of a seventh chord resolves down by step in common practice voice leading; draft, "la duración, la preparación y la resolución de una nota breve ayudan a decidir"): the kept chord tones sounding at its onset, with this note added, are identified as a seventh chord (`identify_pitches`, the vocabulary of ADR 0007 reading 8) whose seventh has this note's pitch name, and its notated voice resolves it: the next adjacent note of that voice, or the first note of that voice that starts at or after the next tactus onset, lies a melodic step below. The second form admits an ornamented resolution, as at BWV 70.11 bar 2 beat 2, where the violin goes F5, G5, then E5 on the next beat (decided by Claude on December 8, 2026 after the measurement of section 7, item 5, confirmed by Nico on December 24, 2026, to judge in practice; with the next note only, the F5 the draft wants kept would be dropped).
+5. **Supporting notes** that spec 003 left as chord tones (not passing, neighbor, anticipation or suspension) are judged by the **supporting note rule** (decided by the main conversation, refined by Claude, decision 2), **tactus by tactus** (decided by Claude on December 25, 2026, pending Nico's confirmation): each note is judged in every tactus span where it sounds, on its part inside that span. The part counts when at least one of these holds:
+   1. **Duration** (project): inside the span, its pitch class sounds for at least `minimum_supporting_chord_tone_duration` times the tactus of the bar, adding up the time its voice sounds that pitch (ties and repetitions) and the time any kept stream sounds that pitch class as a chord tone, an instant sounded by both counting once (decided by Nico on December 25, 2026). A kept note adds only the time it sounds as a chord tone: a passing tone, neighbor or anticipation adds none (decided by Nico on December 26, 2026), and a suspension adds only the time before its tactus onset, its resolution counting once it sounds (decided by Claude on December 26, 2026, pending Nico's confirmation, as the narrower reading: BWV 252 bar 9 beat 3 would otherwise change too). The case that decided it is BWV 252 bar 4 beat 1: horn 2 holds G4 from the start of the beat to its half, tied from bar 3 beat 4, and the alto takes G4 from the half, so G sounds through the whole beat and colors the chord, `Am7/C`.
+   2. **Doubling** (draft rule 3: "los doblajes cuentan como refuerzo"): where its part in the span starts, a kept chord tone of the same pitch class sounds (a suspension counting as its resolution from its tactus onset, as in spec 003).
+   3. **Chord seventh** (theory: the seventh of a seventh chord resolves down by step in common practice voice leading; draft, "la duración, la preparación y la resolución de una nota breve ayudan a decidir"): the kept chord tones sounding where its part in the span starts, with this pitch added, are identified as a seventh chord (`identify_pitches`, the vocabulary of ADR 0007 reading 8) whose seventh has this note's pitch name, and its notated voice resolves it: the next adjacent note of that voice, or the first note of that voice that starts at or after the next tactus onset, lies a melodic step below. The second form admits an ornamented resolution, as at BWV 70.11 bar 2 beat 2, where the violin goes F5, G5, then E5 on the next beat (decided by Claude on December 8, 2026 after the measurement of section 7, item 5, confirmed by Nico on December 24, 2026, to judge in practice; with the next note only, the F5 the draft wants kept would be dropped).
 
-   A note of a pedal plane counts only by clause 2: a pedal is held through harmonies it does not belong to, so neither its length nor a seventh makes it a chord tone. A supporting note that does not count becomes a `NonChordTone` of the new kind `SUPPORTING_ORNAMENT` (from its onset, no resolution), recorded in its window and treated like a passing tone: it is no chord tone and no reading instant. Because the segmentation already drops every kind other than suspension in the same way, adding the kind needs no other change to the window walk.
+   Judging by tactus (decided by Claude on December 25, 2026, pending Nico's confirmation) rests on a corpus fact that the rule first approved did not meet: horn 2 of BWV 91.6 repeats D4 in eight separate eighths through bar 5, so each attack is short although the beat is full of D, the root of `D7/A`. *Rejected:* judging each tied note once at its onset, which reads `F#dim/A` at BWV 91.6 bar 5 beat 1.
+
+   A note of a pedal plane counts only by clause 2: a pedal is held through harmonies it does not belong to, so neither its length nor a seventh makes it a chord tone. A part that does not count becomes a `NonChordTone` of the new kind `SUPPORTING_ORNAMENT`, from `from_onset` to `until` (no resolution), recorded in its window and treated like a passing tone over that stretch: it is no chord tone there. The sounding note stays whole, and the stretch is explicit, so the ornament can be audited against the source (decided by Claude on December 25, 2026, pending Nico's confirmation). Where a note starts or stops counting inside its duration, that instant is a reading instant, as the onset of a suspension is.
 6. Windows, chord tones and their walk as in spec 003, over kept notes and counting supporting notes. The last window ends at the latest end of a counting note, so a timpani roll after the fermata stays outside.
 
 ```python
 class NonChordToneKind(StrEnum):
     ...  # the four kinds of spec 003
     SUPPORTING_ORNAMENT = "supporting_ornament"
+
+
+class NonChordTone(BaseModel):
+    ...  # spec 003 fields
+    until: Fraction | None = None  # only for SUPPORTING_ORNAMENT: where the stretch ends
 
 
 class PercussionNote(BaseModel):
@@ -261,7 +269,7 @@ class HarmonicWindow(BaseModel):
 def classify_supporting_notes(
     score: Score,
     kept: tuple[SoundingNote, ...],
-    supporting: tuple[SoundingNote, ...],
+    supporting: SupportingNotes,  # moving notes, and pedal notes that count only by doubling
     tones: tuple[NonChordTone, ...],  # spec 003's classification of all notes of the phrase
     settings: NonChordToneSettings,
 ) -> tuple[NonChordTone, ...]: ...  # the supporting ornaments
@@ -275,12 +283,12 @@ def identify_pitches(pitches: tuple[SpelledPitch, ...]) -> ChordIdentity | Unide
 ```python
 class NonChordToneSettings(BaseModel):
     ...  # spec 003 fields
-    # Ratio of the tactus, greater than 0. Shortest a note of a supporting stream (an
-    # instrument that carries neither the melody, nor the bass, nor a vocal line) must last
-    # to count in the harmony on its own; a shorter one counts only when it doubles a pitch
-    # class of the kept streams or acts as a chord seventh resolving down by step.
-    # 1 is a quarter in 4/4 (decision 2).
-    minimum_supporting_chord_tone_duration: Annotated[Fraction, Field(gt=0)] = Fraction(1)
+    # Ratio of the tactus, greater than 0 and at most 1. Shortest time a supporting stream
+    # (an instrument that carries neither the melody, nor the bass, nor a vocal line) must
+    # sound a pitch inside one tactus for it to count in the harmony on its own; a shorter
+    # one counts only when it doubles a pitch class of the kept streams or acts as a chord
+    # seventh resolving down by step. 1 is a quarter in 4/4 (decision 2).
+    minimum_supporting_chord_tone_duration: Proportion = Fraction(1)
 ```
 
 How the draft's cases fall under the rule. The rows of 70.11, 136.6, 161.6 and 252 were measured on December 8, 2026 (section 7, item 5); the others are expected and are confirmed by criterion 12:
@@ -290,19 +298,19 @@ How the draft's cases fall under the rule. The rows of 70.11, 136.6, 161.6 and 2
 | BWV 251, bar 1, beat 2 | Cornetto 2 C5 over D major, then B4 | duration, or seventh | `D7`, as today |
 | BWV 172.6, bar 6, beat 2 | Violin B flat over C, E, G | duration, or seventh | `C7`, as today |
 | BWV 19.7, bar 11, beat 1 | Horn 2 C5, held | duration | `C7/E`, as today |
-| BWV 91.6, bar 5, beat 1 | Horn 2 D | duration | `D7/A`, as today |
+| BWV 91.6, bar 5, beat 1 | Horn 2 D4, repeated eighths (measured) | duration within the tactus | `D7/A`, as today |
 | BWV 190.7, bar 6, beat 1 | Oboe 3 F sharp | duration | `Bm`, as today |
 | BWV 29.8, bar 6, beat 3 | Trumpet 3 A4 (and the timpani A2, percussion) | duration | `A7/G`, today `A7` |
 | BWV 70.11, bar 2, beat 2 | Violin 1 F5, an eighth, then G5, then E5 on beat 3 (measured) | seventh, ornamented resolution | `G7`, as today |
 | BWV 136.6, bar 1, beat 4 | Violin B5, a sixteenth, then A#5 (measured); kept voices E5, G4, C#4, G3 | seventh, next note a step below | `C#m7b5/G`, as today |
 | BWV 161.6, bar 2, beat 1 | Recorders C5, a sixteenth, figure C5, E5, D5, C5, then B4 on beat 2 (measured) | seventh, ornamented resolution | `Dm7/F`, as today |
-| BWV 252, bar 4, beat 1 | Horn 2 G4, an eighth, then D4, and D4 on beat 2 (measured) | none: a supporting ornament | `Am/C`, today `Am7/C` |
+| BWV 252, bar 4, beat 1 | Horn 2 G4, tied from bar 3 beat 4, half a tactus left, then D4, and D4 on beat 2 (measured); the alto takes G4 for the second half | duration, with the alto (decided by Nico on December 25, 2026) | `Am7/C`, as today |
 
 The last two are the cases the draft names to test the threshold (decision to refine 1); the reduction makes their outcome visible and Nico judges it in review (criterion 31).
 
 ### 4.5 Plane notes (004a1)
 
-Spec 003 takes the lowest pitch of the voices of the last plane and the highest of the others. With roles: the lowest pitch for the plane with role bass and the highest for the others, except that the **melody plane takes the chord tone of its melody stream** when that stream has one in the window, and otherwise its highest (decision 7). Under `REGISTER_ORDER` the bass plane is the last plane and there is no melody stream, so this is spec 003. Percussion planes have no plane notes. In BWV 112.5 bar 6 beat 2 the plane note of the melody plane is the soprano's A, not the cornett's B.
+Spec 003 takes the lowest pitch of the voices of the last plane and the highest of the others. With roles: the lowest pitch for the plane with role bass and the highest for the others, except that the **melody plane takes the chord tone of its melody stream** when that stream has one in the window, and otherwise its highest (decision 7). Under `REGISTER_ORDER` the bass plane is the last plane and there is no melody stream, so this is spec 003. Percussion planes have no plane notes. In BWV 112.5 bar 6 beat 2 the plane note of the melody plane is the soprano's G#4, to which its suspended A4 resolves, not the cornett's B (decided by Claude on December 25, 2026, pending Nico's confirmation).
 
 ### 4.6 Voicing by roles (`voicing/roles.py`, 004a2)
 
@@ -432,10 +440,10 @@ A criterion marked (7.N) takes its corpus value from item N of section 7; if the
 7. Instrumental stretches (synthetic): with the melody silent for two tactus spans while a violin attacks, one stretch over those spans; for one tactus span, none; with the melody sounding and only the bass silent for two spans, one stretch.
 8. Membership (7.2): `refused_phrases` refuses no phrase of the 004a chorales and at least one phrase of each 004b chorale, with the reasons listed in section 7, item 2.
 9. Percussion (synthetic): a timpani note never adds a chord tone, opens a window or is a reading instant; it is recorded in the window where it is attacked, as reinforcing when its pitch class is a chord tone and as an accent otherwise.
-10. Supporting note rule (synthetic, 4/4, kept G3, B3, D4, G4 in a phrase of five planes): a violin quarter F5 counts (duration); a violin eighth F5 followed by E5 counts (seventh); followed by G5 it is a `SUPPORTING_ORNAMENT` and the window reads G; a flute sixteenth D6 counts (doubling); a horn half note A4 counts (duration); with `minimum_supporting_chord_tone_duration` at 2, the violin quarter F5 that then leaps is an ornament. A pedal note foreign to the kept chord tones never counts.
-11. Plane notes: in a phrase of more than four planes, the bass plane takes its lowest voice even when a percussion plane lies lower; the melody plane takes its melody stream's chord tone where an instrument of the same plane is higher (synthetic, and BWV 112.5 bar 6 beat 2, the soprano's A (7.6)).
+10. Supporting note rule (synthetic, 4/4, kept G3, B3, D4, G4 in a phrase of five planes): a violin quarter F5 counts (duration); a violin eighth F5 followed by E5 counts (seventh); followed by G5 it is a `SUPPORTING_ORNAMENT` and the window reads G; a flute sixteenth D6 counts (doubling); a horn half note A4 counts (duration); a violin eighth F5 that then leaps counts with `minimum_supporting_chord_tone_duration` at 1/2 and is an ornament at 1; the setting is refused above 1, since a pitch cannot sound longer than a tactus inside it (decided by Claude on December 25, 2026, pending Nico's confirmation). A pedal note foreign to the kept chord tones never counts.
+11. Plane notes: in a phrase of more than four planes, the bass plane takes its lowest voice even when a percussion plane lies lower; the melody plane takes its melody stream's chord tone where an instrument of the same plane is higher (synthetic, and BWV 112.5 bar 6 beat 2, the soprano's G#4, the resolution of its suspended A4, in the reading `G#dim7/D`) (decided by Claude on December 25, 2026, pending Nico's confirmation).
 12. Corpus readings that must stay (7.5): `D7` at BWV 251 bar 1 beat 2; `C7` at 172.6 bar 6 beat 2; `C7/E` at 19.7 bar 11 beat 1; `D7/A` at 91.6 bar 5 beat 1; `Bm` at 190.7 bar 6 beat 1; `C#m7b5/G` at 136.6 bar 1 beat 4; `G7` at 70.11 bar 2 beat 2 (ornamented resolution, section 4.4); `Dm7/F` at 161.6 bar 2 beat 1.
-13. Corpus readings that change (7.5): BWV 29.8 bar 6 beat 3 reads `A7/G` (`V42`); BWV 91.6 bar 8 beat 1 reads an A minor triad, with the timpani D recorded as an accent in that window; BWV 252 bar 4 beat 1 reads `Am/C`, with the horn's G a supporting ornament.
+13. Corpus readings that change (7.5): BWV 29.8 bar 6 beat 3 reads `A7/G` (`V42`); BWV 91.6 bar 8 beat 1 reads an A minor triad, with the timpani D recorded as an accent in that window; BWV 252 bar 4 beat 1 reads `Am7/C` (`ii65`), as on main: horn 2 sounds G4 for the first half of the beat, tied from bar 3 beat 4, and the alto takes G4 for the second, so the horn's G counts and is no supporting ornament (decided by Nico on December 25, 2026).
 14. **No change at four planes:** the lines of `tests/eval/expected_reductions.txt` for the 333 chorales, and for every phrase of four planes in the other 17, are unchanged; every changed line belongs to a phrase of more than four planes, and the PR states how many changed (slow).
 15. `tests/eval/expected_plane_roles.txt` equals `corpus_plane_role_lines` (slow); `tests/eval/expected_textural_configurations.txt` changes only in the lines of BWV 248.9 1, 248.23 2 and 248.42 4 (issue #22, criterion 16).
 16. Issue #22 rule (section 9, adopted): two voices with 1 of 4 the attacks of the other, all coinciding, do not fuse at ratio 1/2 and do fuse at 1/4 (synthetic); BWV 8.6, 248.59 6 and 190.7 keep the fusions of spec 002 criteria 17 and 18; the changed lines of the committed textural file are listed in the PR.

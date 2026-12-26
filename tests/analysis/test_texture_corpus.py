@@ -192,7 +192,7 @@ def test_homogeneity_is_assumed_only_in_bwv362_phrase_8_and_no_key_changes_insid
 
 
 @pytest.mark.slow
-def test_15_fused_leaves_are_minus_l_and_every_one_of_them_is_plus_d() -> None:
+def test_9_fused_leaves_are_minus_l_and_every_one_of_them_is_plus_d() -> None:
     minus_l = [
         leaf
         for identifier in distinct_corpus_chorales()
@@ -201,5 +201,5 @@ def test_15_fused_leaves_are_minus_l_and_every_one_of_them_is_plus_d() -> None:
         if leaf.density() > 1 and leaf.features.linearity.value is False
     ]
 
-    assert len(minus_l) == 15
+    assert len(minus_l) == 9
     assert all(leaf.features.attack_divergence.value is True for leaf in minus_l)

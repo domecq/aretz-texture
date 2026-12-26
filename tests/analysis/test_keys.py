@@ -139,6 +139,10 @@ def test_transposing_a_phrase_transposes_its_key(
 ) -> None:
     names = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
     assume(len({pitch_class for pitch_class, _ in pitch_classes}) >= 2)
+    # A distribution that maps onto itself when transposed, as D# and A in equal parts, ties
+    # two keys, and the last tie break, the lower pitch class, cannot transpose with them.
+    durations = [sum(d for pc_, d in pitch_classes if pc_ == pc) for pc in range(12)]
+    assume(all(durations[shift:] + durations[:shift] != durations for shift in range(1, 12)))
     original = key_of(*[(f"{names[pc]}4", duration) for pc, duration in pitch_classes], sharps=0)
     moved_sharps = (7 * semitones) % 12  # the signature moves along the circle of fifths
     moved = key_of(

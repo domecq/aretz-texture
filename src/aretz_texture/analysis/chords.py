@@ -42,17 +42,29 @@ CHORD_VOCABULARY: dict[tuple[int, int, int | None], ChordQuality] = {
 def identify_chord(window: HarmonicWindow) -> ChordIdentity | UnidentifiedSonority:
     """Read the chord tones of a window as a chord of the vocabulary, or say why not.
 
-    The root is the pitch name from which every other name lies a third, a fifth or a seventh
-    above by letter, with at least one third; the sizes of those intervals give the quality.
-    An unidentified sonority is a reading, not an error (ADR 0007, reading 8).
-
     Args:
         window: The harmonic window; its chord tones are read, its bass gives the inversion.
 
     Returns:
         The chord identity, or an unidentified sonority with its pitch names and the reason.
     """
-    names = _distinct_names(window.chord_tones)
+    return identify_pitches(window.chord_tones)
+
+
+def identify_pitches(pitches: tuple[SpelledPitch, ...]) -> ChordIdentity | UnidentifiedSonority:
+    """Read simultaneous pitches as a chord of the vocabulary, or say why not.
+
+    The root is the pitch name from which every other name lies a third, a fifth or a seventh
+    above by letter, with at least one third; the sizes of those intervals give the quality.
+    An unidentified sonority is a reading, not an error (ADR 0007, reading 8).
+
+    Args:
+        pitches: At least one pitch, in any order; the lowest gives the inversion.
+
+    Returns:
+        The chord identity, or an unidentified sonority with its pitch names and the reason.
+    """
+    names = _distinct_names(pitches)
     same_letter = _first_pair_on_one_letter(names)
     if same_letter is not None:
         first, second = same_letter
@@ -62,7 +74,8 @@ def identify_chord(window: HarmonicWindow) -> ChordIdentity | UnidentifiedSonori
     roots = candidate_roots(names)
     if not roots:
         return UnidentifiedSonority(pitch_names=names, reason=_reason_without_root(names))
-    return _chord_over(roots[0], names, _name_of(window.bass()))
+    lowest = max(pitches, key=lambda pitch: pitch.highest_first_key())
+    return _chord_over(roots[0], names, _name_of(lowest))
 
 
 def candidate_roots(names: tuple[PitchName, ...]) -> tuple[PitchName, ...]:

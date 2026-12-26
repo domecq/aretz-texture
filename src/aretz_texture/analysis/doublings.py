@@ -53,8 +53,10 @@ def fuse_doublings(score: Score, settings: DoublingSettings) -> tuple[FusedStrea
     """Fuse the notated voices that double each other over the whole score.
 
     Two voices are doublings when their coinciding attack proportion reaches
-    `minimum_coinciding_attack_proportion`; fused streams are the connected groups of that
-    relation. Every notated voice belongs to exactly one fused stream, most of them alone.
+    `minimum_coinciding_attack_proportion` and the sparser one has at least
+    `minimum_attack_count_ratio` of the attacks of the denser one; fused streams are the
+    connected groups of that relation. Every notated voice belongs to exactly one fused
+    stream, most of them alone.
     Fusion is computed once over the whole score, because the doublings of a chorale come
     from its instrumentation (ADR 0005).
 
@@ -71,13 +73,22 @@ def fuse_doublings(score: Score, settings: DoublingSettings) -> tuple[FusedStrea
     group_of = list(range(len(streams)))  # the smallest index of the group, found by union
     for later in range(len(streams)):
         for earlier in range(later):
-            proportion = coinciding_attack_proportion(attacks[earlier], attacks[later])
-            if proportion >= settings.minimum_coinciding_attack_proportion:
+            if _double_each_other(attacks[earlier], attacks[later], settings):
                 _join(group_of, earlier, later)
     members: dict[int, list[StreamReference]] = {}
     for index, stream in enumerate(streams):
         members.setdefault(_root(group_of, index), []).append(stream)
     return tuple(FusedStream(streams=tuple(members[root])) for root in sorted(members))
+
+
+def _double_each_other(
+    first: tuple[Attack, ...], second: tuple[Attack, ...], settings: DoublingSettings
+) -> bool:
+    sparser, denser = sorted((len(first), len(second)))
+    if sparser < settings.minimum_attack_count_ratio * denser:
+        return False
+    proportion = coinciding_attack_proportion(first, second)
+    return proportion >= settings.minimum_coinciding_attack_proportion
 
 
 def _root(group_of: list[int], index: int) -> int:

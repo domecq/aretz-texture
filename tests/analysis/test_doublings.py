@@ -138,3 +138,20 @@ def test_a_voice_of_a_part_with_several_voices_can_fuse_with_another_part() -> N
     )
 
     assert groups_of(score) == [[(1, 1), (2, 1)], [(1, 2)]]
+
+
+def four_attacks_to_one() -> Score:
+    """Return a whole note C4 under four quarters that start on C5: one attack against four."""
+    return score_of(
+        part_of([event(0, 4, "C4")]), part_of(line(["C5", "D5", "E5", "F5"])), bar_durations=(4,)
+    )
+
+
+def test_a_voice_with_a_quarter_of_the_attacks_of_another_does_not_fuse_with_it() -> None:
+    assert groups_of(four_attacks_to_one()) == [[(1, 1)], [(2, 1)]]
+
+
+def test_the_attack_count_ratio_that_lets_two_voices_fuse_is_a_setting() -> None:
+    settings = DoublingSettings(minimum_attack_count_ratio=Fraction(1, 4))
+
+    assert groups_of(four_attacks_to_one(), settings) == [[(1, 1), (2, 1)]]

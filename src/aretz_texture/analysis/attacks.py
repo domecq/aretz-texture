@@ -59,3 +59,23 @@ def voice_attacks(score: Score, stream: StreamReference, span: TimeSpan) -> tupl
         if new_pitches:
             attacks.append(Attack(onset=note_event.onset, pitches=new_pitches, stream=stream))
     return tuple(attacks)
+
+
+def mean_register(score: Score, streams: tuple[StreamReference, ...], span: TimeSpan) -> Fraction:
+    """Return the mean sounding pitch of the pitches some voices attack, exact, in semitones.
+
+    Args:
+        score: The score holding the voices.
+        streams: The notated voices, at least one of which attacks in the span.
+        span: The stretch whose attacks are read.
+
+    Returns:
+        The mean, which orders planes by register (spec 002, section 3.7).
+    """
+    semitones = [
+        pitch.sounding_semitones()
+        for stream in streams
+        for attack in voice_attacks(score, stream, span)
+        for pitch in attack.pitches
+    ]
+    return Fraction(sum(semitones), len(semitones))

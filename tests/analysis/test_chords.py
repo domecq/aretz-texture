@@ -1,9 +1,9 @@
 """Criterion 13: chord identification by stacked thirds, with its fallbacks."""
 
 import pytest
-from tests.core_builders import harmonic_window
+from tests.core_builders import harmonic_window, spelled_pitch
 
-from aretz_texture.analysis.chords import identify_chord
+from aretz_texture.analysis.chords import identify_chord, identify_pitches
 from aretz_texture.core.harmony import ChordIdentity, ChordQuality, UnidentifiedSonority
 
 STACKING_REASON = "the pitches do not stack in thirds from one root"
@@ -157,3 +157,12 @@ def test_a_seventh_of_nine_semitones_over_a_major_third_is_outside_the_vocabular
 
 def test_a_fifth_and_a_seventh_without_a_third_do_not_stack_from_one_root() -> None:
     assert unidentified("Bb4", "G4", "C4").reason == STACKING_REASON
+
+
+def test_identify_pitches_reads_the_lowest_pitch_given_as_the_bass() -> None:
+    pitches = tuple(spelled_pitch(name) for name in ("G4", "C4", "E3"))
+
+    reading = identify_pitches(pitches)
+
+    assert isinstance(reading, ChordIdentity)
+    assert reading.symbol() == "C/E"

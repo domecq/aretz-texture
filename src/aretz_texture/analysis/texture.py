@@ -1,11 +1,10 @@
 """The tree of textural configurations of each phrase of a score (spec 002, section 3.7)."""
 
-from fractions import Fraction
-
-from aretz_texture.analysis.attacks import voice_attacks
+from aretz_texture.analysis.attacks import mean_register, voice_attacks
 from aretz_texture.analysis.doublings import FusedStream, fuse_doublings
 from aretz_texture.analysis.features import leaf_features, root_features
 from aretz_texture.analysis.phrases import segment_phrases
+from aretz_texture.analysis.plane_roles import assign_plane_roles
 from aretz_texture.analysis.settings import FeatureSettings, TexturalAnalysisSettings
 from aretz_texture.core.errors import SilentPhraseError
 from aretz_texture.core.score import Score
@@ -16,7 +15,11 @@ from aretz_texture.core.texture import (
     TexturalAnalysis,
     TexturalConfiguration,
     TimeSpan,
+    register_roles,
 )
+
+# Voices of the reduction: a phrase of at most this many planes needs no choice of lines.
+VOICE_COUNT = 4
 
 
 def analyze_texture(score: Score, settings: TexturalAnalysisSettings) -> TexturalAnalysis:
@@ -39,13 +42,26 @@ def analyze_texture(score: Score, settings: TexturalAnalysisSettings) -> Textura
     fused_streams = fuse_doublings(score, settings.doublings)
     return TexturalAnalysis(
         phrases=tuple(
-            PhraseTexture(
-                phrase=phrase,
-                configuration=_configuration_of(score, settings.features, fused_streams, phrase),
-            )
+            _phrase_texture(score, settings, fused_streams, phrase)
             for phrase in segment_phrases(score, settings.phrases)
         )
     )
+
+
+def _phrase_texture(
+    score: Score,
+    settings: TexturalAnalysisSettings,
+    fused_streams: tuple[FusedStream, ...],
+    phrase: Phrase,
+) -> PhraseTexture:
+    configuration = _configuration_of(score, settings.features, fused_streams, phrase)
+    planes = configuration.leaves()
+    # Spec 003 voices at most four planes by register; names are read only above that.
+    if len(planes) <= VOICE_COUNT:
+        roles = register_roles(configuration)
+    else:
+        roles = assign_plane_roles(score, phrase, planes, settings.roles)
+    return PhraseTexture(phrase=phrase, configuration=configuration, roles=roles)
 
 
 def _configuration_of(
@@ -96,7 +112,7 @@ def _planes_in(
     return sorted(
         present,
         key=lambda plane: (
-            -_mean_register(score, plane, phrase.span),
+            -mean_register(score, plane, phrase.span),
             plane[0].part_number,
             plane[0].voice_number,
         ),
@@ -107,14 +123,3 @@ def _voices_attacking(
     score: Score, fused: FusedStream, span: TimeSpan
 ) -> tuple[StreamReference, ...]:
     return tuple(stream for stream in fused.streams if voice_attacks(score, stream, span))
-
-
-def _mean_register(score: Score, plane: tuple[StreamReference, ...], span: TimeSpan) -> Fraction:
-    """Return the mean sounding pitch of the pitches a plane attacks, exact, in semitones."""
-    semitones = [
-        pitch.sounding_semitones()
-        for stream in plane
-        for attack in voice_attacks(score, stream, span)
-        for pitch in attack.pitches
-    ]
-    return Fraction(sum(semitones), len(semitones))
