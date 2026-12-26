@@ -1,19 +1,30 @@
 """Guard of the reduction: the strong pitch classes that the reading does not keep.
 
-Spec 005, section 3.8 (Nico, December 25, 2026, decision 5).
+Spec 005, section 3.8 (Nico, December 25, 2026, decision 5): a committed file, so that a
+rule that loses a strong pitch class shows as new lines in review. To regenerate
+`tests/eval/expected_lost_pitch_classes.txt` after an intended change, run
+`uv run python -m aretz_texture.eval.lost_pitch_classes`.
 """
 
+import sys
 from fractions import Fraction
 
 from pydantic import BaseModel, ConfigDict
 
+from aretz_texture.analysis.harmonic_segmentation import segment_harmony
 from aretz_texture.analysis.metric_grid import tactus_at, tactus_position, tactus_spans
-from aretz_texture.analysis.settings import Proportion
+from aretz_texture.analysis.settings import (
+    NonChordToneSettings,
+    Proportion,
+    TexturalAnalysisSettings,
+)
 from aretz_texture.analysis.sounding_notes import sounding_notes
 from aretz_texture.analysis.supporting_notes import note_key
+from aretz_texture.analysis.texture import analyze_texture
 from aretz_texture.core.harmony import HarmonicWindow, NonChordTone, PitchName, SoundingNote
 from aretz_texture.core.score import Score
 from aretz_texture.core.texture import PhraseTexture, TexturalAnalysis
+from aretz_texture.ingest.sources import list_distinct_corpus_chorales, read_score
 
 
 class LostPitchClassSettings(BaseModel):
@@ -53,6 +64,24 @@ def lost_pitch_class_lines(
         for phrase_texture in texture.phrases
         for line in _phrase_lines(identifier, score, phrase_texture, windows, settings)
     )
+
+
+def corpus_lost_pitch_class_lines(settings: LostPitchClassSettings) -> tuple[str, ...]:
+    """Analyze the distinct chorales of the corpus and write their guard lines.
+
+    Args:
+        settings: What makes a pitch class strong; the analysis runs with its defaults.
+
+    Returns:
+        The lines of every chorale, in the order of `list_distinct_corpus_chorales`.
+    """
+    lines: list[str] = []
+    for identifier in list_distinct_corpus_chorales():
+        score = read_score(identifier).score
+        texture = analyze_texture(score, TexturalAnalysisSettings())
+        windows = segment_harmony(score, texture, NonChordToneSettings())
+        lines += lost_pitch_class_lines(identifier, score, texture, windows, settings)
+    return tuple(lines)
 
 
 def _phrase_lines(
@@ -155,3 +184,7 @@ def _kind_at(note: SoundingNote, removals: tuple[NonChordTone, ...], moment: Fra
         if is_removed and note_key(tone.note) == note_key(note):
             return tone.kind.value.replace("_", " ")
     return "chord tone"
+
+
+if __name__ == "__main__":
+    sys.stdout.write("\n".join(corpus_lost_pitch_class_lines(LostPitchClassSettings())) + "\n")
