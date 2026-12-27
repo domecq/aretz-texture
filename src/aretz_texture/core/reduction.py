@@ -1,5 +1,6 @@
 """The reduced score: voiced chords and the four part score written from them (spec 003)."""
 
+from dataclasses import dataclass
 from enum import StrEnum
 from fractions import Fraction
 from itertools import pairwise
@@ -22,6 +23,28 @@ from aretz_texture.core.score import Bar, Part, Score
 from aretz_texture.core.texture import TimeSpan
 
 
+class VoiceName(StrEnum):
+    """One of the four voices of the reduction, from the highest down."""
+
+    SOPRANO = "soprano"
+    ALTO = "alto"
+    TENOR = "tenor"
+    BASS = "bass"
+
+
+class VoicedTension(BaseModel):
+    """A dissonance one voice sings inside a chord, with the resolution that follows it."""
+
+    model_config = ConfigDict(frozen=True)
+
+    voice: VoiceName
+    pitch: SpelledPitch  # the dissonance, as voiced
+    onset: Fraction  # the tension's tactus onset, inside the chord span
+    resolution: SpelledPitch  # what the voice sings from resolution_onset on
+    resolution_onset: Fraction  # where the dissonance ends; at most the chord's end
+    tied_into: bool  # the source ties the dissonance over from the same pitch
+
+
 class VoicedChord(BaseModel):
     """A harmonic event voiced on four voices, held for its whole span."""
 
@@ -33,6 +56,47 @@ class VoicedChord(BaseModel):
     tenor: SpelledPitch | None
     bass: SpelledPitch | None
     fermata: bool
+    tensions: tuple[VoicedTension, ...] = ()  # by voice, then onset
+
+    def pitch_of(self, voice: VoiceName) -> SpelledPitch | None:
+        """Return the chord pitch of a voice, or None when the voice rests.
+
+        Args:
+            voice: The voice asked for.
+
+        Returns:
+            The pitch the voice sings in this chord outside its tensions.
+        """
+        pitches = {
+            VoiceName.SOPRANO: self.soprano,
+            VoiceName.ALTO: self.alto,
+            VoiceName.TENOR: self.tenor,
+            VoiceName.BASS: self.bass,
+        }
+        return pitches[voice]
+
+    @model_validator(mode="after")
+    def _check_each_tension_fits_its_chord(self) -> Self:
+        for tension in self.tensions:
+            if self.pitch_of(tension.voice) is None:
+                message = f"the {tension.voice} rests and cannot hold a tension"
+                raise ValueError(message)
+            if not self.span.onset <= tension.onset < tension.resolution_onset <= self.span.end:
+                message = f"the tension at {tension.onset} does not lie inside the chord"
+                raise ValueError(message)
+            if tension.pitch == tension.resolution:
+                message = f"the dissonance at {tension.onset} must differ from its resolution"
+                raise ValueError(message)
+        return self
+
+    @model_validator(mode="after")
+    def _check_tensions_of_one_voice_are_apart(self) -> Self:
+        ordered = sorted(self.tensions, key=lambda tension: (tension.voice, tension.onset))
+        for previous, following in pairwise(ordered):
+            if previous.voice is following.voice and following.onset < previous.resolution_onset:
+                message = f"the tensions of the {previous.voice} overlap at {following.onset}"
+                raise ValueError(message)
+        return self
 
 
 class Reduction(BaseModel):
@@ -57,8 +121,6 @@ class Reduction(BaseModel):
         return self
 
 
-VOICE_NAMES = ("soprano", "alto", "tenor", "bass")
-
 # Quarter lengths of the note values a reduction writes in one piece, longest first: from a
 # double whole note down to a sixty fourth, each plain, dotted or double dotted.
 NOTE_VALUES = tuple(
@@ -77,11 +139,13 @@ def reduction_score(reduction: Reduction, source: Score) -> Score:
     """Write a reduction as a score of four parts, one notated voice each.
 
     The bars and time signatures are those of the source and the key signatures those of the
-    part that holds the lowest plane (spec 003, decision 6). Every chord is attacked in every
-    sounding voice, even when a voice keeps its pitch (harmonic rhythm), and a chord that
-    crosses a bar line is split there and tied, and so is a duration that is not one note value
-    (plain, dotted or double dotted), so that the file reads back as this score and not as a
-    score with the pieces music21 chooses (spec 003, section 3.7).
+    part that holds the lowest plane (spec 003, decision 6). A voice sings in each chord its
+    chord pitch and then each of its tensions, as the dissonance and its resolution (spec 005,
+    section 3.7). Each of these segments is attacked, even when a voice keeps its pitch
+    (harmonic rhythm), except a dissonance that the source ties over from the same pitch. A
+    segment that crosses a bar line is split there and tied, and so is a duration that is not
+    one note value (plain, dotted or double dotted), so that the file reads back as this score
+    and not as a score with the pieces music21 chooses (spec 003, section 3.7).
 
     Args:
         reduction: The voiced chords.
@@ -91,51 +155,140 @@ def reduction_score(reduction: Reduction, source: Score) -> Score:
         A score that `piano_layout` accepts, with unnamed parts: soprano, alto, tenor, bass.
     """
     key_signatures = source.parts[reduction.lowest_plane_part_number - 1].key_signatures
+    pieces = _voice_pieces(reduction, source.bars)
     parts = tuple(
         Part(
             name=None,
             instrument_name=None,
             key_signatures=key_signatures,
-            voices=(NotatedVoice(events=_voice_events(reduction, voice_name, source.bars)),),
+            voices=(NotatedVoice(events=_tied_events(pieces[voice])),),
         )
-        for voice_name in VOICE_NAMES
+        for voice in VoiceName
     )
     return Score(bars=source.bars, time_signatures=source.time_signatures, parts=parts)
 
 
-def _voice_events(
-    reduction: Reduction, voice_name: str, bars: tuple[Bar, ...]
-) -> tuple[NoteEvent, ...]:
-    events: list[NoteEvent] = []
+@dataclass(frozen=True)
+class _Segment:
+    """A stretch of one chord over which a voice sings one pitch."""
+
+    onset: Fraction
+    end: Fraction
+    pitch: SpelledPitch
+    tied_into: bool  # a dissonance the source ties over from the same pitch
+
+
+@dataclass(frozen=True)
+class _Piece:
+    """One written note: a segment, or the part of it that is one note value."""
+
+    onset: Fraction
+    duration: Fraction
+    pitch: SpelledPitch
+    fermata: bool
+    tied_to_previous: bool
+
+
+def _voice_pieces(reduction: Reduction, bars: tuple[Bar, ...]) -> dict[VoiceName, list[_Piece]]:
+    pieces: dict[VoiceName, list[_Piece]] = {voice: [] for voice in VoiceName}
     for voiced in reduction.chords:
-        pitch: SpelledPitch | None = getattr(voiced, voice_name)
-        if pitch is not None:
-            events += _tied_pieces(voiced, pitch, bars)
-    return tuple(events)
+        segments = {voice: _segments(voiced, voice) for voice in VoiceName}
+        held_over = _voices_tied_into_the_chord(voiced, segments, pieces)
+        for voice in VoiceName:
+            _add_chord(pieces[voice], segments[voice], voiced, bars, held=voice in held_over)
+    return pieces
 
 
-def _tied_pieces(
-    voiced: VoicedChord, pitch: SpelledPitch, bars: tuple[Bar, ...]
-) -> list[NoteEvent]:
-    cut_points = [bar.onset for bar in bars if voiced.span.onset < bar.onset < voiced.span.end]
-    edges = [voiced.span.onset, *cut_points, voiced.span.end]
-    pieces: list[tuple[Fraction, Fraction]] = []
+def _segments(voiced: VoicedChord, voice: VoiceName) -> list[_Segment]:
+    pitch = voiced.pitch_of(voice)
+    if pitch is None:
+        return []
+    segments: list[_Segment] = []
+    cursor = voiced.span.onset
+    own = sorted((t for t in voiced.tensions if t.voice is voice), key=lambda t: t.onset)
+    for tension in own:
+        segments.append(_Segment(cursor, tension.onset, pitch, tied_into=False))
+        segments.append(
+            _Segment(tension.onset, tension.resolution_onset, tension.pitch, tension.tied_into)
+        )
+        pitch, cursor = tension.resolution, tension.resolution_onset
+    segments.append(_Segment(cursor, voiced.span.end, pitch, tied_into=False))
+    return [segment for segment in segments if segment.onset < segment.end]
+
+
+def _continues(previous: list[_Piece], segment: _Segment) -> bool:
+    """Return whether a segment may be tied to the last piece of its voice."""
+    if not segment.tied_into or not previous:
+        return False
+    last = previous[-1]
+    return last.onset + last.duration == segment.onset and last.pitch == segment.pitch
+
+
+def _voices_tied_into_the_chord(
+    voiced: VoicedChord,
+    segments: dict[VoiceName, list[_Segment]],
+    pieces: dict[VoiceName, list[_Piece]],
+) -> set[VoiceName]:
+    attacking = {
+        voice for voice, own in segments.items() if own and own[0].onset == voiced.span.onset
+    }
+    held_over = {voice for voice in attacking if _continues(pieces[voice], segments[voice][0])}
+    # The chord change must stay visible and its Roman numeral needs an attacked note, so no
+    # voice is tied over when none would be left to attack (spec 005, section 8).
+    return held_over if attacking - held_over else set()
+
+
+def _add_chord(
+    pieces: list[_Piece],
+    segments: list[_Segment],
+    voiced: VoicedChord,
+    bars: tuple[Bar, ...],
+    *,
+    held: bool,
+) -> None:
+    for index, segment in enumerate(segments):
+        at_chord_onset = segment.onset == voiced.span.onset
+        tied = held if at_chord_onset else _continues(pieces, segment)
+        for number, (onset, duration) in enumerate(_note_values_of(segment, bars)):
+            pieces.append(
+                _Piece(
+                    onset=onset,
+                    duration=duration,
+                    pitch=segment.pitch,
+                    # The fermata stays on the attack of the chord, a dissonance included.
+                    fermata=voiced.fermata and index == 0 and number == 0,
+                    tied_to_previous=tied or number > 0,
+                )
+            )
+
+
+def _note_values_of(segment: _Segment, bars: tuple[Bar, ...]) -> list[tuple[Fraction, Fraction]]:
+    """Return the onsets and durations of the notes that write a segment."""
+    cut_points = [bar.onset for bar in bars if segment.onset < bar.onset < segment.end]
+    edges = [segment.onset, *cut_points, segment.end]
+    values: list[tuple[Fraction, Fraction]] = []
     for onset, end in pairwise(edges):
         cursor = onset
         for duration in _note_value_durations(end - onset):
-            pieces.append((cursor, duration))
+            values.append((cursor, duration))
             cursor += duration
-    last = len(pieces) - 1
-    return [
+    return values
+
+
+def _tied_events(pieces: list[_Piece]) -> tuple[NoteEvent, ...]:
+    # The piece after the last one ties nothing back.
+    tied_to_next = [*(piece.tied_to_previous for piece in pieces), False][1:]
+    return tuple(
         NoteEvent(
-            onset=onset,
-            duration=duration,
-            pitches=(EventPitch(pitch=pitch, tie=_tie_of_piece(index, last)),),
-            # The fermata stays on the attack; a tied continuation does not repeat it.
-            fermata=voiced.fermata and index == 0,
+            onset=piece.onset,
+            duration=piece.duration,
+            pitches=(
+                EventPitch(pitch=piece.pitch, tie=_tie_of(piece.tied_to_previous, continues)),
+            ),
+            fermata=piece.fermata,
         )
-        for index, (onset, duration) in enumerate(pieces)
-    ]
+        for piece, continues in zip(pieces, tied_to_next, strict=False)
+    )
 
 
 def _note_value_durations(duration: Fraction) -> list[Fraction]:
@@ -155,12 +308,10 @@ def _note_value_durations(duration: Fraction) -> list[Fraction]:
     return values
 
 
-def _tie_of_piece(index: int, last: int) -> TieType | None:
-    if last == 0:
-        return None
-    if index == 0:
-        return TieType.START
-    return TieType.STOP if index == last else TieType.CONTINUE
+def _tie_of(from_previous: bool, to_next: bool) -> TieType | None:
+    if from_previous:
+        return TieType.CONTINUE if to_next else TieType.STOP
+    return TieType.START if to_next else None
 
 
 class ChordSymbolMark(BaseModel):

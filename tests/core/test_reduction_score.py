@@ -46,6 +46,16 @@ def events_of(score: Score, part_number: int) -> tuple[NoteEvent, ...]:
     return score.parts[part_number - 1].voices[0].events
 
 
+def without_tensions(reduction: Reduction) -> Reduction:
+    """Return the reduction with plain chords, whose attacks and ties are those of spec 003.
+
+    A chord with a tension attacks inside its span and may be tied into (spec 005, criteria 22
+    to 24), so the two corpus tests of spec 003 read the chords without them.
+    """
+    chords = tuple(c.model_copy(update={"tensions": ()}) for c in reduction.chords)
+    return reduction.model_copy(update={"chords": chords})
+
+
 def test_the_score_has_four_unnamed_parts_with_one_notated_voice_each() -> None:
     reduction = Reduction(chords=(chord(0, 4, "G4", "D4", "B3", "G2"),), lowest_plane_part_number=4)
 
@@ -191,7 +201,7 @@ def test_bwv66_6_reduction_attacks_every_sounding_voice_at_every_chord_onset_and
 ):
     score = corpus_score(BWV66_6)
     events = analyze_surface_harmony(score, corpus_texture(BWV66_6), NonChordToneSettings())
-    reduction = voice_from_planes(events)
+    reduction = without_tensions(voice_from_planes(events))
 
     reduced = reduction_score(reduction, score)
 
@@ -207,7 +217,7 @@ def test_bwv66_6_reduction_attacks_every_sounding_voice_at_every_chord_onset_and
 def test_bwv66_6_reduction_ties_exactly_where_a_chord_crosses_a_bar_line() -> None:
     score = corpus_score(BWV66_6)
     events = analyze_surface_harmony(score, corpus_texture(BWV66_6), NonChordToneSettings())
-    reduction = voice_from_planes(events)
+    reduction = without_tensions(voice_from_planes(events))
     bar_onsets = {bar.onset for bar in score.bars}
 
     reduced = reduction_score(reduction, score)

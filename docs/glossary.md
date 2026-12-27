@@ -92,7 +92,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Harmonic reduction** (`Reduction`, `reduction_score`): the four voice chorale (soprano, alto, tenor, bass) that shows the harmonic structure supporting the texture, the product of the tool; the textural schema is its annex. In spec 003 it is a sequence of voiced chords, written on a grand staff with chord symbols and Roman numerals; slice 003c writes the level 1 events with chord symbols. Defined by spec 003 (003c); the model is in `core/reduction.py` and the score is written by `reduction_score`.
 
-**Harmonic rhythm**: the rhythm of the changes of harmony; as a rhythmic mode of the reduction (architecture, section 9), each chord is attacked once, in every sounding voice even when a voice keeps its pitch, and lasts as long as its harmonic event. Defined by spec 003 (003c); written by `reduction_score` in `core/reduction.py`.
+**Harmonic rhythm**: the rhythm of the changes of harmony; as a rhythmic mode of the reduction (architecture, section 9), each chord is attacked once, in every sounding voice even when a voice keeps its pitch, and lasts as long as its harmonic event; inside a chord a voice with a tension also attacks its dissonance and its resolution (spec 005). Defined by spec 003 (003c); written by `reduction_score` in `core/reduction.py`.
 
 **Color tone** (`ColorTone`, `ColorRule`): a dissonance that is a chord member and not a tension, so it counts as a chord tone and names the chord: one whose pitch class one other voice sounds both at its tactus onset and at its resolution (`SUSTAINED_PITCH_CLASS`), or one that resolves only when the harmony changes and belongs to a seventh chord (`CHORD_MEMBER`) (ADR 0010, reading 3). Recorded in its window. Defined by spec 005 (005b); the model is in `core/harmony.py` and the rules are in `analysis/non_chord_tones.py`.
 
@@ -264,9 +264,13 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Voice**: one of the four lines of the harmonic reduction (soprano, alto, tenor, bass), produced by voicing. Not to be confused with a notated voice of the source or with a line in Fessel's sense.
 
+**Voice name** (`VoiceName`): which of the four voices of the harmonic reduction: soprano, alto, tenor or bass, in that order from the highest down. Defined by spec 005 (005c), as spec 004 section 4.6 sets it out; the enumeration is in `core/reduction.py`.
+
 **Voice source** (`VoiceSource`): where one voice of a voiced chord comes from: the stream of the source, the pitch as written there and the octave transfer applied, so that every note of the reduction can be traced to the score. Defined by spec 004 (004a2); the model is in `core/reduction.py`.
 
-**Voiced chord** (`VoicedChord`): one chord of the harmonic reduction: a time span, the pitch of each of the four voices or a rest, and whether it carries a fermata. Defined by spec 003 (003c); the model is in `core/reduction.py`.
+**Voiced chord** (`VoicedChord`): one chord of the harmonic reduction: a time span, the pitch of each of the four voices or a rest, the tensions they sing inside it and whether it carries a fermata. Defined by spec 003 (003c) and extended by spec 005 (005c); the model is in `core/reduction.py`.
+
+**Voiced tension** (`VoicedTension`): a tension as one voice of a voiced chord sings it: the dissonance from the tension's tactus onset, then its resolution from where the dissonance ends, cut at the chord's end, and whether the source ties the dissonance over. A tied one is written tied to the same pitch before it, except where no voice would then attack at the chord onset (ADR 0010, reading 7). Defined by spec 005 (005c); the model is in `core/reduction.py`, taken from the planes in `voicing/planes.py` and written by `reduction_score`.
 
 **Voicing**: the choice of which pitch each of the four voices of the harmonic reduction takes in a chord (architecture, section 7; package `voicing/`). In spec 003, for textures of four planes, each voice takes the plane note of one plane (`voice_from_planes`). In spec 004, for more planes, soprano and bass take the melody and bass planes and alto and tenor the pair of other plane notes that best covers root, third, seventh and fifth, preferring vocal lines (`voice_reduction`).
 
