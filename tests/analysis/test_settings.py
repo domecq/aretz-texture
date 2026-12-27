@@ -153,19 +153,13 @@ def test_a_supporting_note_duration_outside_zero_to_one_tactus_is_rejected(
         NonChordToneSettings(minimum_supporting_chord_tone_duration=proportion)
 
 
-@pytest.mark.parametrize(
-    "field", ["maximum_appoggiatura_duration", "minimum_sustained_pitch_class_duration"]
-)
-def test_the_dissonance_durations_are_half_a_tactus_by_default(field: str) -> None:
-    assert getattr(NonChordToneSettings(), field) == Fraction(1, 2)
+def test_the_longest_appoggiatura_is_half_a_tactus_by_default() -> None:
+    assert NonChordToneSettings().maximum_appoggiatura_duration == Fraction(1, 2)
 
 
-@pytest.mark.parametrize(
-    "field", ["maximum_appoggiatura_duration", "minimum_sustained_pitch_class_duration"]
-)
 @pytest.mark.parametrize("duration", [Fraction(0), Fraction(3, 2)])
-def test_a_dissonance_duration_outside_zero_to_one_tactus_is_rejected(
-    field: str, duration: Fraction
+def test_an_appoggiatura_duration_outside_zero_to_one_tactus_is_rejected(
+    duration: Fraction,
 ) -> None:
     with pytest.raises(ValidationError):
-        NonChordToneSettings.model_validate({field: duration})
+        NonChordToneSettings.model_validate({"maximum_appoggiatura_duration": duration})

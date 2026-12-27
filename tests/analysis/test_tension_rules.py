@@ -255,3 +255,17 @@ def test_a_dissonance_too_early_to_resolve_does_not_hide_a_later_suspension() ->
         ("G2", NonChordToneKind.NEIGHBOR, BEAT - EIGHTH),
         ("D4", SUSPENSION, BEAT),
     ]
+
+
+def test_a_fifth_above_the_lowest_beside_a_suspension_is_no_suspension() -> None:
+    # A4 and G4 are both held over beat 2 and fall by step. Once the G is read as the F# it
+    # resolves to, the A is the fifth of D major (Nico, December 26, 2026).
+    score = voices(
+        [*tied("A4", 3, BEAT + 1), event(BEAT + 1, 3, "G4")],
+        [*tied("G4", 3, RESOLVED), event(RESOLVED, 8 - RESOLVED, "F#4")],
+        [event(0, 3, "E3"), event(3, 1, "C3"), event(BEAT, 4, "D3")],
+    )
+
+    result = classification(score)
+
+    assert tones_of(result) == [("G4", SUSPENSION, BEAT)]

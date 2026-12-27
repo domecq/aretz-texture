@@ -5,7 +5,7 @@ bach/bwv269: phrase 4, bars 10 to 14, C major: 10.3 Em iii | 11.2 Bm/D vii6 | 11
 bach/bwv269: phrase 5, bars 14 to 18, G major: 14.3 G I | 15.1 D/F# V6 | 15.2 G I | 15.3 F#dim/A vii°6 | 16.1 G/B I6 | 16.3 D V | 17.1 Em vi | 17.2 C IV | 17.3 G I | 18.1 D V
 bach/bwv269: phrase 6, bars 18 to 21, G major: 18.3 G I | 19.1 D/F# V6 | 19.3 C/E IV6 | 20.1 Em vi | 20.2 Am7/C ii65 | 20.3 D V | 21.1 G I
 bach/bwv347: phrase 1, bars 0 to 2, E major: 0.4 A IV | 1.1 F#m ii | 1.2 A/C# IV6 | 1.3 D bVII | 1.4 B/D# V6 | 2.1 Em i | 2.2 B V | 2.3 E I
-bach/bwv347: phrase 2, bars 2 to 4, E major: 2.4 E I | 3.1 A IV | 3.2 G#m/B iii6 | 3.3 A/C# IV6 | 3.4 E/B I64 | 4.2 B V | 4.3 E I
+bach/bwv347: phrase 2, bars 2 to 4, E major: 2.4 E I | 3.1 A IV | 3.2 G#m/B iii6 | 3.3 A/C# IV6 | 3.4 Amaj7 IVM7 | 4.1 E/B I64 | 4.2 B V | 4.3 E I
 bach/bwv347: phrase 3, bars 4 to 6, A major: 4.4 C#m iii | 5.1 D/F# IV6 | 5.2 ?(C#,A) ?(C#,A) | 5.3 E V | 5.4 A/C# I6 | 5.4+1/2 ?(E,A) ?(E,A) | 6.1 D IV | 6.2 A/C# I6 | 6.3 E V
 bach/bwv347: phrase 4, bars 6 to 8, b minor: 6.4 A#dim/C# vii°6 | 7.1 Bm i | 7.2 A#dim7/C# vii°65 | 7.3 Bm/D i6 | 7.3+1/2 ?(G,B) ?(G,B) | 7.4 F#7 V7 | 8.1 Bm i
 bach/bwv347: phrase 5, bars 8 to 10, A major: 8.4 C#m iii | 9.1 F#m vi | 9.2 E7 V7 | 9.3 ?(C#,E) ?(C#,E) | 9.4 Bm ii | 10.1 A I | 10.2 Dmaj7 IVM7 | 10.3 E V
@@ -120,8 +120,8 @@ bach/bwv318: phrase 4, bars 7 to 9, D major: 7.1 D I | 7.2 C#dim/E vii°6 | 7.3 
 bach/bwv318: phrase 5, bars 10 to 11, G major: 10.1 G/B I6 | 10.2 C IV | 10.3 G I | 10.4 C/E IV6 | 11.1 Bdim/D iii°6 | 11.2 ?(C,E) ?(C,E) | 11.3 G I
 bach/bwv318: phrase 6, bars 12 to 13, G major: 12.1 Em vi | 12.2 D/F# V6 | 12.3 G I | 12.4 C/E IV6 | 12.4+1/2 F#m7b5/E viiø42 | 13.1 G/D I64 | 13.2 D V | 13.3 G I
 bach/bwv351: phrase 1, bars 0 to 2, g minor: 0.4 Gm i | 1.2 ?(C#,Eb,G) ?(C#,Eb,G) | 1.3 D V | 1.4 Gm/Bb i6 | 2.1 Adim/C ii°6 | 2.1+1/2 ?(C,D,A) ?(C,D,A) | 2.2 C#dim7 #iv°7 | 2.3 D V
-bach/bwv351: phrase 2, bars 2 to 4, g minor: 2.4 D V | 2.4+1/2 ?(D,Eb,F#,A) ?(D,Eb,F#,A) | 3.1 F#dim7/Eb vii°42 | 3.1+1/2 D7 V7 | 3.3 ?(C,G,B) ?(C,G,B) | 3.4 C IV | 4.1 F#dim/A vii°6 | 4.1+1/2 F#dim7/A vii°65 | 4.2 Bbaug/D III+6 | 4.3 Gm i
-bach/bwv351: phrase 3, bars 4 to 6, g minor: 4.4 F VII | 5.2 C/E IV6 | 5.3 F VII | 5.3+1/2 F7/Eb VII42 | 5.4 ?(D,Eb,F,Bb) ?(D,Eb,F,Bb) | 6.1 Eb VI | 6.2 F VII | 6.2+1/2 Adim/C ii°6 | 6.3 Gm i
+bach/bwv351: phrase 2, bars 2 to 4, g minor: 2.4 D V | 2.4+1/2 ?(D,Eb,F#,A) ?(D,Eb,F#,A) | 3.1 F#dim7/Eb vii°42 | 3.1+1/2 D7 V7 | 3.3 G/B I6 | 3.4 C IV | 4.1 F#dim/A vii°6 | 4.1+1/2 F#dim7/A vii°65 | 4.2 Bbaug/D III+6 | 4.3 Gm i
+bach/bwv351: phrase 3, bars 4 to 6, g minor: 4.4 F VII | 5.2 C/E IV6 | 5.3 F VII | 5.3+1/2 F7/Eb VII42 | 5.4 Bb/D III6 | 6.1 Eb VI | 6.2 F VII | 6.2+1/2 Adim/C ii°6 | 6.3 Gm i
 bach/bwv351: phrase 4, bars 6 to 7, D major: 6.4 Gm iv | 7.1 D I | 7.2 Ebmaj7 bIIM7 | 7.2+1/2 Cm/Eb bvii6 | 7.3 D I
 bach/bwv351: phrase 5, bars 7 to 9, g minor: 7.4 D V | 8.1 F#dim/A vii°6 | 8.2 F#dim7/C vii°43 | 8.3 Gm/Bb i6 | 8.4 C IV | 9.1 D V | 9.3 G I
 bach/bwv302: phrase 1, bars 0 to 2, D major: 0.4 D I | 1.1 Bm vi | 1.2 G IV | 1.3 D/F# I6 | 1.4 C#dim/E vii°6 | 2.1 D I | 2.2 E II | 2.3 A V
@@ -141,7 +141,7 @@ bach/bwv180.7: phrase 1, bars 1 to 3, F major: 1.1 F I | 1.2 C V | 1.3 Dm vi | 1
 bach/bwv180.7: phrase 2, bars 3 to 5, F major: 3.3 C/E V6 | 3.4 F I | 4.1 Bb/D IV6 | 4.2 F I | 4.3 Bb IV | 4.4 F/A I6 | 5.1 C V | 5.2 C7 V7 | 5.3 F I
 bach/bwv180.7: phrase 3, bars 6 to 8, C major: 6.1 F IV | 6.2 Em iii | 6.3 ?(D,F) ?(D,F) | 6.4 Dm/F ii6 | 7.1 Am vi | 7.3 Dm7/F ii65 | 7.4 G V | 8.1 ?(C,E) ?(C,E)
 bach/bwv180.7: phrase 4, bars 8 to 10, C major: 8.3 F IV | 8.4 Bb bVII | 9.1 F/A IV6 | 9.3 C I | 9.4+1/2 ?(C) ?(C) | 10.1 G V | 10.2 G7 V7 | 10.3 ?(C,E) ?(C,E)
-bach/bwv180.7: phrase 5, bars 11 to 12, C major: 11.1 C I | 11.2 ?(F,A,Bb) ?(F,A,Bb) | 11.3 Edim/G iii°6 | 11.4 ?(E,G,A) ?(E,G,A) | 12.1 F IV | 12.2 Gm/Bb v6 | 12.3 C I
+bach/bwv180.7: phrase 5, bars 11 to 12, C major: 11.1 C I | 11.2 ?(F,A,Bb) ?(F,A,Bb) | 11.3 Edim/G iii°6 | 12.1 F IV | 12.2 Gm/Bb v6 | 12.3 C I
 bach/bwv180.7: phrase 6, bars 13 to 15, F major: 13.1 Am iii | 13.2 Dm7 vi7 | 13.3 Edim/G vii°6 | 13.4 F/A I6 | 14.1 Bb IV | 14.2 F/A I6 | 14.3 C V | 14.4 C7 V7 | 15.1 F I
 bach/bwv28.6: phrase 1, bars 0 to 2, G major: 0.4 Am ii | 1.2 E/G# VI6 | 1.3 Am ii | 1.4 D/F# V6 | 2.1 G I
 bach/bwv28.6: phrase 2, bars 2 to 4, a minor: 2.4 E/G# V6 | 3.1 Am i | 3.2 F VI | 3.3 Bm7b5/D iiø65 | 3.4 E V | 4.1 Am i
@@ -196,7 +196,7 @@ bach/bwv386: phrase 3, bars 4 to 6, E major: 4.4 E I | 5.2+1/2 ?(E,B) ?(E,B) | 5
 bach/bwv386: phrase 4, bars 6 to 8, E major: 6.4 E I | 7.1 A IV | 7.2 C#m vi | 7.2+1/2 ?(E,G#) ?(E,G#) | 7.3 F#m7/A ii65 | 7.3+1/2 ?(C#,E,F#) ?(C#,E,F#) | 7.4 B V | 8.1 E I
 bach/bwv386: phrase 5, bars 8 to 10, b minor: 8.4 A VII | 9.1 D III | 9.2 A#dim vii° | 9.3 Bm i | 9.4 A#dim7/E vii°43 | 9.4+1/2 F# V | 10.1 Bm i
 bach/bwv386: phrase 6, bars 10 to 12, A major: 10.4 A/C# I6 | 11.1 E V | 11.2 A I | 11.2+1/2 F#m vi | 11.2+3/4 D/F# IV6 | 11.3 Bm7/D ii65 | 11.4 E V | 12.1 A I
-bach/bwv330: phrase 1, bars 1 to 2, a minor: 1.1 Am i | 1.3 E V | 1.4 D/F# IV6 | 1.4+1/2 F#dim #vi° | 2.1 E/G# V6 | 2.1+1/2 ?(E,G#) ?(E,G#) | 2.2 Am i | 2.2+1/2 ?(D,A) ?(D,A) | 2.3 ?(E,G#,A) ?(E,G#,A) | 2.4 Am i
+bach/bwv330: phrase 1, bars 1 to 2, a minor: 1.1 Am i | 1.3 E V | 1.4 D/F# IV6 | 1.4+1/2 F#dim #vi° | 2.1 E/G# V6 | 2.1+1/2 ?(E,G#) ?(E,G#) | 2.2 Am i | 2.2+1/2 ?(D,A) ?(D,A) | 2.3 E V | 2.4 Am i
 bach/bwv330: phrase 2, bars 3 to 4, a minor: 3.1 Am i | 3.2 G#dim7 vii°7 | 3.3 Am i | 3.3+1/2 F VI | 3.4 G#dim7/D vii°43 | 3.4+1/2 E V | 4.1 Am i | 4.2 Dm/F iv6 | 4.3 E V
 bach/bwv330: phrase 3, bars 5 to 6, C major: 5.1 Am vi | 5.2 ?(D,F,G) ?(D,F,G) | 5.3 C/E I6 | 5.4 F IV | 6.1 Bm7b5/D viiø65 | 6.2 C/E I6 | 6.3 G V | 6.4 C I
 bach/bwv330: phrase 4, bars 7 to 9, a minor: 7.1 G VII | 7.1+1/2 ?(D) ?(D) | 7.2 Em7 v7 | 7.3 Cmaj7 IIIM7 | 7.3+1/2 ?(E,G#) ?(E,G#) | 7.4 Am/C i6 | 8.1 Bm7b5/A iiø42 | 8.1+1/2 ?(D,B) ?(D,B) | 8.2 Am i | 8.2+1/2 ?(D,A) ?(D,A) | 8.3 E V | 9.1 A I
@@ -216,7 +216,7 @@ bach/bwv385: phrase 3, bars 6 to 8, f# minor: 6.3 A III | 6.4 C#7/E# V65 | 7.1 F
 bach/bwv385: phrase 4, bars 8 to 10, D major: 8.4 F#m iii | 9.1 E II | 9.2 C#m7 vii7 | 9.3 A V | 9.3+1/2 F#m7/A iii65 | 9.4 A7 V7 | 10.1 D I
 bach/bwv385: phrase 5, bars 10 to 13, E major: 10.3 Bm v | 10.4 E I | 11.1 ?(C#,A) ?(C#,A) | 11.2 G#m7b5/B iiiø65 | 11.2+1/2 ?(E,G#) ?(E,G#) | 11.3 D bVII | 11.4 G#dim/B iii°6 | 12.1 C#m7 vi7 | 12.2 D#dim vii° | 12.2+1/2 ?(E,G#) ?(E,G#) | 12.3 F#m7/A ii65 | 12.4 B V | 13.1 E I
 bach/bwv385: phrase 6, bars 13 to 14, A major: 13.3 D IV | 13.4 G#dim/B vii°6 | 14.1 A/C# I6 | 14.1+1/2 ?(E,A) ?(E,A) | 14.2 E V | 14.3 A I
-bach/bwv352: phrase 1, bars 1 to 2, a minor: 1.1 Am i | 1.3 E/G# V6 | 1.4 D7/F# IV65 | 2.1+1/2 ?(D,B) ?(D,B) | 2.2 ?(C,A) ?(C,A) | 2.3 ?(E,G#,A) ?(E,G#,A) | 2.4 Am i
+bach/bwv352: phrase 1, bars 1 to 2, a minor: 1.1 Am i | 1.3 E/G# V6 | 1.4 D7/F# IV65 | 2.1+1/2 ?(D,B) ?(D,B) | 2.2 ?(C,A) ?(C,A) | 2.3 E V | 2.4 Am i
 bach/bwv352: phrase 2, bars 3 to 4, a minor: 3.1 Am i | 3.2 F VI | 3.3 G#dim7/D vii°43 | 3.3+1/2 E/G# V6 | 3.4 Dm/F iv6 | 4.1 G#dim/B vii°6 | 4.2 Am/C i6 | 4.2+1/2 ?(E,A) ?(E,A) | 4.3 E V
 bach/bwv352: phrase 3, bars 5 to 6, G major: 5.1 E VI | 5.2 Am ii | 5.3 D/F# V6 | 5.3+1/2 ?(D,A) ?(D,A) | 5.4 G I | 6.1 C/E IV6 | 6.2 Cmaj7 IVM7 | 6.3 D V | 6.4 G I
 bach/bwv352: phrase 4, bars 7 to 8, C major: 7.1 Am vi | 7.2 G V | 7.3 C/E I6 | 7.4 F IV | 8.1 Dm ii | 8.2 C/E I6 | 8.3 G V | 8.4 C I
@@ -356,7 +356,7 @@ bach/bwv159.5: phrase 4, bars 7 to 8, Eb major: 7.1 Cm vi | 7.2 Bb V | 7.3 Eb/G 
 bach/bwv159.5: phrase 5, bars 9 to 10, c minor: 9.1 Cm i | 9.2 ?(Eb,Ab,Bb) ?(Eb,Ab,Bb) | 9.3 Edim/G #iii°6 | 9.4 Fm iv | 10.1 Edim7 #iii°7 | 10.2 Fm iv | 10.3 C I
 bach/bwv159.5: phrase 6, bars 11 to 12, bb minor: 11.1 Fm v | 11.3 Eb/G IV6 | 11.4 Gb VI | 12.1 Bbm/F i64 | 12.2 F V | 12.3 Bb I
 bach/bwv159.5: phrase 7, bars 13 to 14, Bb major: 13.1 Bb/D I6 | 13.1+1/2 ?(F,Bb) ?(F,Bb) | 13.2 Eb IV | 13.3 Cm/Eb ii6 | 13.4 Gm vi | 14.1 Fm v | 14.2 Eb/G IV6 | 14.3 Bb I
-bach/bwv159.5: phrase 8, bars 15 to 16, Eb major: 15.1 Ebmaj7 IM7 | 15.2 Gm/D iii64 | 15.3 Ab/C IV6 | 15.4 Eb/Bb I64 | 15.4+1/2 ?(C,Eb) ?(C,Eb) | 16.1 Bb V | 16.1+1/2 ?(Eb,F,Bb) ?(Eb,F,Bb) | 16.1+3/4 ?(C,F,Bb) ?(C,F,Bb) | 16.2 Bb V | 16.3 Eb I
+bach/bwv159.5: phrase 8, bars 15 to 16, Eb major: 15.1 Ebmaj7 IM7 | 15.2+1/2 ?(Bb) ?(Bb) | 15.3 Ab/C IV6 | 15.4 Eb/Bb I64 | 15.4+1/2 ?(C,Eb) ?(C,Eb) | 16.1 Bb V | 16.1+1/2 ?(Eb,F,Bb) ?(Eb,F,Bb) | 16.1+3/4 ?(C,F,Bb) ?(C,F,Bb) | 16.2 Bb V | 16.3 Eb I
 bach/bwv197.10: phrase 1, bars 0 to 2, F# major: 0.4 Bm iv | 1.2 F#/A# I6 | 1.3 Bm iv | 1.4 F# I | 2.1 G bII | 2.2 C#dim/E v°6 | 2.3 F# I
 bach/bwv197.10: phrase 2, bars 3 to 5, b minor: 3.2 F#m v | 3.3 Bm7 i7 | 3.4 A7/C# VII65 | 4.1 D III | 4.2 G VI | 4.3 C#m7b5/E iiø65 | 4.4 F#7 V7 | 5.1 Bm i
 bach/bwv197.10: phrase 3, bars 5 to 7, D major: 5.4 F# III | 6.1 Bm vi | 6.2 A V | 6.3 D/F# I6 | 7.1 Em7/G ii65 | 7.2 A V | 7.3 D I
@@ -471,7 +471,7 @@ bach/bwv244.44: phrase 3, bars 4 to 6, D major: 4.4 Bm vi | 5.1 C#dim/E vii°6 |
 bach/bwv244.44: phrase 4, bars 6 to 8, b minor: 6.4 D III | 7.1 G VI | 7.2 D#dim7 #iii°7 | 7.3 Em iv | 8.1 B I
 bach/bwv244.44: phrase 5, bars 8 to 10, A major: 8.4 E7/G# V65 | 9.1 A I | 9.2 E/G# V6 | 9.3 D/F# IV6 | 9.4 A/E I64 | 10.1 B7/D# II65 | 10.2 E V | 10.3 A I
 bach/bwv244.44: phrase 6, bars 10 to 12, D major: 10.4 D I | 11.1 Em ii | 11.2 D/F# I6 | 11.3 ?(D,E,A) ?(D,E,A) | 11.3+1/2 ?(E,A,B) ?(E,A,B) | 11.4 ?(C#,A) ?(C#,A) | 12.1 D I
-bach/bwv245.15: phrase 1, bars 1 to 2, E major: 1.1 E I | 1.3 Am iv | 1.4 Em/G i6 | 2.1 Dm/F bvii6 | 2.2 ?(C,D,F,G#) ?(C,D,F,G#) | 2.3 E I
+bach/bwv245.15: phrase 1, bars 1 to 2, E major: 1.1 E I | 1.3 Am iv | 1.4 Em/G i6 | 2.1 Dm/F bvii6 | 2.2 Dm7 bvii7 | 2.3 E I
 bach/bwv245.15: phrase 2, bars 3 to 4, A major: 3.1 Am i | 3.2 Gm bvii | 3.3 C#dim7 iii°7 | 3.4 Fmaj7#5/C# bVI+M43 | 4.1 Dm iv | 4.2 Am i | 4.3 E V
 bach/bwv245.15: phrase 3, bars 5 to 6, a minor: 5.1 Am i | 5.2 E/G# V6 | 5.3 Am i | 5.4 F VI | 6.1 A/C# I6 | 6.2 Dm iv | 6.3 A I
 bach/bwv245.15: phrase 4, bars 7 to 8, a minor: 7.1 Dm iv | 7.2 C III | 7.3 F7 VI7 | 7.4 D7/F# IV65 | 8.1 Gm vii | 8.2 ?(D,F,G#) ?(D,F,G#) | 8.3 A I
@@ -496,7 +496,7 @@ bach/bwv245.14: phrase 6, bars 11 to 12, e minor: 11.1 B7/A V42 | 11.2 E/G# I6 |
 bach/bwv245.14: phrase 7, bars 13 to 14, b minor: 13.1 C#m ii | 13.2 F#m v | 13.3 D7 III7 | 13.4 Em/G iv6 | 14.1 Em7 iv7 | 14.2 F#7 V7 | 14.3 ?(D,B) ?(D,B)
 bach/bwv245.14: phrase 8, bars 15 to 16, A major: 15.1 F#m vi | 15.2 Dmaj7/C# IVM42 | 15.3 G#dim/B vii°6 | 15.4 A/C# I6 | 16.1 ?(E,A,B) ?(E,A,B) | 16.1+1/2 ?(E,F#,B) ?(E,F#,B) | 16.2 C#m7/E iii65 | 16.3 A I
 bach/bwv197.5: phrase 1, bars 0 to 3, A major: 0.4 A I | 1.1 E/G# V6 | 1.3 A/C# I6 | 1.3+1/2 ?(E,A) ?(E,A) | 1.4 G#dim/D vii°64 | 2.1 C#m iii | 2.1+1/2 C#m7 iii7 | 2.2 D IV | 2.2+1/2 ?(D,B) ?(D,B) | 2.3 A/C# I6 | 2.3+1/2 F#m vi | 2.4 E7/D V42 | 2.4+1/2 E V | 3.1 A I
-bach/bwv197.5: phrase 2, bars 3 to 6, A major: 3.4 A I | 4.1 E/G# V6 | 4.2 D/F# IV6 | 4.3 E/G# V6 | 4.4 G#dim/B vii°6 | 5.1 C#/E# III6 | 5.2 F#m vi | 5.3 D IV | 5.4 G#dim/B vii°6 | 6.1 A I
+bach/bwv197.5: phrase 2, bars 3 to 6, A major: 3.4 A I | 4.1 E/G# V6 | 4.2 D/F# IV6 | 4.3 E/G# V6 | 4.4 E7/B V43 | 5.1 C#/E# III6 | 5.2 F#m vi | 5.3 D IV | 5.4 G#dim/B vii°6 | 6.1 A I
 bach/bwv197.5: phrase 3, bars 6 to 8, f# minor: 6.3 A III | 7.1 C#m/E v6 | 7.2 E VII | 7.3 Aaug/C# III+6 | 7.3+1/2 F#m/C# i64 | 7.4 C# V | 8.1 F#m i
 bach/bwv197.5: phrase 4, bars 8 to 9, D major: 8.2 F#m iii | 8.3 G#dim/D #iv°64 | 8.3+1/2 ?(A) ?(A) | 8.4 G#dim/B #iv°6 | 8.4+1/2 E7 II7 | 9.1 A V | 9.2 ?(C#,A) ?(C#,A) | 9.3 D I
 bach/bwv197.5: phrase 5, bars 10 to 12, E major: 10.1 Bm/D v6 | 10.1+1/2 ?(C#) ?(C#) | 10.2 Bm/F# v64 | 10.2+1/2 ?(D,B) ?(D,B) | 10.3 ?(C#,A) ?(C#,A) | 10.4 F#m7/C# ii43 | 10.4+1/2 ?(E,A) ?(E,A) | 11.1 B V | 11.2 E/G# I6 | 11.4 Amaj7/C# IVM65 | 11.4+1/2 ?(F#,A,B) ?(F#,A,B) | 12.1 E I | 12.2 B V | 12.3 E I
@@ -531,7 +531,7 @@ bach/bwv57.8: phrase 1, bars 1 to 5, Bb major: 1.1 Bb I | 1.3 F/A V6 | 2.1 Bb I 
 bach/bwv57.8: phrase 2, bars 6 to 7, Eb major: 6.1 Bb V | 6.2 Adim/C #iv°6 | 6.3 Bb/D V6 | 7.1 Eb I
 bach/bwv57.8: phrase 3, bars 7 to 10, Bb major: 8.1 Bb I | 8.2 ?(Eb,G,A) ?(Eb,G,A) | 8.3 F V | 9.1 Bb/D I6 | 9.2 Gm/D vi64 | 9.3 Eb IV | 10.1 F V
 bach/bwv57.8: phrase 4, bars 10 to 13, Bb major: 11.1 Bb/D I6 | 11.2 Am7/E vii43 | 11.3 F#dim7 #v°7 | 12.1 Gm vi | 12.2 F/A V6 | 12.3 Bb I | 12.3+1/2 ?(Eb,F,Bb) ?(Eb,F,Bb) | 13.1 F V | 13.3 Bb I
-bach/bwv42.7: phrase 1, bars 0 to 2, f# minor: 0.4 F#m i | 1.1 D VI | 1.2 Aaug/C# III+6 | 1.3 C# V | 1.3+1/2 C#7 V7 | 1.4 D#m7b5 #viø7 | 2.1 F#m i | 2.1+1/2 ?(F#,A,B) ?(F#,A,B) | 2.2 C# V | 2.3 F#m i
+bach/bwv42.7: phrase 1, bars 0 to 2, f# minor: 0.4 F#m i | 1.1 D VI | 1.2 F#m/C# i64 | 1.3 C# V | 1.3+1/2 C#7 V7 | 1.4 D#m7b5 #viø7 | 2.1 F#m i | 2.1+1/2 ?(F#,A,B) ?(F#,A,B) | 2.2 C# V | 2.3 F#m i
 bach/bwv42.7: phrase 2, bars 2 to 4, A major: 2.4 F#m vi | 3.1 E/G# V6 | 3.3 A I | 3.4 D/F# IV6 | 3.4+1/2 ?(D,A) ?(D,A) | 4.1 G#dim/D vii°64 | 4.2 E V | 4.3 A I
 bach/bwv42.7: phrase 3, bars 4 to 6, E major: 4.4 A IV | 5.1 Dmaj7/F# bVIIM65 | 5.2 E#dim7/G# #i°65 | 5.3 C#/E# VI6 | 5.4 F#m ii | 6.1 B/D# V6 | 6.2 E I | 6.3 B V
 bach/bwv42.7: phrase 4, bars 6 to 8, f# minor: 6.4 B IV | 7.1 F#m i | 7.2 D VI | 7.3 G#dim/B ii°6 | 7.4 Aaug/C# III+6 | 8.1 D VI | 8.2 Bm iv | 8.3 F#m i
@@ -620,7 +620,7 @@ bach/bwv244.46: phrase 3, bars 6 to 9, b minor: 6.4 Bm/D i6 | 7.1 C#m/E ii6 | 7.
 bach/bwv244.46: phrase 4, bars 9 to 11, b minor: 9.4 Bm i | 10.1 A#dim/C# vii°6 | 10.2 Bm/D i6 | 10.3 ?(C#,F#,B) ?(C#,F#,B) | 10.3+1/2 ?(C#,F#,G#) ?(C#,F#,G#) | 10.4 F# V | 11.1 B I
 bach/bwv245.28: phrase 1, bars 1 to 2, E major: 1.1 A IV | 1.2 E I | 1.3 A/C# IV6 | 1.4 E I | 2.1 A IV | 2.2 B V | 2.3 E I
 bach/bwv245.28: phrase 2, bars 3 to 4, A major: 3.1 Bm ii | 3.2 E/G# V6 | 3.3 E7 V7 | 3.4 A I | 4.1 Bm7/D ii65 | 4.2 E V | 4.3 A I
-bach/bwv245.28: phrase 3, bars 5 to 6, c# minor: 5.1 A VI | 5.2 E/G# III6 | 5.3 D/F# bII6 | 5.4 C#m/E i6 | 6.1 Bm/D vii6 | 6.2 ?(D,E#,A,B) ?(D,E#,A,B) | 6.3 C# I
+bach/bwv245.28: phrase 3, bars 5 to 6, c# minor: 5.1 A VI | 5.2 E/G# III6 | 5.3 D/F# bII6 | 5.4 C#m/E i6 | 6.1 Bm/D vii6 | 6.2 Bm7 vii7 | 6.3 C# I
 bach/bwv245.28: phrase 4, bars 7 to 8, A major: 7.1 F#m vi | 7.2 E V | 7.3 A I | 7.4 C#m7/G# iii43 | 8.1 D/F# IV6 | 8.2 E7/G# V65 | 8.3 A I
 bach/bwv245.28: phrase 5, bars 9 to 10, A major: 9.1 A I | 9.2 D/F# IV6 | 9.3 A/C# I6 | 9.4 Bm7/D ii65 | 10.1 A/E I64 | 10.2 E V | 10.3 A I
 bach/bwv245.28: phrase 6, bars 11 to 12, E major: 11.1 E I | 11.3 F#m ii | 11.4 E I | 12.1 F#m7/A ii65 | 12.2 B V | 12.3 E I
@@ -646,7 +646,7 @@ bach/bwv245.26: phrase 4, bars 6 to 8, Bb major: 6.4 Bb7/Ab I42 | 7.1 Eb/G IV6 |
 bach/bwv245.26: phrase 5, bars 8 to 10, c minor: 8.4 Bb/D VII6 | 9.1 Eb III | 9.2 Eb7/Db III42 | 9.3 Ab/C VI6 | 9.4 Edim7 #iii°7 | 10.1 Fm iv | 10.3 Cm i
 bach/bwv245.26: phrase 6, bars 10 to 12, Eb major: 10.4 Eb7/Db I42 | 11.1 Ab/C IV6 | 11.2 Eb/Bb I64 | 11.3 F7/A II65 | 11.4 Bb V | 12.1 Eb I
 bach/bwv187.7: phrase 1, bars 1 to 4, g minor: 1.1 Gm i | 2.1 Am7b5/C iiø65 | 2.2 D V | 2.3 Eb VI | 3.1 F#dim/A vii°6 | 3.2 Gm/Bb i6 | 3.3 ?(C#,G,Bb) ?(C#,G,Bb) | 4.1 D V
-bach/bwv187.7: phrase 2, bars 5 to 8, g minor: 5.1 D V | 5.2 Gm i | 5.3 ?(D,F,G,A) ?(D,F,G,A) | 6.1 C/E IV6 | 6.2 F#dim vii° | 6.3 D V | 7.1 Gm i | 7.2 Am7b5/C iiø65 | 7.3 D V | 8.1 Gm i
+bach/bwv187.7: phrase 2, bars 5 to 8, g minor: 5.1 D V | 5.2 Gm i | 5.3 Gm7/F i42 | 6.1 C/E IV6 | 6.2 F#dim vii° | 6.3 D V | 7.1 Gm i | 7.2 Am7b5/C iiø65 | 7.3 D V | 8.1 Gm i
 bach/bwv187.7: phrase 3, bars 9 to 12, F major: 9.1 Dm vi | 9.3 Bb/D IV6 | 10.1 Am iii | 10.2 Dm7 vi7 | 10.3 Edim vii° | 11.1 ?(F,A) ?(F,A) | 11.2 Gm7/Bb ii65 | 11.3 C V | 12.1 F I
 bach/bwv187.7: phrase 4, bars 13 to 16, d minor: 13.1 F III | 13.2 G7/F IV42 | 13.3 C#dim/E vii°6 | 14.1 ?(D,F) ?(D,F) | 14.2 C#dim7/G vii°43 | 14.3 A V | 15.1 Bb VI | 15.2 Em7b5/G iiø65 | 15.3 A V | 16.1 D I
 bach/bwv187.7: phrase 5, bars 17 to 20, d minor: 17.1 Bb VI | 18.1 F III | 18.3 F7 III7 | 19.1 D/F# I6 | 19.2 D7 I7 | 19.3 Gm iv | 20.1 D I
@@ -666,12 +666,12 @@ bach/bwv84.5: phrase 1, bars 0 to 3, F# major: 0.4 Bm iv | 1.2 F#/A# I6 | 1.3 Bm
 bach/bwv84.5: phrase 2, bars 3 to 5, b minor: 3.4 F#m v | 4.1 Bm7 i7 | 4.2 A7/C# VII65 | 4.3 D III | 4.4 G VI | 5.1 C#m7b5/E iiø65 | 5.2 F# V | 5.3 Bm i
 bach/bwv84.5: phrase 3, bars 5 to 7, D major: 5.4 F# III | 6.1 Bm vi | 6.2 A/C# V6 | 6.3 D I | 6.4 Bm vi | 7.1 Em7/G ii65 | 7.2 A V | 7.3 D I
 bach/bwv84.5: phrase 4, bars 7 to 9, b minor: 7.4 D III | 8.1 A#dim/C# vii°6 | 8.2 Bm i | 8.3 A#dim7/E vii°43 | 8.3+1/2 ?(C#,A#) ?(C#,A#) | 8.4 Em/G iv6 | 9.1 Bm/F# i64 | 9.2 F# V | 9.3 B I
-bach/bwv245.37: phrase 1, bars 1 to 2, F major: 1.1 F I | 1.3 Bbm iv | 1.4 Fm/Ab i6 | 2.1 Ebm/Gb bvii6 | 2.2 ?(Db,Eb,Gb,A) ?(Db,Eb,Gb,A) | 2.3 F I
+bach/bwv245.37: phrase 1, bars 1 to 2, F major: 1.1 F I | 1.3 Bbm iv | 1.4 Fm/Ab i6 | 2.1 Ebm/Gb bvii6 | 2.2 Ebm7 bvii7 | 2.3 F I
 bach/bwv245.37: phrase 2, bars 3 to 4, bb minor: 3.1 Bbm i | 3.2 Ebm/Gb iv6 | 3.3 Ddim7 #iii°7 | 3.4 Bb7/D I65 | 4.1 Ebm iv | 4.2 Bbm i | 4.3 F V
 bach/bwv245.37: phrase 3, bars 5 to 6, bb minor: 5.1 Bbm i | 5.2 F/A V6 | 5.3 Bbm i | 5.4 Gb VI | 6.1 Bb/D I6 | 6.2 Ebm iv | 6.3 Bb I
 bach/bwv245.37: phrase 4, bars 7 to 8, eb minor: 7.1 Ebm i | 7.2 Abm/Cb iv6 | 7.3 Gdim7 #iii°7 | 8.1 Abm iv | 8.2 ?(Eb,Gb,A) ?(Eb,Gb,A) | 8.3 Bb V
 bach/bwv245.37: phrase 5, bars 9 to 10, Gb major: 9.1 Bbm iii | 9.2 Adim/C #ii°6 | 9.3 Bbm/Db iii6 | 9.4 Cm7b5/Eb #ivø65 | 10.1 Bbm/F iii64 | 10.1+1/2 Db/F V6 | 10.2 Bbm/Db iii6 | 10.3 Gb I
-bach/bwv245.37: phrase 6, bars 11 to 12, f minor: 11.1 Db/F VI6 | 11.2 Ab III | 11.3 Db VI | 11.4 Bbm iv | 12.1 Ebm/Gb vii6 | 12.2 ?(Db,Eb,Gb,A) ?(Db,Eb,Gb,A) | 12.3 F I
+bach/bwv245.37: phrase 6, bars 11 to 12, f minor: 11.1 Db/F VI6 | 11.2 Ab III | 11.3 Db VI | 11.4 Bbm iv | 12.1 Ebm/Gb vii6 | 12.2 Ebm7 vii7 | 12.3 F I
 bach/bwv245.37: phrase 7, bars 13 to 14, bb minor: 13.1 Bbm/Db i6 | 13.2 F V | 13.3 Bbm i | 13.4 Gb VI | 14.1 Bb/D I6 | 14.2 Ebm iv | 14.3 Bb I
 bach/bwv245.37: phrase 8, bars 15 to 17, f minor: 15.1 Ebm vii | 15.2 Db VI | 15.3 Gb bII | 16.1 Db VI | 16.2 Ebm vii | 16.3 Dbaug/F VI+6 | 16.4 Bbm/F iv64 | 17.1 F I
 bach/bwv419: phrase 1, bars 0 to 2, e minor: 0.4 Am iv | 1.1 F bII | 1.2 Bdim/D v°6 | 1.3 C/E VI6 | 1.4 D/F# VII6 | 2.1 G III | 2.2 B/D# V6 | 2.3 Em i
@@ -723,7 +723,7 @@ bach/bwv103.6: phrase 2, bars 2 to 4, b minor: 2.4 Bm i | 3.1 F# V | 3.2 G VI | 
 bach/bwv103.6: phrase 3, bars 4 to 6, A major: 4.4 Bm ii | 5.1 E/G# V6 | 5.3 A I | 6.1 E V | 6.2 C#m/E iii6 | 6.3 A I
 bach/bwv103.6: phrase 4, bars 6 to 8, b minor: 6.4 D III | 7.1 Bm/D i6 | 7.2 F#7/A# V65 | 7.3 Bm i | 7.4 A#dim/C# vii°6 | 8.1 Bm/D i6 | 8.2 C#m7b5/G iiø43 | 8.3 F# V
 bach/bwv103.6: phrase 5, bars 8 to 10, D major: 8.4 Bm vi | 9.1 F#m/A iii6 | 9.2 G IV | 9.3 D/F# I6 | 9.4 ?(D,G,A) ?(D,G,A) | 10.1 ?(D,A) ?(D,A) | 10.1+1/2 ?(D,E) ?(D,E) | 10.2 F#m/A iii6 | 10.3 D I
-bach/bwv103.6: phrase 6, bars 10 to 12, b minor: 10.4 G#dim/B #vi°6 | 11.1 A VII | 11.2 Em iv | 11.4 Bm i | 11.4+1/2 G#m7 #vi7 | 12.1 F# V | 12.1+1/2 ?(C#,B) ?(C#,B) | 12.2 ?(F#,A#,B) ?(F#,A#,B) | 12.3 B I
+bach/bwv103.6: phrase 6, bars 10 to 12, b minor: 10.4 G#dim/B #vi°6 | 11.1 A VII | 11.2 Em iv | 11.4 Bm i | 11.4+1/2 G#m7 #vi7 | 12.1 F# V | 12.1+1/2 ?(C#,B) ?(C#,B) | 12.2 F# V | 12.3 B I
 bach/bwv244.40: phrase 1, bars 1 to 2, E major: 1.1 F#m ii | 1.2 Bm v | 1.3 E/G# I6 | 1.4 C#m/E vi6 | 2.1 D/F# bVII6 | 2.2 A IV | 2.3 E I
 bach/bwv244.40: phrase 2, bars 3 to 4, A major: 3.1 A I | 3.2 D/F# IV6 | 3.3 A/C# I6 | 4.1 Bm7/D ii65 | 4.2 E V | 4.3 A I
 bach/bwv244.40: phrase 3, bars 5 to 6, E major: 5.1 A IV | 5.2 Bm v | 5.3 E/G# I6 | 5.4 C#m/E vi6 | 6.1 D/F# bVII6 | 6.2 A IV | 6.3 E I
@@ -764,8 +764,8 @@ bach/bwv18.5-l: phrase 5, bars 8 to 10, G major: 8.4 A/C# II6 | 9.1 Dm v | 9.2 E
 bach/bwv18.5-l: phrase 6, bars 10 to 13, a minor: 10.4 G VII | 11.1 C III | 11.2 Dm iv | 11.4 Am/C i6 | 12.1 E V | 12.2 F VI | 12.3 Bm7b5/D iiø65 | 12.4 E V | 13.1 ?(C#,A) ?(C#,A)
 bach/bwv298: phrase 1, bars 0 to 2, C major: 0.4 G V | 1.1 C/E I6 | 1.2 G7/B V65 | 1.3 Em7/D iii42 | 1.4 C/E I6 | 2.1 G V | 2.3 C I
 bach/bwv298: phrase 2, bars 2 to 4, C major: 2.4 F IV | 2.4+1/2 ?(C) ?(C) | 3.1 Dm ii | 3.3 F/A IV6 | 3.4 C I | 4.1 G V | 4.2 Em iii | 4.3 C I
-bach/bwv298: phrase 3, bars 4 to 6, d minor: 4.4 F III | 5.1 Dm i | 5.1+1/2 Dm7/C i42 | 5.2 ?(C,D,F,B) ?(C,D,F,B) | 5.3 C VII | 6.1 A/C# V6 | 6.1+1/2 ?(D,A) ?(D,A) | 6.2 C#dim7 vii°7 | 6.3 Dm i
-bach/bwv298: phrase 4, bars 6 to 7, a minor: 6.4 C III | 7.1 F/A VI6 | 7.2 ?(C,F,G#,B) ?(C,F,G#,B) | 7.3 Am i
+bach/bwv298: phrase 3, bars 4 to 6, d minor: 4.4 F III | 5.1 Dm i | 5.1+1/2 Dm7/C i42 | 5.2 Bdim #vi° | 5.3 C VII | 6.1 A/C# V6 | 6.1+1/2 ?(D,A) ?(D,A) | 6.2 C#dim7 vii°7 | 6.3 Dm i
+bach/bwv298: phrase 4, bars 6 to 7, a minor: 6.4 C III | 7.1 F/A VI6 | 7.2 G#dim7 vii°7 | 7.3 Am i
 bach/bwv298: phrase 5, bars 8 to 8, g minor: 8.1 Bbaug/D III+6 | 8.2 Edim #vi° | 8.2+1/2 ?(D) ?(D) | 8.3 Gm i
 bach/bwv298: phrase 6, bars 8 to 9, G major: 8.4 Dm v | 9.1 G7/B I65 | 9.1+1/2 ?(D,F,G) ?(D,F,G) | 9.2 C IV | 9.3 G I
 bach/bwv263: phrase 1, bars 1 to 2, G major: 1.1 G I | 1.3 D/F# V6 | 1.4 G I | 2.1 Am7/G ii42 | 2.2 D/F# V6 | 2.2+1/2 ?(D,F#) ?(D,F#) | 2.3 G I
@@ -976,7 +976,7 @@ bach/bwv64.2: phrase 3, bars 4 to 6, G major: 4.4 Em vi | 5.1 Am ii | 5.2 G I | 
 bach/bwv64.2: phrase 4, bars 6 to 10, G major: 6.4 ?(D,F#) ?(D,F#) | 7.1 D/F# V6 | 7.2 ?(C#,A) ?(C#,A) | 7.3 D7/C V42 | 7.4 G#dim/B #i°6 | 8.1 Am ii | 8.2 F/A bVII6 | 8.3 C IV | 8.4 G/B I6 | 9.1 Dm v | 9.3 Em vi | 9.4 C IV | 10.2 G I
 bach/bwv366: phrase 1, bars 1 to 4, d minor: 1.1 Dm i | 1.3 C#dim/E vii°6 | 2.1 Dm i | 2.2 Bbmaj7 VIM7 | 2.3 Edim/G ii°6 | 3.1 F III | 3.2 Dm/F i6 | 4.1 A V
 bach/bwv366: phrase 2, bars 5 to 8, F major: 5.1 Dm vi | 5.3 A/C# III6 | 6.1 Dm vi | 7.1 Bb/D IV6 | 7.1+1/2 ?(F,A) ?(F,A) | 7.2 Gm7/Bb ii65 | 7.3 C V | 8.1 F I
-bach/bwv366: phrase 3, bars 9 to 12, F major: 9.1 C V | 9.2 ?(C,D,F,G) ?(C,D,F,G) | 9.3 C/E V6 | 10.1 F I | 10.2 ?(E,G,A,Bb) ?(E,G,A,Bb) | 10.3 F/A I6 | 11.1 Em7b5/G viiø65 | 11.3 C V | 12.1 F I
+bach/bwv366: phrase 3, bars 9 to 12, F major: 9.1 C V | 9.2 ?(C,D,F,G) ?(C,D,F,G) | 9.3 C/E V6 | 10.1 F I | 10.2 Am7/G iii42 | 10.3 F/A I6 | 11.1 Em7b5/G viiø65 | 11.3 C V | 12.1 F I
 bach/bwv366: phrase 4, bars 13 to 16, d minor: 13.1 F III | 14.1 Bb VI | 14.3 F/A III6 | 15.1 Edim/G ii°6 | 15.2 G#dim7 #iv°7 | 15.3 A V | 15.3+1/2 A7 V7 | 16.1 D I
 bach/bwv288: phrase 1, bars 0 to 2, d minor: 0.4 A V | 1.1 Dm/F i6 | 1.2 Edim/G ii°6 | 1.3 A7/G V42 | 1.3+1/2 A/E V64 | 1.4 Dm/F i6 | 2.1 Gm/Bb iv6 | 2.1+1/2 ?(G,Bb) ?(G,Bb) | 2.2 A V | 2.3 Dm i
 bach/bwv288: phrase 2, bars 2 to 4, d minor: 2.4 Dm i | 3.1 Bbmaj7 VIM7 | 3.2 G/B IV6 | 3.3 C VII | 3.4 F/C III64 | 4.1 C VII | 4.1+1/2 ?(E,G) ?(E,G) | 4.2 C#dim7 vii°7 | 4.2+1/2 A V | 4.3 Dm i
@@ -1026,7 +1026,7 @@ bach/bwv355: phrase 6, bars 11 to 12, A major: 11.1 F#m vi | 11.2 A7/C# I65 | 11
 bach/bwv355: phrase 7, bars 13 to 14, D major: 13.1 A V | 13.2 G#dim/B #iv°6 | 13.3 A/C# V6 | 13.3+1/2 F#m iii | 13.4 E II | 14.1 F#m iii | 14.2 C# VII | 14.3 D I
 bach/bwv355: phrase 8, bars 15 to 16, A major: 15.1 Bm/D ii6 | 15.2 A/C# I6 | 15.3 G#dim/B vii°6 | 15.3+1/2 E7 V7 | 15.4 ?(C#,A) ?(C#,A) | 15.4+1/2 A/C# I6 | 16.1 Bm7/D ii65 | 16.2 E V | 16.3 A I
 bach/bwv62.6: phrase 1, bars 0 to 2, g minor: 0.4 Gm/Bb i6 | 1.3 Dm v | 1.4 Gm/Bb i6 | 1.4+1/2 ?(F#) ?(F#) | 2.1 Gm i | 2.2 F#dim7/C vii°43 | 2.2+1/2 D V | 2.3 Gm i
-bach/bwv62.6: phrase 2, bars 2 to 4, Bb major: 2.4 Gm vi | 3.3 Bb/D I6 | 3.3+1/2 Eb/G IV6 | 3.4 Dm/F iii6 | 3.4+1/2 Bb/F I64 | 4.1 ?(D,F,G,A) ?(D,F,G,A) | 4.2 Edim #iv° | 4.2+1/2 C7/E II65 | 4.3 F V
+bach/bwv62.6: phrase 2, bars 2 to 4, Bb major: 2.4 Gm vi | 3.3 Bb/D I6 | 3.3+1/2 Eb/G IV6 | 3.4 Dm/F iii6 | 3.4+1/2 Bb/F I64 | 4.1 Gm7/F vi42 | 4.2 Edim #iv° | 4.2+1/2 C7/E II65 | 4.3 F V
 bach/bwv62.6: phrase 3, bars 4 to 6, g minor: 4.4 F VII | 5.2 Am/C ii6 | 5.3 Cm/Eb iv6 | 5.4 Eb VI | 5.4+1/2 ?(D,F#) ?(D,F#) | 6.1 Gm i | 6.2 F#dim7/C vii°43 | 6.2+1/2 D V | 6.3 Gm i
 bach/bwv62.6: phrase 4, bars 6 to 8, g minor: 6.4 D V | 7.1 Gm i | 7.3 Dm v | 7.4 Gm/Bb i6 | 7.4+1/2 ?(F#) ?(F#) | 8.1 Gm i | 8.2 F#dim7/C vii°43 | 8.2+1/2 D V | 8.3 G I
 bach/bwv408: phrase 1, bars 1 to 1, g minor: 1.1 Gm i | 1.2 D/F# V6 | 1.3 Gm i
@@ -1224,12 +1224,12 @@ bach/bwv166.6: phrase 4, bars 7 to 9, g minor: 7.4 Bb III | 8.1 F#dim/A vii°6 |
 bach/bwv328: phrase 1, bars 0 to 2, a minor: 0.4 Em v | 1.2 Dm iv | 1.3 C III | 1.4 ?(D,G,A) ?(D,G,A) | 2.1 Am i
 bach/bwv328: phrase 2, bars 2 to 4, G major: 2.4 Am ii | 3.1 C/E IV6 | 3.1+1/2 ?(C,A) ?(C,A) | 3.2 G I | 3.3 D7/C V42 | 4.1 G I
 bach/bwv328: phrase 3, bars 4 to 6, D major: 4.4 C/E bVII6 | 5.1 D7/A I43 | 5.2+1/2 ?(C,D,A) ?(C,D,A) | 5.3 ?(D,G,A,B) ?(D,G,A,B) | 5.4 Am7/G v42 | 6.1 G IV | 6.1+1/2 Em ii | 6.2 F#m/A iii6 | 6.3 D I
-bach/bwv328: phrase 4, bars 6 to 8, G major: 6.4 A/C# II6 | 6.4+1/2 A7/C# II65 | 7.1 ?(D,F,G) ?(D,F,G) | 7.2 C/E IV6 | 7.3 F bVII | 7.4 Bdim/D iii°6 | 8.1 C IV | 8.2 D V | 8.3 G I
+bach/bwv328: phrase 4, bars 6 to 8, G major: 6.4 A/C# II6 | 6.4+1/2 A7/C# II65 | 7.1 Dm v | 7.2 C/E IV6 | 7.3 F bVII | 7.4 Bdim/D iii°6 | 8.1 C IV | 8.2 D V | 8.3 G I
 bach/bwv328: phrase 5, bars 8 to 10, a minor: 8.4 C III | 9.1 G/B VII6 | 9.2 Am i | 9.2+1/2 ?(F,A) ?(F,A) | 9.2+3/4 F VI | 9.3 G#dim7/D vii°43 | 9.3+1/2 G#dim/B vii°6 | 9.4 E7 V7 | 10.1 Am i
 bach/bwv328: phrase 6, bars 10 to 13, G major: 10.4 Em vi | 11.3 G/B I6 | 11.4 Fmaj7#5/C# bVII+M43 | 12.1 Dm v | 12.2 Em/G vi6 | 12.3 F bVII | 12.4 Bdim/D iii°6 | 13.1 C IV | 13.2 D V | 13.3 G I
 bach/bwv328: phrase 7, bars 13 to 15, G major: 13.4 C/E IV6 | 14.2+1/2 ?(C,D,A) ?(C,D,A) | 14.3 G I | 14.4 D V | 15.1 G I | 15.2 A II | 15.3 D V
 bach/bwv328: phrase 8, bars 15 to 17, G major: 15.4 Dm v | 16.1 F bVII | 16.1+1/2 Dm/F v6 | 16.2 C/E IV6 | 16.3 D7 V7 | 16.4 G I | 16.4+1/2 ?(D,B) ?(D,B) | 17.1 C/E IV6 | 17.2 D V | 17.3 G I
-bach/bwv328: phrase 9, bars 17 to 19, d minor: 17.4 Dm i | 18.1 A/C# V6 | 18.1+1/2 A7/C# V65 | 18.2 ?(D,F#,G) ?(D,F#,G) | 18.3 Em ii | 19.1 G IV | 19.2 A7/C# V65 | 19.3 Dm i
+bach/bwv328: phrase 9, bars 17 to 19, d minor: 17.4 Dm i | 18.1 A/C# V6 | 18.1+1/2 A7/C# V65 | 18.2 D I | 18.3 Em ii | 19.1 G IV | 19.2 A7/C# V65 | 19.3 Dm i
 bach/bwv328: phrase 10, bars 19 to 21, C major: 19.4 F IV | 20.2 C I | 20.3 F IV | 21.1 C I | 21.2 G V | 21.3 C I
 bach/bwv328: phrase 11, bars 21 to 23, G major: 21.4 F bVII | 22.1 G I | 22.2 F/A bVII6 | 22.2+1/2 ?(D,F,G) ?(D,F,G) | 22.3 C IV | 22.4 G/B I6 | 23.1 Am ii | 23.2 Bm7/D iii65 | 23.3 G I
 bach/bwv328: phrase 12, bars 23 to 25, d minor: 23.4 G IV | 24.1 C/E VII6 | 24.3 F III | 24.4 Bbmaj7 VIM7 | 25.1 Em7b5/Bb iiø43 | 25.1+1/2 A7/C# V65 | 25.2 Dm i | 25.3 A V
@@ -1276,7 +1276,7 @@ bach/bwv275: phrase 6, bars 11 to 13, g minor: 11.4 F#dim/A vii°6 | 12.1 Gm/Bb 
 bach/bwv275: phrase 7, bars 13 to 15, d minor: 13.4 A V | 14.1 Dm i | 14.2 Gm/Bb iv6 | 14.3 A V | 15.1 D I
 bach/bwv426: phrase 1, bars 1 to 3, C major: 1.1 C I | 1.2 Em iii | 1.2+1/2 Cmaj7/E IM65 | 1.3 F IV | 2.1 Dm ii | 2.2 Em/G iii6 | 2.3 C/E I6 | 2.4 F IV | 3.1 C I
 bach/bwv426: phrase 2, bars 3 to 6, e minor: 3.4 G III | 4.1 C VI | 4.2 G III | 4.3 C/E VI6 | 4.3+1/2 ?(C,G) ?(C,G) | 4.4 F bII | 5.1 Bdim/D v°6 | 5.2 Em i | 5.3 Am/C iv6 | 6.1 E I
-bach/bwv426: phrase 3, bars 6 to 8, a minor: 6.4 Em v | 7.1 B/D# II6 | 7.1+1/2 B7/D# II65 | 7.2 ?(E,G,A) ?(E,G,A) | 7.3 D/F# IV6 | 7.4 Cmaj7#5/G# III+M43 | 8.1 Am i
+bach/bwv426: phrase 3, bars 6 to 8, a minor: 6.4 Em v | 7.1 B/D# II6 | 7.1+1/2 B7/D# II65 | 7.2 Em v | 7.3 D/F# IV6 | 7.4 Cmaj7#5/G# III+M43 | 8.1 Am i
 bach/bwv426: phrase 4, bars 8 to 10, G major: 8.3 G/B I6 | 8.3+1/2 G7/B I65 | 8.4 C IV | 9.1 D7/F# V65 | 9.2 G I | 9.3 C/E IV6 | 9.4 D V | 10.1 G I
 bach/bwv426: phrase 5, bars 10 to 13, G major: 10.3 G I | 10.4 F#dim/A vii°6 | 11.1 G/B I6 | 11.2 E7/G# VI65 | 11.3 Am ii | 11.4 D V | 13.1 G I
 bach/bwv426: phrase 6, bars 14 to 15, e minor: 14.1 D VII | 14.2 G/B III6 | 14.4 Em7 i7 | 14.5 ?(C,E) ?(C,E) | 14.6 D VII | 15.1 Em i
@@ -1287,7 +1287,7 @@ bach/bwv329: phrase 3, bars 5 to 7, Eb major: 5.3 Eb I | 6.1 Bb V | 6.2+1/2 ?(G,
 bach/bwv329: phrase 4, bars 7 to 9, Eb major: 7.3 Bb V | 7.4 Eb/G I6 | 8.1 Bb7/D V65 | 8.2 ?(Eb,F,G,Bb) ?(Eb,F,G,Bb) | 8.3 Fm7/Ab ii65 | 8.4 Bb V | 9.1 Eb I
 bach/bwv329: phrase 5, bars 9 to 11, Bb major: 9.3 Bb I | 9.4 Gm7 vi7 | 10.1 Eb IV | 10.2 Bb/D I6 | 10.3 F V | 10.4 F7 V7 | 11.1 Bb I
 bach/bwv329: phrase 6, bars 11 to 12, c minor: 11.3 Fm/Ab iv6 | 11.4 Bdim7 vii°7 | 12.1 Cm i
-bach/bwv329: phrase 7, bars 12 to 14, Eb major: 12.3 Bb/D V6 | 12.3+1/2 Bb7/D V65 | 12.4 ?(Eb,G,Ab) ?(Eb,G,Ab) | 13.1 Ddim/F vii°6 | 13.2 Eb/G I6 | 13.3 Dm7b5/Ab viiø43 | 13.4 Bb V | 14.1 Eb I
+bach/bwv329: phrase 7, bars 12 to 14, Eb major: 12.3 Bb/D V6 | 12.3+1/2 Bb7/D V65 | 12.4 Eb I | 13.1 Ddim/F vii°6 | 13.2 Eb/G I6 | 13.3 Dm7b5/Ab viiø43 | 13.4 Bb V | 14.1 Eb I
 bach/bwv405: phrase 1, bars 1 to 3, F major: 1.1 Dm vi | 1.2 Gm/Bb ii6 | 1.3 Am7 iii7 | 1.4 Bb/D IV6 | 2.1 Em7b5/G viiø65 | 2.2 F/A I6 | 2.3 C V | 2.4 F I | 2.4+1/2 ?(C,F,Bb) ?(C,F,Bb) | 3.1 Gm7/Bb ii65 | 3.2 C V | 3.3 F I
 bach/bwv405: phrase 2, bars 4 to 6, a minor: 4.1 F VI | 4.2 C/E III6 | 4.3 G VII | 4.4 Em v | 5.1 D/F# IV6 | 5.1+1/2 ?(D,B) ?(D,B) | 5.2 Am i | 5.4 Dm iv | 6.1 E V | 6.3 A I
 bach/bwv405: phrase 3, bars 7 to 8, A major: 7.2 A I | 7.3 G/B bVII6 | 7.4 A/C# I6 | 8.1 Dm iv | 8.3 A I
@@ -1414,7 +1414,7 @@ bach/bwv296: phrase 6, bars 10 to 12, D major: 10.4 C/E bVII6 | 11.1 D7/F# I65 |
 bach/bwv296: phrase 7, bars 12 to 14, G major: 12.4 G/B I6 | 13.1 C/E IV6 | 13.2 G/D I64 | 13.2+1/2 Em vi | 13.3 D V | 14.1 G I
 bach/bwv297: phrase 1, bars 0 to 1, d minor: 0.4 Dm i | 1.2 Gm iv | 1.3 Dm i
 bach/bwv297: phrase 2, bars 1 to 3, a minor: 1.4 Dm iv | 2.1 Am i | 2.2 Caug/E III+6 | 2.3 F VI | 2.4 Am/C i6 | 2.4+1/2 F VI | 3.1 E V | 3.3 A I
-bach/bwv297: phrase 3, bars 3 to 4, d minor: 3.4 Dm/F i6 | 4.1 Gm/Bb iv6 | 4.2 ?(C#,F,G#,B) ?(C#,F,G#,B) | 4.3 A V
+bach/bwv297: phrase 3, bars 3 to 4, d minor: 3.4 Dm/F i6 | 4.1 Gm/Bb iv6 | 4.2 G#dim7 #iv°7 | 4.3 A V
 bach/bwv297: phrase 4, bars 4 to 6, F major: 4.4 A/C# III6 | 5.1 Dm vi | 5.3 Em7b5 viiø7 | 5.4 F I | 6.1 Em7b5/Bb viiø43 | 6.2 C V | 6.3 F I
 bach/bwv297: phrase 5, bars 6 to 7, d minor: 6.4 Bb VI | 7.1 Em7b5/G iiø65 | 7.2 A V | 7.3 Dm i
 bach/bwv297: phrase 6, bars 7 to 9, F major: 7.4 Dm vi | 8.1 F/A I6 | 8.3 C V | 8.3+1/2 Am/C iii6 | 8.4 Bb/D IV6 | 9.1 F I
@@ -1429,7 +1429,7 @@ bach/bwv154.3: phrase 6, bars 11 to 12, A major: 11.1 A I | 11.1+1/2 F#m7 vi7 | 
 bach/bwv320: phrase 1, bars 1 to 2, C major: 1.1 F IV | 1.3 Bdim/D vii°6 | 2.1 C I | 2.3 C7/Bb I42
 bach/bwv320: phrase 2, bars 3 to 6, F major: 3.1 F/A I6 | 3.2 Gm ii | 3.3 F/A I6 | 4.1 Bb IV | 4.2 F I | 4.3 Bb IV | 5.1 Edim/G vii°6 | 5.2 Gm ii | 5.3 C7 V7 | 6.1 F I
 bach/bwv320: phrase 3, bars 7 to 14, C major: 7.1 Dm ii | 7.2 Dm7/C ii42 | 7.3 Bb bVII | 8.1 F/A IV6 | 8.1+1/2 ?(C,D,A) ?(C,D,A) | 8.2 C7/G I43 | 8.3 F IV | 9.1 C I | 9.2 C7/Bb I42 | 9.3 F#dim/A #iv°6 | 10.1 Gm v | 10.2 F/A IV6 | 10.3 C7/Bb I42 | 11.1 F/A IV6 | 11.2 Bb bVII | 11.3 Edim/G iii°6 | 12.1 F IV | 12.3 C/E I6 | 13.1 F IV | 13.2 Fmaj7/E IVM42 | 13.3 Bdim/D vii°6 | 14.1 C I
-bach/bwv320: phrase 4, bars 15 to 22, d minor: 15.1 C VII | 15.2 C7/Bb VII42 | 15.3 F/A III6 | 16.1 Bb VI | 16.3 Bbmaj7/A VIM42 | 17.1 Edim/G ii°6 | 17.2 Bb/F VI64 | 17.3 Gm7 iv7 | 18.1 A V | 18.3 A7/G V42 | 19.1 Dm/F i6 | 19.2 Em7 ii7 | 19.3 Dm7 i7 | 20.1 Gm iv | 20.2 Dm/A i64 | 20.3 Gm/Bb iv6 | 21.1 Dm/A i64 | 21.2 Em7/G ii65 | 21.3 A V | 21.3+1/2 Faug/A III+6 | 22.1 Dm i
+bach/bwv320: phrase 4, bars 15 to 22, d minor: 15.1 C VII | 15.2 C7/Bb VII42 | 15.3 F/A III6 | 16.1 Bb VI | 16.3 Bbmaj7/A VIM42 | 17.1 Edim/G ii°6 | 17.2 Gm7/F iv42 | 18.1 A V | 18.3 A7/G V42 | 19.1 Dm/F i6 | 19.2 Em7 ii7 | 19.3 Dm7 i7 | 20.1 Gm iv | 20.2 Dm/A i64 | 20.3 Gm/Bb iv6 | 21.1 Dm/A i64 | 21.2 Em7/G ii65 | 21.3 A V | 21.3+1/2 Faug/A III+6 | 22.1 Dm i
 bach/bwv320: phrase 5, bars 23 to 30, C major: 23.1 F#dim/A #iv°6 | 23.2 D II | 23.3 D7/C II42 | 24.1 Gm/Bb v6 | 24.2 F#dim/A #iv°6 | 24.3 Gm v | 25.1 D/F# II6 | 25.2 Em7b5 iiiø7 | 25.3 D7 II7 | 26.1 Gm v | 26.2 D7 II7 | 26.2+1/2 ?(C,D,F#,Bb) ?(C,D,F#,Bb) | 26.3 ?(G,Bb) ?(G,Bb) | 27.1 C/E I6 | 27.3 F IV | 28.1 C/E I6 | 28.2 Bdim/D vii°6 | 28.3 ?(C,E) ?(C,E) | 29.1 Dm7 ii7 | 29.2 C/G I64 | 29.3 G V | 30.1 C I
 bach/bwv320: phrase 6, bars 31 to 38, F major: 31.1 F/A I6 | 32.1 Bb IV | 32.3 F/A I6 | 33.1 Gm ii | 33.2 C/E V6 | 33.3 F I | 34.1 C V | 34.3 C7/Bb V42 | 35.1 F/A I6 | 36.1 Bb IV | 36.2 Edim/G vii°6 | 36.3 F I | 37.2 Bbmaj7 IVM7 | 37.3 C V | 38.1 F I
 bach/bwv325: phrase 1, bars 1 to 2, F major: 1.1 F I | 1.3 C V | 2.1 F I
@@ -1455,13 +1455,13 @@ bach/bwv423: phrase 6, bars 11 to 12, F major: 11.1 F I | 11.2 Bb/D IV6 | 11.3 F
 bach/bwv423: phrase 7, bars 13 to 14, D major: 13.1 D/F# I6 | 13.2+1/2 ?(D,A) ?(D,A) | 13.3 Gm iv | 13.4 D I | 14.1 Gm iv | 14.2 Cm/Eb bvii6 | 14.3 D I
 bach/bwv423: phrase 8, bars 15 to 16, g minor: 15.1 Gm i | 15.3 Cm iv | 15.3+1/2 ?(C,D) ?(C,D) | 15.4 C#dim7 #iv°7 | 16.1 D V | 16.3 Gm i
 bach/bwv310: phrase 1, bars 1 to 3, G major: 1.1 Em vi | 2.1 D/F# V6 | 2.1+1/2 ?(D,F#) ?(D,F#) | 2.2 G I | 2.3 C IV | 2.4 F#dim/A vii°6 | 2.4+1/2 ?(G) ?(G) | 3.1 F#dim/A vii°6 | 3.2 D7 V7 | 3.3 G I
-bach/bwv310: phrase 2, bars 4 to 6, D major: 4.1 A7/C# V65 | 4.2 ?(D,F#,G) ?(D,F#,G) | 4.3 Em ii | 4.4 D/F# I6 | 5.1 G IV | 5.2 D I | 5.3 C#dim/E vii°6 | 5.4 D/F# I6 | 6.1 C#m7b5/G viiø43 | 6.1+1/2 C#dim/E vii°6 | 6.2 A/E V64 | 6.3 D I
+bach/bwv310: phrase 2, bars 4 to 6, D major: 4.1 A7/C# V65 | 4.2 D I | 4.3 Em ii | 4.4 D/F# I6 | 5.1 G IV | 5.2 D I | 5.3 C#dim/E vii°6 | 5.4 D/F# I6 | 6.1 C#m7b5/G viiø43 | 6.1+1/2 C#dim/E vii°6 | 6.2 A/E V64 | 6.3 D I
 bach/bwv310: phrase 3, bars 7 to 8, C major: 7.1 Em iii | 7.2 B/D# VII6 | 7.3 Em iii | 8.1 Am vi | 8.2 B VII | 8.3 C I
 bach/bwv310: phrase 4, bars 9 to 10, e minor: 9.1 B V | 9.2 Em/G i6 | 9.4 B V | 10.1 E I
 bach/bwv292: phrase 1, bars 1 to 2, C major: 1.1 C I | 1.2 G/B V6 | 1.3 Am vi | 1.4 G V | 2.1 C/E I6 | 2.2 F IV | 2.3 C I
 bach/bwv292: phrase 2, bars 3 to 4, G major: 3.1 C IV | 3.2 Bm iii | 3.3 F#m7b5/A viiø65 | 3.4 G I | 4.1 Am7/C ii65 | 4.2 ?(D,G,A) ?(D,G,A) | 4.2+1/2 ?(D,F#,G) ?(D,F#,G) | 4.3 G I
 bach/bwv292: phrase 3, bars 5 to 6, C major: 5.1 Em iii | 5.3 Am/C vi6 | 5.4 G/B V6 | 6.1 F/A IV6 | 6.2 Em7/B iii43 | 6.3 C I
-bach/bwv292: phrase 4, bars 7 to 8, C major: 7.1 F IV | 7.2 Em iii | 7.3 Bm7b5/D viiø65 | 7.4 C I | 8.1 Dm7/F ii65 | 8.2 ?(C,D,G,B) ?(C,D,G,B) | 8.2+1/2 ?(C,G,B) ?(C,G,B) | 8.3 C I
+bach/bwv292: phrase 4, bars 7 to 8, C major: 7.1 F IV | 7.2 Em iii | 7.3 Bm7b5/D viiø65 | 7.4 C I | 8.1 Dm7/F ii65 | 8.2 G/D V64 | 8.3 C I
 bach/bwv292: phrase 5, bars 9 to 10, G major: 9.1 C IV | 9.2 G/B I6 | 9.3 C/E IV6 | 9.4 G/D I64 | 10.1 Am7/C ii65 | 10.2 D V | 10.3 ?(G,B) ?(G,B)
 bach/bwv292: phrase 6, bars 11 to 12, C major: 11.1 C I | 11.3 F IV | 11.4 Bdim/D vii°6 | 12.1 C I | 12.2 G/B V6 | 12.3 C I
 bach/bwv292: phrase 7, bars 13 to 14, C major: 13.1 F IV | 13.2 C I | 13.3 Dm ii | 13.4 Am vi | 14.1 Bm7b5/F viiø43 | 14.2 G V | 14.3 C I
@@ -1498,7 +1498,7 @@ bach/bwv357: phrase 6, bars 11 to 12, c minor: 11.1 Cm/Eb i6 | 11.2 G/B V6 | 11.
 bach/bwv357: phrase 7, bars 13 to 14, c minor: 13.1 Cm/Eb i6 | 13.3 Fm iv | 13.4 Ebaug/G III+6 | 14.1 Abmaj7 VIM7 | 14.3 G V
 bach/bwv357: phrase 8, bars 15 to 16, c minor: 15.1 Cm/Eb i6 | 15.3 Fm iv | 16.1 Cm/G i64 | 16.2 G V | 16.3 C I
 bach/bwv274: phrase 1, bars 1 to 3, g minor: 1.4 Gm/Bb i6 | 2.3 Dm v | 2.4 Gm/Bb i6 | 2.4+1/2 ?(F#) ?(F#) | 3.1 Gm i | 3.2 F#dim7/C vii°43 | 3.2+1/2 D V | 3.3 Gm i
-bach/bwv274: phrase 2, bars 3 to 5, Bb major: 3.4 Gm vi | 4.3 Bb/D I6 | 4.3+1/2 Eb/G IV6 | 4.4 Dm/F iii6 | 5.1 ?(D,F,G,A) ?(D,F,G,A) | 5.2 Edim #iv° | 5.2+1/2 C7/E II65 | 5.3 F V
+bach/bwv274: phrase 2, bars 3 to 5, Bb major: 3.4 Gm vi | 4.3 Bb/D I6 | 4.3+1/2 Eb/G IV6 | 4.4 Dm/F iii6 | 5.1 Gm7/F vi42 | 5.2 Edim #iv° | 5.2+1/2 C7/E II65 | 5.3 F V
 bach/bwv274: phrase 3, bars 6 to 8, g minor: 6.1 F VII | 7.2 Am/C ii6 | 7.3 Cm/Eb iv6 | 7.4 Eb VI | 7.4+1/2 ?(D,F#) ?(D,F#) | 8.1 Gm i | 8.2 F#dim7/C vii°43 | 8.2+1/2 D V | 8.3 Gm i
 bach/bwv274: phrase 4, bars 8 to 10, g minor: 8.4 D V | 9.1 Gm i | 9.3 Dm v | 9.4 Gm/Bb i6 | 9.4+1/2 ?(F#) ?(F#) | 10.1 Gm i | 10.2 F#dim7/C vii°43 | 10.2+1/2 D V | 10.3 G I
 bach/bwv411: phrase 1, bars 1 to 2, G major: 1.1 G I | 2.1 Em vi | 2.1+1/2 ?(G,B) ?(G,B) | 2.2 D7/C V42 | 2.2+1/2 D V | 2.3 G I
@@ -1712,7 +1712,7 @@ bach/bwv227.7: phrase 3, bars 5 to 6, e minor: 5.1 Em/G i6 | 5.1+1/2 ?(D#) ?(D#)
 bach/bwv227.7: phrase 4, bars 7 to 8, e minor: 7.1 Em i | 7.2 ?(D#,E,G,B) ?(D#,E,G,B) | 7.2+1/2 Em i | 7.3 C/E VI6 | 7.4 G III | 7.4+1/2 Em i | 8.1 Am7/C iv65 | 8.2 D VII | 8.3 ?(G,B) ?(G,B) | 8.3+1/2 G III | 8.4 C/G VI64 | 8.4+1/2 ?(F#,G,A) ?(F#,G,A)
 bach/bwv227.7: phrase 5, bars 9 to 11, b minor: 9.1 ?(G,B) ?(G,B) | 9.1+1/2 G VI | 9.2 C#dim/G ii°64 | 9.2+1/2 A7 VII7 | 9.3 D/F# III6 | 9.3+1/2 ?(D,A) ?(D,A) | 9.3+3/4 D III | 9.4 Bm7/F# i43 | 10.1 C#m/G# ii64 | 10.1+1/2 C#dim ii° | 10.2 Bm i | 10.2+1/2 G VI | 10.3 C#m7b5/E iiø65 | 10.3+1/2 ?(C#,B) ?(C#,B) | 10.4 F# V | 11.1 ?(D#,B) ?(D#,B) | 11.1+1/2 B I | 11.2+1/2 ?(A,B) ?(A,B)
 bach/bwv227.7: phrase 6, bars 11 to 13, e minor: 11.3 Em i | 12.1 F#m7b5/C iiø43 | 12.1+1/2 ?(F#,A) ?(F#,A) | 12.2 ?(E,G) ?(E,G) | 12.2+1/2 Em/G i6 | 12.3 D7/A VII43 | 12.3+1/2 D/F# VII6 | 12.4 Bm/F# v64 | 13.1 E/G# I6 | 13.1+1/2 ?(E,G#) ?(E,G#) | 13.2 F#m7b5 iiø7 | 13.2+1/2 ?(E,A) ?(E,A) | 13.3 E I
-bach/bwv127.5: phrase 1, bars 0 to 2, F major: 0.4 F I | 1.2 C/G V64 | 1.2+1/2 ?(E,F,G) ?(E,F,G) | 1.3 C V | 1.4 F/A I6 | 2.1 Bb IV | 2.2 Edim/G vii°6 | 2.3 F I
+bach/bwv127.5: phrase 1, bars 0 to 2, F major: 0.4 F I | 1.2 Fmaj7 IM7 | 1.3 C V | 1.4 F/A I6 | 2.1 Bb IV | 2.2 Edim/G vii°6 | 2.3 F I
 bach/bwv127.5: phrase 2, bars 2 to 4, d minor: 2.4 Dm i | 3.1 Edim/G ii°6 | 3.2 Bb VI | 3.3 C/E VII6 | 3.3+1/2 ?(C,A) ?(C,A) | 3.4 Gm iv | 4.1 Dm i | 4.1+1/2 ?(F,A) ?(F,A) | 4.2 Edim/Bb ii°64 | 4.3 A V
 bach/bwv127.5: phrase 3, bars 4 to 6, C major: 4.4 Dm ii | 5.1 C/E I6 | 5.2 F IV | 5.3 Am/E vi64 | 5.3+1/2 F/A IV6 | 5.4 G7 V7 | 6.1 C/G I64 | 6.2 G V | 6.3 C I
 bach/bwv127.5: phrase 4, bars 6 to 8, a minor: 6.4 F VI | 7.1 Bb bII | 7.2 Edim/G v°6 | 7.3 F/A VI6 | 7.4 C III | 8.1 Bm ii | 8.2 G#dim/B vii°6 | 8.2+1/2 E7 V7 | 8.3 Am i
@@ -1942,11 +1942,11 @@ bach/bwv136.6: phrase 5, bars 10 to 12, b minor: 10.4 Em/G iv6 | 11.1 ?(C#,F#) ?
 bach/bwv136.6: not voiced: phrase 1 has 5 planes
 bach/bwv418: phrase 1, bars 0 to 2, e minor: 0.4 Am iv | 1.2 E/G# I6 | 1.3 Am iv | 1.4 D/F# VII6 | 2.1 G III | 2.2 B/D# V6 | 2.3 Em i
 bach/bwv418: phrase 2, bars 2 to 4, a minor: 2.4 C III | 3.1 Fmaj7 VIM7 | 3.2 D/F# IV6 | 3.3 G VII | 3.3+1/2 G7 VII7 | 3.4 E/G# V6 | 4.1 Am i
-bach/bwv418: phrase 3, bars 4 to 6, e minor: 4.4 E I | 5.1 Am/C iv6 | 5.2 Bm v | 5.3 Am iv | 5.3+1/2 Am7/G iv42 | 5.4 Dm/F vii6 | 6.1 G#dim7/D #iii°43 | 6.1+1/2 ?(G#,B) ?(G#,B) | 6.2 Dm/F vii6 | 6.3 Em i
+bach/bwv418: phrase 3, bars 4 to 6, e minor: 4.4 E I | 5.1 Am/C iv6 | 5.2 Bm v | 5.3 Am iv | 5.3+1/2 Am7/G iv42 | 5.4 Dm/F vii6 | 6.1 G#dim7/D #iii°43 | 6.1+1/2 ?(G#,B) ?(G#,B) | 6.2 Bm7b5/F vø43 | 6.3 Em i
 bach/bwv418: phrase 4, bars 6 to 8, e minor: 6.4 G/B III6 | 7.1 Am/C iv6 | 7.2 A/C# IV6 | 7.3 Bm/D v6 | 7.4 B7/D# V65 | 8.1 E I
 bach/bwv418: phrase 5, bars 8 to 10, C major: 8.4 Am vi | 9.1 Dm/F ii6 | 9.2 D7/F# II65 | 9.3 G V | 9.4 G7 V7 | 9.4+1/2 G V | 10.1 C I
 bach/bwv418: phrase 6, bars 10 to 12, G major: 10.4 G I | 11.1 Am ii | 11.2 G/B I6 | 11.3 C IV | 11.4 Am ii | 12.1 D/F# V6 | 12.2+1/2 ?(D,F#) ?(D,F#) | 12.3 G I
-bach/bwv418: phrase 7, bars 12 to 14, e minor: 12.4 G III | 13.1 C/E VI6 | 13.2 Cmaj7/E VIM65 | 13.3 F bII | 14.1 B/D# V6 | 14.2 D#dim/F# vii°6 | 14.3 Em i
+bach/bwv418: phrase 7, bars 12 to 14, e minor: 12.4 G III | 13.1 C/E VI6 | 13.2 Cmaj7/E VIM65 | 13.3 F bII | 14.1 B/D# V6 | 14.2 B7/F# V43 | 14.3 Em i
 bach/bwv418: phrase 8, bars 14 to 16, a minor: 14.4 G/B VII6 | 15.1 C III | 15.2 F VI | 15.3 Am/E i64 | 15.3+1/2 ?(D,B) ?(D,B) | 15.4 E V | 16.1 A I
 bach/bwv69.6: phrase 1, bars 0 to 2, G major: 0.4 G I | 1.2 D/F# V6 | 1.3 G I | 1.4 C/E IV6 | 2.1 G/B I6 | 2.2 D V | 2.3 G I
 bach/bwv69.6: phrase 2, bars 2 to 4, G major: 2.4 C IV | 3.1 D V | 3.2 C/E IV6 | 3.3 G I | 3.3+1/2 Gmaj7/F# IM42 | 3.4 C IV | 4.1 D V | 4.3 G I
@@ -1959,7 +1959,7 @@ bach/bwv327: phrase 2, bars 4 to 8, A major: 4.3 F#/A# VI6 | 5.1 Bm ii | 5.3 Bm7
 bach/bwv327: phrase 3, bars 8 to 12, b minor: 8.3 Bm i | 9.1 A/C# VII6 | 9.3 D III | 10.1 Em7/G iv65 | 10.2 A VII | 10.3 Bm i | 11.1 G VI | 11.2 C#m7b5/E iiø65 | 11.3 F# V | 12.1 Bm i
 bach/bwv327: phrase 4, bars 12 to 16, D major: 12.3 A/C# V6 | 13.1 D I | 13.2 F#m/C# iii64 | 13.3 Bm vi | 14.1 A/C# V6 | 14.2 ?(E,A,B) ?(E,A,B) | 14.3 A7 V7 | 15.1 D/A I64 | 15.2 Em/G ii6 | 15.3 A7 V7 | 16.1 D I
 bach/bwv155.5: phrase 1, bars 0 to 2, g minor: 0.4 F VII | 1.2 ?(C,E) ?(C,E) | 1.3 F VII | 1.4 Cm iv | 2.1 Bb/D III6 | 2.2 F VII | 2.3 Gm i
-bach/bwv155.5: phrase 2, bars 2 to 4, C major: 2.4 C/E I6 | 3.1 F IV | 3.3+1/2 ?(C,A) ?(C,A) | 3.4 G/D V64 | 4.1 C I | 4.2 ?(C,G,B) ?(C,G,B) | 4.3 ?(C,E) ?(C,E)
+bach/bwv155.5: phrase 2, bars 2 to 4, C major: 2.4 C/E I6 | 3.1 F IV | 3.3+1/2 ?(C,A) ?(C,A) | 3.4 G/D V64 | 4.1 C I | 4.2 G V | 4.3 ?(C,E) ?(C,E)
 bach/bwv155.5: phrase 3, bars 4 to 6, C major: 4.4 F IV | 5.1 Dm ii | 5.2 C/E I6 | 5.3 G V | 5.4 C I | 5.4+1/2 ?(E,G) ?(E,G) | 6.1 F/A IV6 | 6.1+1/2 ?(C,A) ?(C,A) | 6.2 G V | 6.3 ?(C,E) ?(C,E)
 bach/bwv155.5: phrase 4, bars 6 to 8, d minor: 6.4 F III | 7.3 Bb VI | 7.4 Dm i | 8.1 C/E VII6 | 8.2 Gm iv | 8.3 D I
 bach/bwv155.5: phrase 5, bars 8 to 10, F major: 8.4 F/A I6 | 9.1 C V | 9.2 Bb/D IV6 | 9.3 F I | 9.4 C/E V6 | 10.1 Gm ii | 10.2 C V | 10.3 ?(F,A) ?(F,A)
@@ -1976,9 +1976,9 @@ bach/bwv24.6: phrase 5, bars 7 to 9, F major: 7.4 G/B II6 | 8.1 C V | 8.2 F/A I6
 bach/bwv24.6: phrase 6, bars 9 to 10, C major: 9.2 F#dim7 #iv°7 | 9.3 G7/F V42 | 9.4 Cm/Eb i6 | 10.1 Dm7b5/Ab iiø43 | 10.1+1/2 Ddim/F ii°6 | 10.2 G V | 10.3 ?(C,E) ?(C,E)
 bach/bwv24.6: phrase 7, bars 10 to 12, Bb major: 10.4 C II | 11.1 F/A V6 | 11.3 Bb/D I6 | 11.4 F/A V6 | 12.1 Bb I
 bach/bwv24.6: phrase 8, bars 12 to 13, F major: 12.2 C7 V7 | 12.3 F I | 12.4 Dm vi | 13.1 Gm7/Bb ii65 | 13.1+1/2 ?(F,G) ?(F,G) | 13.2 Am7/C iii65 | 13.3 F I
-bach/bwv145-a: phrase 1, bars 1 to 2, A major: 1.1 D IV | 1.3 ?(D,G,A,B) ?(D,G,A,B) | 1.3+1/2 Em/G v6 | 1.4 A7 I7 | 2.1 Bm ii | 2.2 A/E I64
+bach/bwv145-a: phrase 1, bars 1 to 2, A major: 1.1 D IV | 1.3 ?(D,G,A,B) ?(D,G,A,B) | 1.3+1/2 Em/G v6 | 1.4 A7 I7 | 2.1 Bm ii | 2.2 F#m7/E vi42 | 2.3 A I
 bach/bwv145-a: phrase 2, bars 3 to 4, D major: 3.1 Em/G ii6 | 3.2 D/F# I6 | 3.3 A/C# V6 | 3.4 D I | 4.1 G/B IV6 | 4.2 D/A I64 | 4.2+1/2 Bm vi | 4.3 A V | 4.4 D I
-bach/bwv145-a: phrase 3, bars 5 to 6, A major: 5.1 D IV | 5.3 ?(D,G,A,B) ?(D,G,A,B) | 5.3+1/2 Em/G v6 | 5.4 A7 I7 | 6.1 Bm ii | 6.2 A/E I64
+bach/bwv145-a: phrase 3, bars 5 to 6, A major: 5.1 D IV | 5.3 ?(D,G,A,B) ?(D,G,A,B) | 5.3+1/2 Em/G v6 | 5.4 A7 I7 | 6.1 Bm ii | 6.2 F#m7/E vi42 | 6.3 A I
 bach/bwv145-a: phrase 4, bars 7 to 8, D major: 7.1 Em/G ii6 | 7.2 D/F# I6 | 7.3 A/C# V6 | 7.4 D I | 8.1 G/B IV6 | 8.2 D/A I64 | 8.2+1/2 Bm vi | 8.3 A V | 8.4 D I
 bach/bwv145-a: phrase 5, bars 9 to 10, b minor: 9.1 B/D# I6 | 9.2 E IV | 9.3 Dmaj7#5 III+M7 | 9.4 Em/G iv6 | 10.1 Bm/F# i64 | 10.2 F# V | 10.2+1/2 ?(C#,E,F#) ?(C#,E,F#) | 10.3 Bm i
 bach/bwv145-a: phrase 6, bars 11 to 12, D major: 11.1 C#dim/E vii°6 | 11.2 D I | 11.3 A/C# V6 | 11.4 D I | 12.1 Em7/G ii65 | 12.2 A V | 12.3 D I
@@ -2022,10 +2022,10 @@ bach/bwv248.5: phrase 6, bars 10 to 12, e minor: 10.4 C VI | 11.1 F/A bII6 | 11.
 bach/bwv381: phrase 1, bars 1 to 2, e minor: 1.1 Em i | 1.3 D#dim7 vii°7 | 1.4 Em i | 1.4+1/2 ?(G,B) ?(G,B) | 2.1 Am7/C iv65 | 2.2 F#m7b5/C iiø43 | 2.3 B V
 bach/bwv381: phrase 2, bars 3 to 4, G major: 3.1 G I | 3.3 Cmaj7/G IVM43 | 3.4+1/2 ?(C,E) ?(C,E) | 4.1 D/F# V6 | 4.1+1/2 ?(D,G,A) ?(D,G,A) | 4.2 ?(D,F#) ?(D,F#) | 4.3 G I
 bach/bwv381: phrase 3, bars 5 to 6, e minor: 5.1 C VI | 5.3 B/D# V6 | 5.4 Em i | 6.1 F#m7b5/A iiø65 | 6.2 B V | 6.3 Em i
-bach/bwv381: phrase 4, bars 7 to 8, G major: 7.1 Em vi | 7.2 G I | 7.3 D/F# V6 | 7.4 G I | 8.1 C/E IV6 | 8.2 Am7/C ii65 | 8.3 ?(D,F#,G) ?(D,F#,G) | 8.4 G I
+bach/bwv381: phrase 4, bars 7 to 8, G major: 7.1 Em vi | 7.2 G I | 7.3 D/F# V6 | 7.4 G I | 8.1 C/E IV6 | 8.2 Am7/C ii65 | 8.3 D V | 8.4 G I
 bach/bwv381: phrase 5, bars 9 to 10, D major: 9.1 G IV | 9.2 Em ii | 9.3 Cmaj7 bVIIM7 | 9.4 A/C# V6 | 9.4+1/2 C#dim vii° | 10.1 D I
 bach/bwv381: phrase 6, bars 10 to 12, D major: 10.3 G IV | 10.4 C/E bVII6 | 11.1 D/F# I6 | 11.2+1/2 Bm7 vi7 | 11.3 C/E bVII6 | 11.3+1/2 ?(C,A) ?(C,A) | 11.4 G IV | 12.1 D I
-bach/bwv381: phrase 7, bars 12 to 15, e minor: 12.3 G III | 12.4 Em i | 13.1 G#dim/D #iii°64 | 13.2 E I | 13.3 Am iv | 13.4 G/B III6 | 14.1 D VII | 14.2 B/D# V6 | 14.3 Em i | 14.4 Am/C iv6 | 15.1 F#m7b5/A iiø65 | 15.2 B V | 15.3 E I
+bach/bwv381: phrase 7, bars 12 to 15, e minor: 12.3 G III | 12.4 Em i | 13.1 E7 I7 | 13.2+1/2 E/G# I6 | 13.3 Am iv | 13.4 G/B III6 | 14.1 D VII | 14.2 B/D# V6 | 14.3 Em i | 14.4 Am/C iv6 | 15.1 F#m7b5/A iiø65 | 15.2 B V | 15.3 E I
 bach/bwv250: phrase 1, bars 0 to 2, G major: 0.4 G I | 1.2 D/F# V6 | 1.3 Em vi | 1.4 C IV | 2.1 G/D I64 | 2.1+1/2 Em7/D vi42 | 2.2 Bm7/D iii65 | 2.3 G I
 bach/bwv250: phrase 2, bars 2 to 4, G major: 2.4 C IV | 3.1 D V | 3.2 C/E IV6 | 3.3 G I | 3.4 Am7/C ii65 | 4.1 Bm7/D iii65 | 4.3 G I
 bach/bwv250: phrase 3, bars 4 to 5, D major: 4.4 G IV | 5.1 C bVII | 5.2 A/C# V6 | 5.3 D I
@@ -2151,7 +2151,7 @@ bach/bwv74.8: phrase 2, bars 2 to 4, a minor: 2.4 Am/C i6 | 3.2 E V | 3.3 Am i |
 bach/bwv74.8: phrase 3, bars 4 to 6, G major: 4.4 Am ii | 5.1 D/F# V6 | 5.3 Bm iii | 5.4 Em vi | 5.4+1/2 C IV | 6.1 D V | 6.2 D7 V7 | 6.3 G I
 bach/bwv74.8: phrase 4, bars 6 to 8, e minor: 6.4 C VI | 7.2 G III | 7.3 C/E VI6 | 8.1 G#dim/B #iii°6 | 8.2 Am iv | 8.3 E I
 bach/bwv74.8: phrase 5, bars 8 to 10, a minor: 8.4 Am i | 9.1 D7/F# IV65 | 9.1+1/2 ?(C,D,A) ?(C,D,A) | 9.2 G VII | 9.3 C/E III6 | 10.1 G#dim7 vii°7 | 10.2 Am i | 10.3 E V
-bach/bwv74.8: phrase 6, bars 10 to 13, a minor: 10.4 E V | 11.1 Am i | 11.2 ?(C#,D,E,G) ?(C#,D,E,G) | 11.3 ?(D,F) ?(D,F) | 11.4 Bdim/D ii°6 | 12.1+1/2 G#dim7/B vii°65 | 12.2 Am/C i6 | 12.2+1/2 ?(A) ?(A) | 12.3 E V | 12.3+1/2 ?(A,B) ?(A,B) | 12.4 ?(E,G#,A) ?(E,G#,A) | 13.1 A I
+bach/bwv74.8: phrase 6, bars 10 to 13, a minor: 10.4 E V | 11.1 Am i | 11.2 ?(C#,D,E,G) ?(C#,D,E,G) | 11.3 ?(D,F) ?(D,F) | 11.4 Bdim/D ii°6 | 12.1+1/2 G#dim7/B vii°65 | 12.2 Am/C i6 | 12.2+1/2 ?(A) ?(A) | 12.3 E V | 12.3+1/2 ?(A,B) ?(A,B) | 12.4 E V | 13.1 A I
 bach/bwv278: phrase 1, bars 0 to 2, b minor: 0.4 Em iv | 1.1 F#7/E V42 | 1.2 Bm/D i6 | 1.2+1/2 ?(A#) ?(A#) | 1.3 Bm i | 1.3+1/2 G/B VI6 | 1.4 C#m7b5/B iiø42 | 2.1 Bm i | 2.1+1/2 G VI | 2.2 A#dim/E vii°64 | 2.2+1/2 F# V | 2.3 B I
 bach/bwv278: phrase 2, bars 2 to 4, e minor: 2.4 B/D# V6 | 3.1 Em i | 3.1+1/2 C/E VI6 | 3.2 D#dim7/F# vii°65 | 3.3 ?(G,B) ?(G,B) | 3.3+1/2 ?(D#,B) ?(D#,B) | 3.4 Em/G i6 | 4.1 B V | 4.3 Em i
 bach/bwv278: phrase 3, bars 4 to 6, e minor: 5.1 Em i | 5.3 Am/C iv6 | 5.3+1/2 ?(E,A,B) ?(E,A,B) | 5.4 A/C# IV6 | 5.4+1/2 ?(A,B) ?(A,B) | 6.1 Em i | 6.2 Am/C iv6 | 6.3 B V

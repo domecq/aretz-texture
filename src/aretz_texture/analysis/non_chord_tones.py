@@ -143,7 +143,10 @@ def classify_dissonances(
         for note, neighbors in others
         if (candidate := _suspension(note, neighbors, grid, chord_prepares=False)) is not None
     ]
-    fates = [(candidate, _fate(candidate, grid)) for candidate in suspensions]
+    provisional = {_identity(c.note): _tension_of(c) for c in suspensions}
+    fates = [
+        (c, None if _is_chord_member(c, grid, provisional) else _fate(c, grid)) for c in suspensions
+    ]
     fates += [(candidate, _tension_of(candidate)) for candidate in supporting]
     suspended = {
         _identity(candidate.note): fate
@@ -299,6 +302,11 @@ def _neighbors_of(index: int, voice: list[SoundingNote]) -> _Neighbors | None:
     if not undivided:
         return None
     return _Neighbors(previous=before[0] if before else None, following=after[0] if after else None)
+
+
+def _is_chord_member(candidate: _Candidate, grid: _Grid, suspended: _Suspended) -> bool:
+    harmony = _harmony_against(candidate.note, grid, suspended, candidate.onset)
+    return _is_triad_member(candidate.note.pitch, harmony)
 
 
 def _fate(candidate: _Candidate, grid: _Grid) -> NonChordTone | ColorTone | None:
@@ -494,22 +502,22 @@ def _appoggiatura(
     longest = grid.settings.maximum_appoggiatura_duration * tactus_at(grid.score, note.onset)
     if not _is_step(step, grid) or note.end > note.onset + longest:
         return None
-    harmony = _harmony_against(note, grid, suspended)
+    harmony = _harmony_against(note, grid, suspended, note.onset)
     if not _clashes(note.pitch, harmony) or _is_triad_member(note.pitch, harmony):
         return None
     return _Candidate(note, following, note.onset, NonChordToneKind.APPOGGIATURA)
 
 
 def _harmony_against(
-    note: SoundingNote, grid: _Grid, suspended: _Suspended
+    note: SoundingNote, grid: _Grid, suspended: _Suspended, moment: Fraction
 ) -> tuple[SpelledPitch, ...]:
-    """Return the other pitches sounding where the note starts, suspensions read as resolved."""
+    """Return the other pitches sounding at a moment, suspensions read as resolved."""
     pitches: list[SpelledPitch] = []
-    for other in grid.sounding_at(note.onset):
+    for other in grid.sounding_at(moment):
         if other is note:
             continue
         tone = suspended.get(_identity(other))
-        is_resolved = tone is not None and tone.from_onset <= note.onset
+        is_resolved = tone is not None and tone.from_onset <= moment
         pitches.append((tone.resolution if is_resolved and tone else None) or other.pitch)
     return tuple(pitches)
 
