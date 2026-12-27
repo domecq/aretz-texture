@@ -317,6 +317,25 @@ def test_an_instrument_doubling_an_appoggiatura_adds_no_chord_seventh() -> None:
     assert ("E5", Fraction(1), Fraction(3, 2)) in ornaments_of(windows)
 
 
+def test_a_later_kept_note_does_not_complete_the_beat_of_a_doubled_appoggiatura() -> None:
+    # The alto's E4 is an appoggiatura to D4 and the flute doubles it. The oboe's E2 sounds the
+    # rest of the beat, which must not make the flute's eighth count (spec 004: an octave
+    # doubling adds no pitch class).
+    rest = (None, 6)
+    score = ensemble(
+        ("Soprano", line(("C5", 1), (None, 5), ("C5", 1), ("C5", 1))),
+        ("Alto", line(("E4", EIGHTH), ("D4", EIGHTH))),
+        ("Tenor", line(("C5", 1))),
+        ("Bass", line(("C5", 1))),
+        ("Violin", line(("C5", 1), (None, 5), ("C2", 1), ("D2", 1))),
+        ("Horn", line(("D2", 1), rest)),
+        ("Oboe", line(("C5", EIGHTH), ("E2", EIGHTH))),
+        ("Flute", line(("E5", EIGHTH), ("D5", EIGHTH))),
+    )
+
+    assert ("E5", Fraction(0), EIGHTH) in ornaments_of(windows_of(score))
+
+
 def test_a_supporting_note_under_a_fermata_counts() -> None:
     last = event(1, EIGHTH, "F5", fermata=True)
     score = over_the_choir("Violin", [last])

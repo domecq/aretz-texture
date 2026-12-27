@@ -215,6 +215,20 @@ def test_a_pitch_class_that_arrives_with_the_resolution_does_not_make_a_color_to
     assert (tones_of(result), colors_of(result)) == ([("C4", SUSPENSION, BEAT)], [])
 
 
+def test_two_voices_taking_the_pitch_class_in_turn_do_not_make_a_color_tone() -> None:
+    # One voice has the C only at the beat and another only at the resolution, as when an
+    # octave doubling of the suspending voice meets a voice that arrives with the resolution.
+    score = suspension_score([*tied("C4", 3, RESOLVED), event(RESOLVED, 8 - RESOLVED, "B3")])
+    leaving = [event(0, RESOLVED, "C5"), event(RESOLVED, 8 - RESOLVED, "D5")]
+    arriving = [event(0, RESOLVED, "A4"), event(RESOLVED, 8 - RESOLVED, "C6")]
+    upper = [list(part.voices[0].events) for part in score.parts]
+
+    result = classification(voices(*upper, leaving, arriving))
+
+    assert colors_of(result) == []
+    assert ("C4", SUSPENSION, BEAT) in tones_of(result)
+
+
 def test_a_held_note_is_judged_at_the_first_tactus_onset_where_it_is_dissonant() -> None:
     alto = [*tied("C4", 2, RESOLVED), event(RESOLVED, 8 - RESOLVED, "B3")]
 
