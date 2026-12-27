@@ -234,7 +234,8 @@ def _voices_tied_into_the_chord(
     }
     held_over = {voice for voice in attacking if _continues(pieces[voice], segments[voice][0])}
     # The chord change must stay visible and its Roman numeral needs an attacked note, so no
-    # voice is tied over when none would be left to attack (spec 005, section 8).
+    # voice is tied over when none would be left to attack.
+    # See ADR 0010, reading 7: a suspension is tied only where the chord change stays visible.
     return held_over if attacking - held_over else set()
 
 
