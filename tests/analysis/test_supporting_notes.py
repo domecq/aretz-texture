@@ -5,6 +5,7 @@ from fractions import Fraction
 import pytest
 from tests.analysis.ensemble_scores import Events, ensemble, held
 from tests.analysis.harmony_scores import EIGHTH, line, pitch_text
+from tests.core_builders import event
 
 from aretz_texture.analysis.harmonic_segmentation import segment_harmony
 from aretz_texture.analysis.harmony import analyze_surface_harmony
@@ -333,3 +334,11 @@ def test_a_later_kept_note_does_not_complete_the_beat_of_a_doubled_appoggiatura(
     )
 
     assert ("E5", Fraction(0), EIGHTH) in ornaments_of(windows_of(score))
+
+
+def test_a_supporting_note_under_a_fermata_counts() -> None:
+    last = event(1, EIGHTH, "F5", fermata=True)
+    score = over_the_choir("Violin", [last])
+
+    assert "F5" in chord_pitches(windows_of(score))
+    assert ornaments_of(windows_of(score)) == []

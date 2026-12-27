@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from aretz_texture.analysis.attacks import voice_attacks
+from aretz_texture.analysis.color_tones import protect_color_tones
 from aretz_texture.analysis.non_chord_tones import classify_dissonances
 from aretz_texture.analysis.settings import NonChordToneSettings
 from aretz_texture.analysis.sounding_notes import sounding_notes
@@ -16,6 +17,7 @@ from aretz_texture.analysis.supporting_notes import (
 from aretz_texture.core.harmony import (
     TENSION_KINDS,
     ColorTone,
+    DissonanceClassification,
     HarmonicWindow,
     NonChordTone,
     NonChordToneKind,
@@ -172,12 +174,9 @@ def _phrase_notes(
         tones,
         settings,
     )
-    return _PhraseNotes(
-        colors=classification.color_tones,
-        tension_streams=kept_streams,
-        counted=counted,
-        percussion=tuple(note for note in notes if _stream_key(note.stream) in drums),
-        tones=tuple(
+    # The protections run last, over what every removal rule took out (ADR 0010, reading 4).
+    removed = DissonanceClassification(
+        non_chord_tones=tuple(
             sorted(
                 [*(t for t in tones if _stream_key(t.note.stream) not in drums), *ornaments],
                 key=lambda tone: (
@@ -187,6 +186,15 @@ def _phrase_notes(
                 ),
             )
         ),
+        color_tones=classification.color_tones,
+    )
+    protected = protect_color_tones(removed)
+    return _PhraseNotes(
+        colors=protected.color_tones,
+        tension_streams=kept_streams,
+        counted=counted,
+        percussion=tuple(note for note in notes if _stream_key(note.stream) in drums),
+        tones=protected.non_chord_tones,
     )
 
 

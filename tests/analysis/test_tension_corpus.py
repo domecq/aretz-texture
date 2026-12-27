@@ -4,12 +4,16 @@ from functools import cache
 
 import pytest
 from tests.analysis.harmony_scores import pitch_text
-from tests.corpus_scores import corpus_score, corpus_texture
+from tests.corpus_scores import corpus_score, corpus_texture, distinct_corpus_chorales
 
 from aretz_texture.analysis.harmony import analyze_surface_harmony
 from aretz_texture.analysis.metric_grid import tactus_position
+from aretz_texture.analysis.non_chord_tones import classify_dissonances
 from aretz_texture.analysis.settings import NonChordToneSettings
-from aretz_texture.core.harmony import ChordIdentity, HarmonicEvent
+from aretz_texture.analysis.sounding_notes import sounding_notes
+from aretz_texture.core.harmony import TENSION_KINDS, ChordIdentity, HarmonicEvent
+
+FOUR_PLANES = 4
 
 
 @cache
@@ -94,3 +98,41 @@ def test_the_resolution_of_bar_7_of_bwv66_6_is_a_chord_tone() -> None:
     )
 
     assert "E#4" in [pitch_text(pitch) for pitch in following.windows[0].chord_tones]
+
+
+def test_the_final_chord_of_bwv161_6_takes_its_third_from_the_recorders_under_the_fermata() -> None:
+    last = events_of("bach/bwv161.6")[-1]
+
+    reading = last.reading
+    assert isinstance(reading, ChordIdentity)
+    assert reading.symbol() == "E"
+    third_from = {
+        (note.stream.part_name, pitch_text(note.pitch))
+        for window in last.windows
+        for note in window.plane_notes
+    }
+    assert ("Recorders", "G#5") in third_from
+
+
+@pytest.mark.slow
+def test_no_note_under_a_fermata_was_a_surface_ornament_in_four_planes() -> None:
+    settings = NonChordToneSettings()
+    removed_under_a_fermata = []
+    for identifier in distinct_corpus_chorales():
+        score, texture = corpus_score(identifier), corpus_texture(identifier)
+        if any(len(p.configuration.leaves()) != FOUR_PLANES for p in texture.phrases):
+            continue
+        for phrase in texture.phrases:
+            notes = tuple(
+                note
+                for plane in phrase.configuration.leaves()
+                for stream in plane.streams
+                for note in sounding_notes(score, stream, phrase.phrase.span)
+            )
+            removed_under_a_fermata += [
+                (identifier, tone)
+                for tone in classify_dissonances(score, notes, settings).non_chord_tones
+                if tone.note.fermata and tone.kind not in TENSION_KINDS
+            ]
+
+    assert removed_under_a_fermata == []
