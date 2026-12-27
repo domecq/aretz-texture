@@ -258,3 +258,19 @@ def test_voices_that_sing_before_the_soprano_enters_make_no_instrumental_stretch
     )
 
     assert roles_of(score).instrumental_stretches == ()
+
+
+@pytest.mark.parametrize("order", [("Alto", "Tenor"), ("Tenor", "Alto")])
+def test_two_planes_of_one_register_are_ordered_by_name_and_not_by_part(
+    order: tuple[str, str],
+) -> None:
+    notes = {"Alto": line(("C4", 4), ("E4", 4)), "Tenor": line(("E4", 4), ("C4", 4))}
+    score = ensemble(("Soprano", held("G5")), *((name, notes[name]) for name in order))
+
+    roles = analyze_texture(score, TexturalAnalysisSettings()).phrases[0].roles
+
+    assert [(plane.kept_streams[0].part_name, plane.role) for plane in roles.planes] == [
+        ("Soprano", PlaneRole.MELODY),
+        ("Alto", PlaneRole.INNER_LINE),
+        ("Tenor", PlaneRole.BASS),
+    ]

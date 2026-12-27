@@ -158,23 +158,41 @@ def _split(number: int, plane: TexturalConfiguration, percussion: frozenset[str]
 
 
 def _by_register(score: Score, phrase: Phrase, planes: tuple[_Plane, ...]) -> tuple[_Plane, ...]:
-    """Order the planes from the highest, breaking ties of register by names, then by notes.
-
-    Spec 002 breaks them by part number, which is only presentation there; here it would let
-    the order of the parts decide which plane is the melody or the bass.
-    """
-
-    def key(plane: _Plane) -> tuple[Fraction, list[tuple[str, int]], list[_NoteOrder]]:
-        streams = plane.sounding or plane.percussion
-        names = sorted((stream.part_name or "", stream.voice_number) for stream in streams)
-        notes = sorted(
-            (note.onset, note.end, note.pitch.highest_first_key())
-            for stream in streams
-            for note in sounding_notes(score, stream, phrase.span)
+    """Order the planes from the highest by `register_order_key` of their sounding streams."""
+    return tuple(
+        sorted(
+            planes,
+            key=lambda plane: register_order_key(
+                score, plane.sounding or plane.percussion, phrase.span
+            ),
         )
-        return -mean_register(score, streams, phrase.span), names, notes
+    )
 
-    return tuple(sorted(planes, key=key))
+
+def register_order_key(
+    score: Score, streams: tuple[StreamReference, ...], span: TimeSpan
+) -> tuple[Fraction, list[tuple[str, int]], list[_NoteOrder]]:
+    """Return the sort key that orders planes from the highest register.
+
+    Ties of register are broken by part names, then by notes, never by part number, which is
+    only presentation: it would let the order of the parts decide which plane is the melody
+    or the bass (ADR 0009; spec 004, criterion 30).
+
+    Args:
+        score: The score holding the streams.
+        streams: The notated voices of one plane.
+        span: The time over which the register is taken.
+
+    Returns:
+        The key: the higher the register, the smaller.
+    """
+    names = sorted((stream.part_name or "", stream.voice_number) for stream in streams)
+    notes = sorted(
+        (note.onset, note.end, note.pitch.highest_first_key())
+        for stream in streams
+        for note in sounding_notes(score, stream, span)
+    )
+    return -mean_register(score, streams, span), names, notes
 
 
 def _named(plane: _Plane, names: frozenset[str]) -> tuple[StreamReference, ...]:
