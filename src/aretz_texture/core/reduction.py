@@ -256,7 +256,8 @@ def _add_chord(
                     onset=onset,
                     duration=duration,
                     pitch=segment.pitch,
-                    # The fermata stays on the attack of the chord, a dissonance included.
+                    # See ADR 0010, reading 7: the fermata stays on the attack of the chord, a
+                    # dissonance included.
                     fermata=voiced.fermata and index == 0 and number == 0,
                     tied_to_previous=tied or number > 0,
                 )
