@@ -3,7 +3,7 @@ bach/bwv269: phrase 2: 5.2 Soprano (part 1, voice 1) D5 color chord member | 6.2
 bach/bwv269: phrase 4: 12.1 Alto (part 2, voice 1) A4 to G4 suspension | 12.3 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv269: phrase 5: 15.2 Alto (part 2, voice 1) A4 to G4 suspension | 17.1 Alto (part 2, voice 1) F#4 to E4 suspension | 17.3 Bass (part 4, voice 1) A2 to G2 appoggiatura
 bach/bwv269: phrase 6: 19.1 Bass (part 4, voice 1) G3 to F#3 suspension | 20.2 Alto (part 2, voice 1) G4 color chord member
-bach/bwv347: phrase 2: 3.4 Tenor (part 3, voice 1) C#4 to B3 suspension
+bach/bwv347: phrase 2: 3.4 Bass (part 4, voice 1) B3 to A3 appoggiatura
 bach/bwv347: phrase 4: 7.2 Tenor (part 3, voice 1) B3 to A#3 suspension
 bach/bwv347: phrase 5: 10.2 Soprano (part 1, voice 1) D5 to C#5 appoggiatura | 10.2 Tenor (part 3, voice 1) E4 to F#4 appoggiatura | 10.2 Bass (part 4, voice 1) C#3 to D3 appoggiatura
 bach/bwv347: phrase 6: 11.4 Soprano (part 1, voice 1) E5 to D5 suspension | 11.4 Tenor (part 3, voice 1) C#4 to D4 appoggiatura | 12.2 Tenor (part 3, voice 1) E4 to D4 suspension
@@ -22,7 +22,7 @@ bach/bwv281: phrase 2: 3.2 unnamed (part 2, voice 1) F4 to E4 suspension | 3.4 u
 bach/bwv281: phrase 3: 5.1 unnamed (part 2, voice 1) A4 to G4 suspension | 5.3 unnamed (part 3, voice 1) E4 to D4 suspension | 6.1 unnamed (part 3, voice 1) C4 color chord member
 bach/bwv281: phrase 4: 7.1 unnamed (part 2, voice 1) F4 to E4 suspension | 7.3 unnamed (part 2, voice 1) F4 color chord member
 bach/bwv17.7: phrase 1: 2.3 Bass (part 4, voice 1) D3 color chord member | 3.2 Tenor (part 3, voice 1) A3 color chord member
-bach/bwv17.7: phrase 2: 5.2 Tenor (part 3, voice 1) C#4 color chord member | 7.2 Alto (part 2, voice 1) A4 color chord member
+bach/bwv17.7: phrase 2: 7.2 Alto (part 2, voice 1) A4 color chord member
 bach/bwv17.7: phrase 3: 11.2 Alto (part 2, voice 1) F#4 color chord member
 bach/bwv17.7: phrase 4: 14.2 Alto (part 2, voice 1) E4 color chord member
 bach/bwv17.7: phrase 6: 21.3 Tenor (part 3, voice 1) B3 to A#3 appoggiatura
@@ -85,8 +85,8 @@ bach/bwv318: phrase 4: 8.3 Alto (part 2, voice 1) E4 to D4 suspension | 8.4 Alto
 bach/bwv318: phrase 5: 11.1 Tenor (part 3, voice 1) C4 to B3 suspension
 bach/bwv318: phrase 6: 13.2 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv351: phrase 1: 1.2 Alto (part 2, voice 1) D4 to C#4 suspension
-bach/bwv351: phrase 2: 3.3 Alto (part 2, voice 1) D4 to C4 suspension | 3.3 Bass (part 4, voice 1) C3 to B2 suspension | 4.2 Tenor (part 3, voice 1) C4 to Bb3 suspension
-bach/bwv351: phrase 3: 5.2 Bass (part 4, voice 1) F3 to E3 appoggiatura | 5.4 Alto (part 2, voice 1) F4 to Eb4 suspension | 5.4 Bass (part 4, voice 1) Eb3 to D3 suspension
+bach/bwv351: phrase 2: 3.3 Bass (part 4, voice 1) C3 to B2 suspension | 4.2 Tenor (part 3, voice 1) C4 to Bb3 suspension
+bach/bwv351: phrase 3: 5.2 Bass (part 4, voice 1) F3 to E3 appoggiatura | 5.4 Bass (part 4, voice 1) Eb3 to D3 suspension
 bach/bwv351: phrase 4: 7.1 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv351: phrase 5: 9.3 Tenor (part 3, voice 1) C4 to B3 suspension
 bach/bwv302: phrase 1: 1.2 Bass (part 4, voice 1) A3 to G3 appoggiatura | 2.2 Tenor (part 3, voice 1) F#4 to E4 suspension
@@ -101,7 +101,7 @@ bach/bwv180.7: phrase 1: 2.3 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv180.7: phrase 2: 5.1 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv180.7: phrase 3: 6.2 Soprano (part 1, voice 1) D5 to E5 appoggiatura | 7.3 Tenor (part 3, voice 1) C4 color chord member
 bach/bwv180.7: phrase 4: 10.1 Tenor (part 3, voice 1) C4 to B3 suspension
-bach/bwv180.7: phrase 5: 11.2 Tenor (part 3, voice 1) C4 to Bb3 suspension | 11.2 Bass (part 4, voice 1) Bb3 to A3 appoggiatura | 11.4 Soprano (part 1, voice 1) Bb4 to A4 suspension | 11.4 Bass (part 4, voice 1) F3 to E3 appoggiatura
+bach/bwv180.7: phrase 5: 11.2 Tenor (part 3, voice 1) C4 to Bb3 suspension | 11.2 Bass (part 4, voice 1) Bb3 to A3 appoggiatura | 11.4 Bass (part 4, voice 1) F3 to E3 appoggiatura
 bach/bwv180.7: phrase 6: 13.2 Tenor (part 3, voice 1) C4 color chord member | 13.3 Alto (part 2, voice 1) F4 to E4 suspension | 14.3 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv28.6: phrase 2: 3.3 Alto (part 2, voice 1) A4 color chord member
 bach/bwv28.6: phrase 3: 5.1 Alto (part 2, voice 1) A4 to G#4 suspension | 5.3 Alto (part 2, voice 1) A4 to G#4 suspension | 5.4 Tenor (part 3, voice 1) E4 to D4 suspension
@@ -144,7 +144,7 @@ bach/bwv386: phrase 3: 5.3 Tenor (part 3, voice 1) B3 to A3 suspension
 bach/bwv386: phrase 4: 7.3 Soprano (part 1, voice 1) E5 color chord member
 bach/bwv386: phrase 5: 9.2 Bass (part 4, voice 1) B2 to A#2 appoggiatura | 9.3 Alto (part 2, voice 1) C#5 to B4 suspension | 9.4 Alto (part 2, voice 1) B4 to A#4 suspension
 bach/bwv386: phrase 6: 11.3 Alto (part 2, voice 1) A4 color chord member
-bach/bwv330: phrase 1: 2.3 Soprano (part 1, voice 1) B4 to A4 suspension | 2.3 Tenor (part 3, voice 1) A3 to G#3 suspension
+bach/bwv330: phrase 1: 2.3 Tenor (part 3, voice 1) A3 to G#3 suspension
 bach/bwv330: phrase 2: 3.2 Bass (part 4, voice 1) A3 to G#3 suspension | 3.4 Alto (part 2, voice 1) A4 to G#4 suspension
 bach/bwv330: phrase 3: 5.2 Alto (part 2, voice 1) A4 to G4 suspension | 5.2 Bass (part 4, voice 1) G3 to F3 appoggiatura | 5.3 Tenor (part 3, voice 1) D4 to C4 suspension | 6.1 Tenor (part 3, voice 1) C4 to B3 suspension | 6.3 Tenor (part 3, voice 1) C4 to B3 suspension
 bach/bwv330: phrase 4: 8.1 Tenor (part 3, voice 1) C4 to B3 appoggiatura | 8.3 Tenor (part 3, voice 1) A3 to G#3 suspension
@@ -163,7 +163,7 @@ bach/bwv385: phrase 2: 5.4 Alto (part 2, voice 1) F#4 to E4 appoggiatura | 5.4 T
 bach/bwv385: phrase 3: 6.4 Bass (part 4, voice 1) F#3 to E#3 appoggiatura
 bach/bwv385: phrase 5: 11.2 Soprano (part 1, voice 1) A4 to G#4 appoggiatura | 12.1 Soprano (part 1, voice 1) B4 color chord member | 12.3 Alto (part 2, voice 1) E4 color chord member
 bach/bwv385: phrase 6: 13.4 Bass (part 4, voice 1) C#3 to B2 appoggiatura | 14.2 Tenor (part 3, voice 1) A3 to G#3 suspension
-bach/bwv352: phrase 1: 1.4 Tenor (part 3, voice 1) E4 to D4 suspension | 2.3 Soprano (part 1, voice 1) B4 to A4 suspension | 2.3 Alto (part 2, voice 1) A4 to G#4 suspension
+bach/bwv352: phrase 1: 1.4 Tenor (part 3, voice 1) E4 to D4 suspension | 2.3 Alto (part 2, voice 1) A4 to G#4 suspension
 bach/bwv352: phrase 2: 3.3 Tenor (part 3, voice 1) A3 to G#3 suspension | 3.4 Alto (part 2, voice 1) E4 to D4 suspension
 bach/bwv352: phrase 3: 6.2 Bass (part 4, voice 1) D3 to C3 appoggiatura
 bach/bwv352: phrase 5: 10.1 Bass (part 4, voice 1) A3 to G#3 appoggiatura
@@ -210,7 +210,7 @@ bach/bwv26.6: phrase 5: 8.1 Tenor (part 3, voice 1) C4 color chord member
 bach/bwv26.6: phrase 6: 9.2 Alto (part 2, voice 1) F4 to E4 suspension | 9.2 Bass (part 4, voice 1) E3 to D3 appoggiatura | 9.4 Soprano (part 1, voice 1) D5 to C5 appoggiatura | 10.1 Tenor (part 3, voice 1) A3 color chord member
 bach/bwv382: phrase 1: 1.4 Bass (part 4, voice 1) C3 to B2 appoggiatura | 2.2 Alto (part 2, voice 1) A4 to G#4 suspension
 bach/bwv382: phrase 2: 3.1 Alto (part 2, voice 1) A4 to G#4 suspension
-bach/bwv382: phrase 4: 7.1 Soprano (part 1, voice 1) A4 color chord member | 7.1 Tenor (part 3, voice 1) G3 to F3 appoggiatura | 7.2 Alto (part 2, voice 1) D4 to E4 appoggiatura | 7.2 Tenor (part 3, voice 1) F3 to E3 suspension
+bach/bwv382: phrase 4: 7.1 Tenor (part 3, voice 1) G3 to F3 appoggiatura | 7.2 Alto (part 2, voice 1) D4 to E4 appoggiatura | 7.2 Tenor (part 3, voice 1) F3 to E3 suspension
 bach/bwv382: phrase 5: 10.2 Alto (part 2, voice 1) G4 to F4 suspension
 bach/bwv382: phrase 6: 12.4 Soprano (part 1, voice 1) D4 to C#4 suspension
 bach/bwv244.37: phrase 1: 2.1 Alto (part 2, voice 1) A4 color chord member | 2.2 Soprano (part 1, voice 1) Bb4 color chord member
@@ -260,7 +260,6 @@ bach/bwv159.5: phrase 2: 3.2 Alto (part 2, voice 1) Ab4 to G4 suspension | 3.3 A
 bach/bwv159.5: phrase 3: 6.1 Bass (part 4, voice 1) C3 to B2 suspension
 bach/bwv159.5: phrase 5: 9.2 Tenor (part 3, voice 1) C4 to Bb3 suspension | 9.2 Bass (part 4, voice 1) Bb2 to Ab2 appoggiatura | 9.4 Bass (part 4, voice 1) G3 to F3 suspension | 10.1 Bass (part 4, voice 1) F3 to E3 suspension
 bach/bwv159.5: phrase 7: 14.1 Alto (part 2, voice 1) Eb4 to F4 appoggiatura | 14.1 Bass (part 4, voice 1) G3 to F3 suspension
-bach/bwv159.5: phrase 8: 15.2 Bass (part 4, voice 1) Eb3 to D3 suspension
 bach/bwv197.10: phrase 2: 3.3 Soprano (part 1, voice 1) A4 color chord member | 4.1 Alto (part 2, voice 1) E4 to D4 suspension | 4.3 Soprano (part 1, voice 1) B4 color chord member
 bach/bwv197.10: phrase 3: 7.1 Tenor (part 3, voice 1) D4 color chord member
 bach/bwv197.10: phrase 4: 8.3 Tenor (part 3, voice 1) B3 to A#3 suspension | 8.4 Alto (part 2, voice 1) F#4 to E4 suspension
@@ -342,7 +341,7 @@ bach/bwv244.44: phrase 1: 1.4 Alto (part 2, voice 1) E4 to D4 suspension | 2.1 A
 bach/bwv244.44: phrase 2: 3.3 Tenor (part 3, voice 1) B3 to A#3 suspension
 bach/bwv244.44: phrase 4: 7.2 Bass (part 4, voice 1) E3 to D#3 appoggiatura | 7.3 Alto (part 2, voice 1) F#4 to E4 suspension
 bach/bwv244.44: phrase 5: 10.1 Alto (part 2, voice 1) A4 color chord member
-bach/bwv245.15: phrase 1: 2.2 Alto (part 2, voice 1) A4 to G#4 suspension | 2.2 Bass (part 4, voice 1) E3 to D3 appoggiatura
+bach/bwv245.15: phrase 1: 2.2 Bass (part 4, voice 1) E3 to D3 appoggiatura
 bach/bwv245.15: phrase 2: 3.4 Soprano (part 1, voice 1) E5 color chord member
 bach/bwv245.15: phrase 4: 7.4 Tenor (part 3, voice 1) C4 color chord member
 bach/bwv245.15: phrase 6: 11.3 Alto (part 2, voice 1) G4 color chord member | 11.4 Soprano (part 1, voice 1) E5 to D5 suspension
@@ -359,7 +358,7 @@ bach/bwv245.14: phrase 6: 11.4 Bass (part 4, voice 1) F#3 to E3 appoggiatura
 bach/bwv245.14: phrase 7: 13.4 Soprano (part 1, voice 1) F#5 to E5 suspension
 bach/bwv245.14: phrase 8: 15.2 Soprano (part 1, voice 1) C#5 to D5 appoggiatura | 15.2 Alto (part 2, voice 1) E4 to F#4 appoggiatura | 15.2 Bass (part 4, voice 1) D3 to C#3 appoggiatura | 16.2 Tenor (part 3, voice 1) D4 to C#4 appoggiatura
 bach/bwv197.5: phrase 1: 2.1 Alto (part 2, voice 1) B3 to C#4 appoggiatura | 2.1 Bass (part 4, voice 1) D3 to C#3 suspension | 2.4 Alto (part 2, voice 1) F#4 to E4 appoggiatura | 2.4 Tenor (part 3, voice 1) A3 to G#3 suspension
-bach/bwv197.5: phrase 2: 4.1 Bass (part 4, voice 1) A3 to G#3 suspension | 4.4 Soprano (part 1, voice 1) E5 to D5 suspension
+bach/bwv197.5: phrase 2: 4.1 Bass (part 4, voice 1) A3 to G#3 suspension
 bach/bwv197.5: phrase 3: 7.3 Tenor (part 3, voice 1) B3 to A3 suspension | 7.4 Alto (part 2, voice 1) F#4 to E#4 suspension
 bach/bwv197.5: phrase 4: 8.4 Tenor (part 3, voice 1) A3 to G#3 suspension | 9.1 Alto (part 2, voice 1) B4 to A4 suspension
 bach/bwv197.5: phrase 5: 10.2 Alto (part 2, voice 1) A4 to B4 appoggiatura | 10.2 Tenor (part 3, voice 1) C#4 to B3 suspension | 11.4 Soprano (part 1, voice 1) B4 to A4 suspension | 12.1 Alto (part 2, voice 1) F#4 to E4 suspension | 12.2 Alto (part 2, voice 1) E4 to D#4 suspension
@@ -389,7 +388,7 @@ bach/bwv57.8: phrase 1: 3.2 Soprano (part 1, voice 1) Bb4 to A4 appoggiatura | 3
 bach/bwv57.8: phrase 2: 6.3 Soprano (part 1, voice 1) C5 to Bb4 appoggiatura
 bach/bwv57.8: phrase 3: 8.2 Alto (part 2, voice 1) Bb4 to A4 suspension | 8.2 Bass (part 4, voice 1) A3 to G3 appoggiatura | 9.1 Tenor (part 3, voice 1) C4 to Bb3 suspension
 bach/bwv57.8: phrase 4: 13.1 Tenor (part 3, voice 1) Bb3 to A3 suspension
-bach/bwv42.7: phrase 1: 1.2 Soprano (part 1, voice 1) F#4 to E#4 suspension | 1.2 Alto (part 2, voice 1) D4 to C#4 suspension | 2.2 Alto (part 2, voice 1) F#4 to E#4 suspension
+bach/bwv42.7: phrase 1: 1.2 Alto (part 2, voice 1) D4 to C#4 suspension | 2.2 Alto (part 2, voice 1) F#4 to E#4 suspension
 bach/bwv42.7: phrase 2: 3.2 Bass (part 4, voice 1) F#3 to E3 appoggiatura | 3.4 Tenor (part 3, voice 1) E4 to D4 suspension | 4.1 Alto (part 2, voice 1) A4 to G#4 suspension
 bach/bwv42.7: phrase 3: 5.1 Tenor (part 3, voice 1) E4 to D4 suspension
 bach/bwv42.7: phrase 4: 8.2 Bass (part 4, voice 1) C#3 to B2 appoggiatura
@@ -454,7 +453,7 @@ bach/bwv244.46: phrase 2: 5.4 Bass (part 4, voice 1) A3 to G#3 appoggiatura | 6.
 bach/bwv244.46: phrase 3: 8.4 Bass (part 4, voice 1) E3 to D#3 appoggiatura
 bach/bwv244.46: phrase 4: 10.1 Alto (part 2, voice 1) B4 to A#4 suspension
 bach/bwv245.28: phrase 2: 4.1 Alto (part 2, voice 1) A4 color chord member
-bach/bwv245.28: phrase 3: 6.2 Alto (part 2, voice 1) F#4 to E#4 suspension | 6.2 Bass (part 4, voice 1) C#3 to B2 appoggiatura
+bach/bwv245.28: phrase 3: 6.2 Bass (part 4, voice 1) C#3 to B2 appoggiatura
 bach/bwv245.28: phrase 4: 8.2 Soprano (part 1, voice 1) D5 color chord member
 bach/bwv245.28: phrase 6: 12.1 Soprano (part 1, voice 1) E5 color chord member
 bach/bwv245.28: phrase 7: 13.2 Alto (part 2, voice 1) G4 color chord member | 14.1 Alto (part 2, voice 1) A4 to G#4 suspension
@@ -471,7 +470,7 @@ bach/bwv245.26: phrase 4: 7.3 Alto (part 2, voice 1) Bb4 color chord member
 bach/bwv245.26: phrase 5: 10.1 Soprano (part 1, voice 1) Bb4 to Ab4 suspension | 10.1 Alto (part 2, voice 1) G4 to F4 suspension
 bach/bwv245.26: phrase 6: 11.3 Alto (part 2, voice 1) Eb4 color chord member
 bach/bwv187.7: phrase 1: 2.1 Alto (part 2, voice 1) G4 color chord member
-bach/bwv187.7: phrase 2: 5.3 Soprano (part 1, voice 1) Bb4 to A4 suspension | 7.2 Tenor (part 3, voice 1) G3 color chord member
+bach/bwv187.7: phrase 2: 7.2 Tenor (part 3, voice 1) G3 color chord member
 bach/bwv187.7: phrase 3: 10.2 Soprano (part 1, voice 1) C5 color chord member | 11.2 Alto (part 2, voice 1) F4 color chord member
 bach/bwv187.7: phrase 4: 13.2 Bass (part 4, voice 1) F3 color chord member | 14.2 Tenor (part 3, voice 1) D4 to C#4 suspension | 14.3 Bass (part 4, voice 1) G3 to A3 appoggiatura | 15.2 Soprano (part 1, voice 1) D5 color chord member
 bach/bwv187.7: phrase 7: 26.2 Alto (part 2, voice 1) F#4 to G4 appoggiatura | 27.2 Alto (part 2, voice 1) G4 color chord member
@@ -486,10 +485,10 @@ bach/bwv245.17: phrase 4: 10.1 Alto (part 2, voice 1) A4 to B4 appoggiatura | 10
 bach/bwv84.5: phrase 2: 4.1 Soprano (part 1, voice 1) A4 color chord member | 5.1 Soprano (part 1, voice 1) B4 color chord member
 bach/bwv84.5: phrase 3: 7.1 Tenor (part 3, voice 1) D4 color chord member
 bach/bwv84.5: phrase 4: 8.3 Alto (part 2, voice 1) B4 to A#4 suspension | 8.4 Tenor (part 3, voice 1) F#4 to E4 suspension
-bach/bwv245.37: phrase 1: 2.2 Alto (part 2, voice 1) Bb4 to A4 suspension | 2.2 Bass (part 4, voice 1) F3 to Eb3 appoggiatura
+bach/bwv245.37: phrase 1: 2.2 Bass (part 4, voice 1) F3 to Eb3 appoggiatura
 bach/bwv245.37: phrase 2: 3.4 Alto (part 2, voice 1) Ab4 color chord member
 bach/bwv245.37: phrase 5: 10.2 Soprano (part 1, voice 1) C5 to Bb4 appoggiatura
-bach/bwv245.37: phrase 6: 12.2 Alto (part 2, voice 1) Bb4 to A4 suspension | 12.2 Bass (part 4, voice 1) F3 to Eb3 appoggiatura
+bach/bwv245.37: phrase 6: 12.2 Bass (part 4, voice 1) F3 to Eb3 appoggiatura
 bach/bwv245.37: phrase 8: 16.3 Alto (part 2, voice 1) Eb4 to Db4 suspension
 bach/bwv419: phrase 1: 1.2 Bass (part 4, voice 1) E3 to D3 appoggiatura
 bach/bwv419: phrase 2: 3.3 Tenor (part 3, voice 1) A3 color chord member | 4.1 Alto (part 2, voice 1) D4 to C4 suspension
@@ -528,7 +527,7 @@ bach/bwv103.6: phrase 2: 4.2 Soprano (part 1, voice 1) C#5 to B4 suspension
 bach/bwv103.6: phrase 3: 6.1 Soprano (part 1, voice 1) A4 to G#4 suspension
 bach/bwv103.6: phrase 4: 7.2 Bass (part 4, voice 1) B2 to A#2 appoggiatura | 7.4 Tenor (part 3, voice 1) B3 to A#3 appoggiatura
 bach/bwv103.6: phrase 5: 9.4 Alto (part 2, voice 1) F#4 to G4 appoggiatura | 9.4 Bass (part 4, voice 1) E3 to D3 appoggiatura
-bach/bwv103.6: phrase 6: 10.4 Tenor (part 3, voice 1) A3 to G#3 appoggiatura | 12.2 Soprano (part 1, voice 1) C#5 to B4 suspension | 12.2 Tenor (part 3, voice 1) B3 to A#3 suspension
+bach/bwv103.6: phrase 6: 10.4 Tenor (part 3, voice 1) A3 to G#3 appoggiatura | 12.2 Tenor (part 3, voice 1) B3 to A#3 suspension
 bach/bwv244.40: phrase 2: 3.4 Soprano (part 1, voice 1) D5 to C#5 appoggiatura | 3.4 Bass (part 4, voice 1) B2 to A2 appoggiatura
 bach/bwv244.40: phrase 4: 7.4 Soprano (part 1, voice 1) D5 to C#5 appoggiatura | 7.4 Bass (part 4, voice 1) B2 to A2 appoggiatura
 bach/bwv244.40: phrase 5: 9.2 Bass (part 4, voice 1) D3 to C#3 appoggiatura | 9.4 Soprano (part 1, voice 1) D5 to E5 appoggiatura | 10.1 Alto (part 2, voice 1) B4 color chord member
@@ -541,13 +540,12 @@ bach/bwv85.6: phrase 3: 6.1 Alto (part 2, voice 1) Eb4 color chord member
 bach/bwv85.6: phrase 4: 8.2 Soprano (part 1, voice 1) Ab4 to G4 appoggiatura
 bach/bwv85.6: phrase 5: 9.2 Soprano (part 1, voice 1) Bb4 to Ab4 suspension | 9.3 Bass (part 4, voice 1) F3 color chord member
 bach/bwv85.6: phrase 6: 12.2 Alto (part 2, voice 1) F4 to Eb4 appoggiatura
-bach/bwv85.6: phrase 7: 13.1 Soprano (part 1, voice 1) Eb5 to D5 suspension | 13.2 Tenor (part 3, voice 1) Eb4 to D4 appoggiatura | 13.2 Bass (part 4, voice 1) F3 color chord member
+bach/bwv85.6: phrase 7: 13.1 Soprano (part 1, voice 1) Eb5 to D5 suspension | 13.2 Tenor (part 3, voice 1) Eb4 to D4 appoggiatura
 bach/bwv183.5: phrase 2: 3.1 Soprano (part 1, voice 1) D5 to C5 appoggiatura | 3.2 Soprano (part 1, voice 1) B4 to A4 appoggiatura | 3.2 Tenor (part 3, voice 1) C4 to D4 appoggiatura | 3.3 Alto (part 2, voice 1) A4 to B4 appoggiatura
 bach/bwv183.5: phrase 3: 5.1 Tenor (part 3, voice 1) C4 to B3 suspension | 5.3 Alto (part 2, voice 1) A4 to G#4 suspension
 bach/bwv183.5: phrase 4: 7.2 Bass (part 4, voice 1) C4 to B3 appoggiatura
 bach/bwv183.5: phrase 5: 9.2 Bass (part 4, voice 1) F3 to G3 appoggiatura | 9.3 Bass (part 4, voice 1) F3 to E3 appoggiatura | 9.4 Bass (part 4, voice 1) D3 to C3 appoggiatura
 bach/bwv183.5: phrase 6: 11.4 Tenor (part 3, voice 1) D4 to C#4 appoggiatura
-bach/bwv268: phrase 2: 2.2 Soprano (part 1, voice 1) D5 color chord member
 bach/bwv268: phrase 3: 4.1 Bass (part 4, voice 1) E3 to D3 appoggiatura | 5.1 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv268: phrase 5: 7.1 Alto (part 2, voice 1) F#4 to E4 suspension | 8.1 Alto (part 2, voice 1) E4 to D#4 suspension
 bach/bwv268: phrase 6: 10.2 Alto (part 2, voice 1) G4 to F#4 appoggiatura | 10.2 Tenor (part 3, voice 1) B3 to A3 suspension | 10.4 Alto (part 2, voice 1) A4 to G4 suspension | 11.1 Alto (part 2, voice 1) G4 color chord member
@@ -560,8 +558,8 @@ bach/bwv18.5-l: phrase 5: 9.2 Alto (part 2, voice 1) F4 to E4 suspension | 10.2 
 bach/bwv18.5-l: phrase 6: 12.3 Tenor (part 3, voice 1) A3 color chord member
 bach/bwv298: phrase 1: 1.2 Bass (part 4, voice 1) C3 to B2 appoggiatura | 1.3 Bass (part 4, voice 1) C3 to D3 appoggiatura
 bach/bwv298: phrase 2: 3.4 Alto (part 2, voice 1) F4 to E4 suspension
-bach/bwv298: phrase 3: 5.2 Soprano (part 1, voice 1) D5 to C5 suspension | 5.2 Bass (part 4, voice 1) C3 to B2 suspension | 5.3 Alto (part 2, voice 1) F4 to E4 suspension | 6.2 Bass (part 4, voice 1) D3 to C#3 suspension
-bach/bwv298: phrase 4: 7.2 Tenor (part 3, voice 1) D4 to C4 suspension | 7.2 Bass (part 4, voice 1) A3 to G#3 suspension
+bach/bwv298: phrase 3: 5.2 Bass (part 4, voice 1) C3 to B2 suspension | 5.3 Alto (part 2, voice 1) F4 to E4 suspension | 6.2 Bass (part 4, voice 1) D3 to C#3 suspension
+bach/bwv298: phrase 4: 7.2 Bass (part 4, voice 1) A3 to G#3 suspension
 bach/bwv298: phrase 6: 9.1 Alto (part 2, voice 1) F4 color chord member | 9.2 Tenor (part 3, voice 1) D4 to C4 suspension | 9.3 Tenor (part 3, voice 1) C4 to B3 suspension
 bach/bwv263: phrase 1: 1.4 Alto (part 2, voice 1) A4 to G4 suspension
 bach/bwv263: phrase 2: 3.3 Alto (part 2, voice 1) G4 to F#4 suspension | 4.1 Alto (part 2, voice 1) F#4 to E4 suspension
@@ -737,7 +735,7 @@ bach/bwv264: phrase 4: 7.1 Alto (part 2, voice 1) F#4 to E4 suspension | 7.3 Alt
 bach/bwv64.2: phrase 4: 9.1 Alto (part 2, voice 1) G4 to F4 suspension | 9.2 Bass (part 4, voice 1) C3 to D3 appoggiatura | 9.3 Alto (part 2, voice 1) F4 to E4 suspension | 9.4 Bass (part 4, voice 1) D3 to C3 appoggiatura
 bach/bwv366: phrase 1: 1.3 unnamed (part 4, voice 1) F3 to E3 appoggiatura | 2.2 unnamed (part 4, voice 1) C3 to Bb2 appoggiatura | 2.3 unnamed (part 4, voice 1) A2 to G2 appoggiatura
 bach/bwv366: phrase 2: 5.3 unnamed (part 4, voice 1) D3 to C#3 appoggiatura | 7.2 unnamed (part 2, voice 1) F4 color chord member
-bach/bwv366: phrase 3: 10.1 unnamed (part 2, voice 1) G4 to F4 suspension | 10.2 unnamed (part 2, voice 1) F4 to E4 suspension | 10.2 unnamed (part 3, voice 1) C4 to Bb3 suspension | 11.1 unnamed (part 2, voice 1) F4 to E4 suspension | 11.2 unnamed (part 3, voice 1) D4 color chord member
+bach/bwv366: phrase 3: 10.1 unnamed (part 2, voice 1) G4 to F4 suspension | 10.2 unnamed (part 2, voice 1) F4 to E4 suspension | 11.1 unnamed (part 2, voice 1) F4 to E4 suspension | 11.2 unnamed (part 3, voice 1) D4 color chord member
 bach/bwv288: phrase 1: 2.2 Alto (part 2, voice 1) D4 to C#4 appoggiatura
 bach/bwv288: phrase 2: 3.1 Soprano (part 1, voice 1) A4 color chord member | 3.3 Alto (part 2, voice 1) D4 to C4 suspension | 4.1 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv288: phrase 5: 10.1 Bass (part 4, voice 1) D3 to E3 appoggiatura
@@ -780,7 +778,7 @@ bach/bwv355: phrase 6: 11.2 Bass (part 4, voice 1) D3 to C#3 appoggiatura | 11.3
 bach/bwv355: phrase 7: 13.2 Alto (part 2, voice 1) A4 to G#4 suspension | 13.4 Alto (part 2, voice 1) A4 to G#4 suspension | 14.1 Alto (part 2, voice 1) G#4 to F#4 suspension | 14.2 Alto (part 2, voice 1) F#4 to E#4 suspension
 bach/bwv355: phrase 8: 15.2 Bass (part 4, voice 1) D3 to C#3 appoggiatura | 15.3 Alto (part 2, voice 1) A4 to G#4 suspension | 16.1 Alto (part 2, voice 1) A4 color chord member
 bach/bwv62.6: phrase 1: 2.2 Alto (part 2, voice 1) G4 to F#4 suspension
-bach/bwv62.6: phrase 2: 3.4 Alto (part 2, voice 1) Eb4 to D4 suspension | 4.1 Tenor (part 3, voice 1) Bb3 to A3 suspension | 4.1 Bass (part 4, voice 1) F3 color chord member
+bach/bwv62.6: phrase 2: 3.4 Alto (part 2, voice 1) Eb4 to D4 suspension | 4.1 Bass (part 4, voice 1) F3 color chord member
 bach/bwv62.6: phrase 3: 6.2 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv62.6: phrase 4: 8.2 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv408: phrase 1: 1.2 Bass (part 4, voice 1) G3 to F#3 suspension
@@ -939,19 +937,19 @@ bach/bwv407: phrase 10: 21.2 Tenor (part 3, voice 1) E3 to F#3 appoggiatura | 23
 bach/bwv403: phrase 2: 5.1 Bass (part 4, voice 1) G3 to F3 suspension | 5.3 Bass (part 4, voice 1) D3 to C#3 appoggiatura | 6.3 Alto (part 2, voice 1) D4 to C#4 suspension | 6.3 Tenor (part 3, voice 1) G3 to A3 appoggiatura
 bach/bwv403: phrase 4: 14.1 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv403: phrase 5: 16.1 Alto (part 2, voice 1) A4 to G4 suspension | 16.3 Bass (part 4, voice 1) G3 to F3 appoggiatura | 17.2 Bass (part 4, voice 1) Eb3 to F3 appoggiatura | 17.3 Bass (part 4, voice 1) Eb3 to D3 appoggiatura
-bach/bwv403: phrase 6: 19.2 Soprano (part 1, voice 1) Bb4 color chord member | 19.2 Tenor (part 3, voice 1) D4 color chord member | 19.2 Bass (part 4, voice 1) A2 to Bb2 appoggiatura | 20.2 Soprano (part 1, voice 1) G4 color chord member
+bach/bwv403: phrase 6: 19.2 Soprano (part 1, voice 1) Bb4 color chord member | 19.2 Bass (part 4, voice 1) A2 to Bb2 appoggiatura | 20.2 Soprano (part 1, voice 1) G4 color chord member
 bach/bwv166.6: phrase 2: 3.3 Soprano (part 1, voice 1) F4 color chord member
 bach/bwv166.6: phrase 3: 7.1 Tenor (part 3, voice 1) Bb3 color chord member
 bach/bwv166.6: phrase 4: 8.3 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv328: phrase 1: 1.3 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv328: phrase 2: 3.2 Alto (part 2, voice 1) A4 to G4 suspension | 3.3 Alto (part 2, voice 1) G4 to F#4 suspension | 3.3 Tenor (part 3, voice 1) E4 to D4 appoggiatura
 bach/bwv328: phrase 3: 5.1 Alto (part 2, voice 1) G4 to F#4 suspension | 5.1 Tenor (part 3, voice 1) E4 to D4 appoggiatura | 5.2 Soprano (part 1, voice 1) C5 color chord member | 6.2 Alto (part 2, voice 1) G4 to F#4 suspension
-bach/bwv328: phrase 4: 7.1 Soprano (part 1, voice 1) A4 to G4 suspension | 7.1 Alto (part 2, voice 1) G4 to F4 suspension | 7.2 Alto (part 2, voice 1) F4 to E4 suspension | 7.2 Tenor (part 3, voice 1) D4 to C4 suspension | 8.2 Alto (part 2, voice 1) G4 to F#4 suspension
+bach/bwv328: phrase 4: 7.1 Alto (part 2, voice 1) G4 to F4 suspension | 7.2 Alto (part 2, voice 1) F4 to E4 suspension | 7.2 Tenor (part 3, voice 1) D4 to C4 suspension | 8.2 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv328: phrase 5: 9.3 Tenor (part 3, voice 1) A3 to G#3 suspension
 bach/bwv328: phrase 6: 11.4 Alto (part 2, voice 1) G4 to F4 suspension | 12.2 Alto (part 2, voice 1) F4 to E4 suspension | 13.2 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv328: phrase 7: 14.3 Alto (part 2, voice 1) A4 to G4 suspension | 14.4 Alto (part 2, voice 1) G4 to F#4 suspension | 15.2 Tenor (part 3, voice 1) D4 to C#4 suspension
 bach/bwv328: phrase 8: 16.2 Alto (part 2, voice 1) D4 to C4 suspension | 16.3 Tenor (part 3, voice 1) G3 to F#3 suspension | 17.2 Alto (part 2, voice 1) G4 to F#4 suspension
-bach/bwv328: phrase 9: 18.2 Soprano (part 1, voice 1) A4 to G4 suspension | 18.2 Alto (part 2, voice 1) G4 to F#4 suspension | 18.2 Tenor (part 3, voice 1) E4 to D4 suspension | 18.3 Alto (part 2, voice 1) F#4 to E4 suspension | 19.3 Alto (part 2, voice 1) G4 to F4 suspension
+bach/bwv328: phrase 9: 18.2 Alto (part 2, voice 1) G4 to F#4 suspension | 18.2 Tenor (part 3, voice 1) E4 to D4 suspension | 18.3 Alto (part 2, voice 1) F#4 to E4 suspension | 19.3 Alto (part 2, voice 1) G4 to F4 suspension
 bach/bwv328: phrase 10: 20.2 Alto (part 2, voice 1) F4 to E4 suspension | 21.1 Alto (part 2, voice 1) F4 to E4 suspension | 21.2 Tenor (part 3, voice 1) C4 to B3 suspension
 bach/bwv328: phrase 11: 22.1 Alto (part 2, voice 1) C4 to B3 suspension | 22.3 Alto (part 2, voice 1) D4 to C4 suspension | 23.1 Alto (part 2, voice 1) D4 to C4 suspension | 23.2 Alto (part 2, voice 1) C4 to B3 appoggiatura
 bach/bwv328: phrase 12: 25.1 Tenor (part 3, voice 1) F4 to E4 suspension | 25.3 Alto (part 2, voice 1) D4 to C#4 suspension
@@ -992,7 +990,7 @@ bach/bwv275: phrase 4: 8.2 Alto (part 2, voice 1) E4 to D4 suspension
 bach/bwv275: phrase 5: 10.3 Alto (part 2, voice 1) A4 color chord member
 bach/bwv275: phrase 7: 14.3 Alto (part 2, voice 1) D4 to C#4 suspension
 bach/bwv426: phrase 1: 1.3 Alto (part 2, voice 1) G4 to F4 suspension | 2.4 Alto (part 2, voice 1) G4 to F4 suspension | 3.1 Alto (part 2, voice 1) F4 to E4 suspension
-bach/bwv426: phrase 3: 7.2 Soprano (part 1, voice 1) B4 to A4 suspension | 7.2 Alto (part 2, voice 1) A4 to G4 suspension | 7.2 Tenor (part 3, voice 1) F#4 to E4 suspension | 7.3 Tenor (part 3, voice 1) E4 to D4 suspension
+bach/bwv426: phrase 3: 7.2 Alto (part 2, voice 1) A4 to G4 suspension | 7.2 Tenor (part 3, voice 1) F#4 to E4 suspension | 7.3 Tenor (part 3, voice 1) E4 to D4 suspension
 bach/bwv426: phrase 4: 8.4 Alto (part 2, voice 1) F4 to E4 suspension | 8.4 Tenor (part 3, voice 1) D4 to C4 suspension | 9.1 Alto (part 2, voice 1) E4 to D4 suspension | 9.4 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv426: phrase 5: 10.4 Alto (part 2, voice 1) G4 to F#4 suspension | 11.2 Soprano (part 1, voice 1) D5 color chord member | 11.4 Bass (part 4, voice 1) C3 to D3 appoggiatura
 bach/bwv426: phrase 7: 16.4 Alto (part 2, voice 1) A4 to G4 suspension | 17.1 Alto (part 2, voice 1) G4 to F4 suspension | 17.2 Alto (part 2, voice 1) F4 to E4 appoggiatura
@@ -1000,7 +998,7 @@ bach/bwv329: phrase 2: 4.1 Tenor (part 3, voice 1) Bb3 to A3 suspension | 4.3 Te
 bach/bwv329: phrase 3: 6.3 Bass (part 4, voice 1) F3 to Eb3 appoggiatura
 bach/bwv329: phrase 4: 8.1 Bass (part 4, voice 1) Eb3 to D3 appoggiatura | 8.3 Alto (part 2, voice 1) Eb4 color chord member
 bach/bwv329: phrase 5: 10.3 Soprano (part 1, voice 1) Bb4 to A4 suspension
-bach/bwv329: phrase 7: 12.4 Soprano (part 1, voice 1) Bb4 to Ab4 suspension | 12.4 Alto (part 2, voice 1) Ab4 to G4 suspension | 12.4 Tenor (part 3, voice 1) F4 to Eb4 suspension | 13.1 Tenor (part 3, voice 1) Eb4 to D4 suspension | 13.2 Alto (part 2, voice 1) F4 to Eb4 suspension | 13.3 Alto (part 2, voice 1) Eb4 to D4 suspension
+bach/bwv329: phrase 7: 12.4 Alto (part 2, voice 1) Ab4 to G4 suspension | 12.4 Tenor (part 3, voice 1) F4 to Eb4 suspension | 13.1 Tenor (part 3, voice 1) Eb4 to D4 suspension | 13.2 Alto (part 2, voice 1) F4 to Eb4 suspension | 13.3 Alto (part 2, voice 1) Eb4 to D4 suspension
 bach/bwv405: phrase 1: 1.2 Bass (part 4, voice 1) C3 to Bb2 appoggiatura | 1.3 Alto (part 2, voice 1) G4 color chord member | 2.1 Alto (part 2, voice 1) F4 to E4 suspension | 2.3 Alto (part 2, voice 1) F4 to E4 suspension | 3.1 Alto (part 2, voice 1) F4 color chord member
 bach/bwv405: phrase 2: 6.1 Alto (part 2, voice 1) A4 to G#4 suspension
 bach/bwv405: phrase 3: 8.1 Alto (part 2, voice 1) E4 to D4 suspension
@@ -1051,7 +1049,7 @@ bach/bwv406: phrase 3: 7.1 Alto (part 2, voice 1) F4 to E4 suspension | 7.2 Alto
 bach/bwv406: phrase 4: 10.1 Bass (part 4, voice 1) D3 to C#3 appoggiatura | 10.3 Alto (part 2, voice 1) D4 color chord member
 bach/bwv413: phrase 1: 4.1 Tenor (part 3, voice 1) G4 to F4 suspension
 bach/bwv413: phrase 2: 6.1 Tenor (part 3, voice 1) C4 to Bb3 suspension | 6.3 Tenor (part 3, voice 1) Bb3 to A3 suspension | 7.2 Alto (part 2, voice 1) F4 to G4 appoggiatura | 7.3 Soprano (part 1, voice 1) Bb4 to A4 suspension
-bach/bwv413: phrase 3: 9.3 Tenor (part 3, voice 1) D4 color chord member | 9.3 Bass (part 4, voice 1) C4 to Bb3 appoggiatura | 10.2 Bass (part 4, voice 1) Bb2 to C3 appoggiatura | 11.2 Soprano (part 1, voice 1) Bb4 to A4 suspension | 12.1 Alto (part 2, voice 1) F4 to E4 suspension
+bach/bwv413: phrase 3: 9.3 Bass (part 4, voice 1) C4 to Bb3 appoggiatura | 10.2 Bass (part 4, voice 1) Bb2 to C3 appoggiatura | 11.2 Soprano (part 1, voice 1) Bb4 to A4 suspension | 12.1 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv413: phrase 4: 13.3 Bass (part 4, voice 1) G3 to F#3 appoggiatura | 14.1 Bass (part 4, voice 1) G3 to F3 appoggiatura | 15.2 Alto (part 2, voice 1) G4 color chord member
 bach/bwv413: phrase 5: 20.1 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv413: phrase 6: 22.2 Bass (part 4, voice 1) D3 to C3 appoggiatura | 22.3 Tenor (part 3, voice 1) A3 to G3 suspension | 23.3 Bass (part 4, voice 1) A2 to G2 appoggiatura
@@ -1084,11 +1082,11 @@ bach/bwv316: phrase 5: 10.2 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv333: phrase 1: 2.3 Tenor (part 3, voice 1) Eb4 to D4 suspension
 bach/bwv333: phrase 2: 3.1 Alto (part 2, voice 1) G4 to F#4 suspension | 3.4 Alto (part 2, voice 1) A4 to G4 suspension | 4.1 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv333: phrase 3: 5.1 Alto (part 2, voice 1) A4 to G4 suspension | 5.2 Alto (part 2, voice 1) G4 to F4 suspension | 5.3 Tenor (part 3, voice 1) C4 to Bb3 suspension | 5.4 Tenor (part 3, voice 1) Bb3 to A3 suspension
-bach/bwv333: phrase 4: 7.4 Alto (part 2, voice 1) G4 to F#4 suspension | 8.2 Bass (part 4, voice 1) Eb3 color chord member
+bach/bwv333: phrase 4: 7.4 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv333: phrase 5: 9.1 Alto (part 2, voice 1) G4 to F#4 suspension | 9.4 Tenor (part 3, voice 1) A3 to G3 suspension | 10.1 Tenor (part 3, voice 1) G3 to F#3 suspension
 bach/bwv374: phrase 1: 1.3 Alto (part 2, voice 1) D4 to C4 suspension
 bach/bwv374: phrase 3: 4.4 Bass (part 4, voice 1) Eb3 to D3 appoggiatura | 5.1 Alto (part 2, voice 1) Bb4 color chord member
-bach/bwv374: phrase 4: 8.1 Tenor (part 3, voice 1) C4 to Bb3 suspension | 8.2 Alto (part 2, voice 1) G4 to A4 appoggiatura | 8.2 Tenor (part 3, voice 1) Bb3 to A3 suspension | 8.3 Alto (part 2, voice 1) A4 to G4 suspension | 8.4 Alto (part 2, voice 1) G4 to F#4 suspension | 9.2 Tenor (part 3, voice 1) D4 to C4 suspension | 9.2 Bass (part 4, voice 1) Eb3 color chord member
+bach/bwv374: phrase 4: 8.1 Tenor (part 3, voice 1) C4 to Bb3 suspension | 8.2 Alto (part 2, voice 1) G4 to A4 appoggiatura | 8.2 Tenor (part 3, voice 1) Bb3 to A3 suspension | 8.3 Alto (part 2, voice 1) A4 to G4 suspension | 8.4 Alto (part 2, voice 1) G4 to F#4 suspension | 9.2 Tenor (part 3, voice 1) D4 to C4 suspension
 bach/bwv374: phrase 5: 11.3 Tenor (part 3, voice 1) G3 to F#3 suspension
 bach/bwv374: phrase 6: 13.3 Tenor (part 3, voice 1) G3 to A3 appoggiatura | 13.3 Bass (part 4, voice 1) Bb2 to A2 suspension | 14.1 Alto (part 2, voice 1) G4 to F#4 suspension | 14.3 Alto (part 2, voice 1) G4 color chord member
 bach/bwv374: phrase 7: 16.3 Alto (part 2, voice 1) D4 to C4 suspension | 16.4 Alto (part 2, voice 1) A3 to G3 appoggiatura
@@ -1112,7 +1110,7 @@ bach/bwv296: phrase 4: 7.3 Alto (part 2, voice 1) A4 to G4 suspension | 7.4 Alto
 bach/bwv296: phrase 6: 11.1 Soprano (part 1, voice 1) C5 color chord member | 11.2 Alto (part 2, voice 1) A4 to G4 suspension | 11.4 Alto (part 2, voice 1) G4 color chord member
 bach/bwv296: phrase 7: 13.3 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv297: phrase 2: 3.1 Alto (part 2, voice 1) A4 to G#4 suspension
-bach/bwv297: phrase 3: 4.1 Alto (part 2, voice 1) A4 to G4 suspension | 4.2 Soprano (part 1, voice 1) D5 to C#5 suspension | 4.2 Bass (part 4, voice 1) A3 to G#3 appoggiatura
+bach/bwv297: phrase 3: 4.1 Alto (part 2, voice 1) A4 to G4 suspension | 4.2 Bass (part 4, voice 1) A3 to G#3 appoggiatura
 bach/bwv297: phrase 4: 5.3 Bass (part 4, voice 1) F3 to E3 suspension | 6.1 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv297: phrase 5: 7.1 Alto (part 2, voice 1) D4 color chord member
 bach/bwv297: phrase 7: 9.4 Tenor (part 3, voice 1) C4 to Bb3 suspension
@@ -1123,7 +1121,7 @@ bach/bwv154.3: phrase 3: 5.2 Bass (part 4, voice 1) D3 to C#3 appoggiatura | 6.1
 bach/bwv154.3: phrase 4: 8.1 Tenor (part 3, voice 1) D4 to C#4 suspension
 bach/bwv154.3: phrase 6: 11.2 Bass (part 4, voice 1) E3 to D3 appoggiatura | 11.4 Soprano (part 1, voice 1) D5 to C#5 appoggiatura | 12.1 Alto (part 2, voice 1) A4 to G#4 suspension
 bach/bwv320: phrase 2: 5.3 Alto (part 2, voice 1) Bb4 color chord member
-bach/bwv320: phrase 4: 17.2 Soprano (part 1, voice 1) E5 to D5 suspension | 17.2 Tenor (part 3, voice 1) G4 to F4 suspension | 19.2 Alto (part 2, voice 1) A4 to G4 suspension | 19.2 Tenor (part 3, voice 1) D4 color sustained pitch class | 21.2 Soprano (part 1, voice 1) F4 to E4 suspension
+bach/bwv320: phrase 4: 17.2 Soprano (part 1, voice 1) E5 to D5 suspension | 19.2 Alto (part 2, voice 1) A4 to G4 suspension | 19.2 Tenor (part 3, voice 1) D4 color sustained pitch class | 21.2 Soprano (part 1, voice 1) F4 to E4 suspension
 bach/bwv320: phrase 6: 34.1 Alto (part 2, voice 1) F4 to E4 suspension | 37.2 Soprano (part 1, voice 1) A4 color chord member | 37.3 Tenor (part 3, voice 1) Bb3 to C4 appoggiatura
 bach/bwv325: phrase 1: 1.3 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv325: phrase 2: 2.4 Tenor (part 3, voice 1) C4 to B3 suspension
@@ -1147,13 +1145,13 @@ bach/bwv423: phrase 6: 11.3 Alto (part 2, voice 1) G4 to F#4 appoggiatura | 11.3
 bach/bwv423: phrase 7: 13.3 Alto (part 2, voice 1) A4 to G4 suspension | 13.4 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv423: phrase 8: 16.1 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv310: phrase 1: 3.1 Alto (part 2, voice 1) G4 to F#4 suspension | 3.2 Soprano (part 1, voice 1) C5 color chord member
-bach/bwv310: phrase 2: 4.2 Soprano (part 1, voice 1) A4 to G4 suspension | 4.2 Alto (part 2, voice 1) G4 to F#4 suspension | 4.3 Alto (part 2, voice 1) F#4 to E4 suspension | 5.1 Alto (part 2, voice 1) A4 to G4 suspension | 5.2 Alto (part 2, voice 1) G4 to F#4 suspension | 5.3 Tenor (part 3, voice 1) D4 to C#4 suspension | 6.1 Alto (part 2, voice 1) D4 to C#4 suspension
+bach/bwv310: phrase 2: 4.2 Alto (part 2, voice 1) G4 to F#4 suspension | 4.3 Alto (part 2, voice 1) F#4 to E4 suspension | 5.1 Alto (part 2, voice 1) A4 to G4 suspension | 5.2 Alto (part 2, voice 1) G4 to F#4 suspension | 5.3 Tenor (part 3, voice 1) D4 to C#4 suspension | 6.1 Alto (part 2, voice 1) D4 to C#4 suspension
 bach/bwv310: phrase 3: 7.2 Bass (part 4, voice 1) E3 to D#3 suspension | 8.2 Tenor (part 3, voice 1) C4 to B3 suspension
 bach/bwv310: phrase 4: 9.4 Alto (part 2, voice 1) E4 to D#4 suspension
 bach/bwv292: phrase 1: 1.2 Bass (part 4, voice 1) C3 to B2 suspension | 2.3 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv292: phrase 2: 3.2 Tenor (part 3, voice 1) A3 to B3 appoggiatura | 3.2 Bass (part 4, voice 1) C3 to B2 suspension | 3.3 Tenor (part 3, voice 1) G3 to F#3 appoggiatura | 3.3 Bass (part 4, voice 1) B2 to A2 suspension | 4.2 Soprano (part 1, voice 1) A4 to G4 suspension
 bach/bwv292: phrase 3: 6.1 Alto (part 2, voice 1) G4 to F4 suspension | 6.2 Alto (part 2, voice 1) F4 to E4 suspension
-bach/bwv292: phrase 4: 7.2 Alto (part 2, voice 1) D4 to E4 appoggiatura | 7.2 Bass (part 4, voice 1) F3 to E3 suspension | 7.3 Alto (part 2, voice 1) C4 to B3 appoggiatura | 7.3 Bass (part 4, voice 1) E3 to D3 suspension | 8.2 Soprano (part 1, voice 1) D4 to C4 suspension | 8.2 Alto (part 2, voice 1) C4 to B3 suspension
+bach/bwv292: phrase 4: 7.2 Alto (part 2, voice 1) D4 to E4 appoggiatura | 7.2 Bass (part 4, voice 1) F3 to E3 suspension | 7.3 Alto (part 2, voice 1) C4 to B3 appoggiatura | 7.3 Bass (part 4, voice 1) E3 to D3 suspension | 8.2 Alto (part 2, voice 1) C4 to B3 suspension
 bach/bwv292: phrase 5: 9.2 Bass (part 4, voice 1) C3 to B2 suspension | 10.1 Alto (part 2, voice 1) G4 color chord member
 bach/bwv292: phrase 6: 11.3 Alto (part 2, voice 1) G4 to F4 suspension | 12.1 Alto (part 2, voice 1) F4 to E4 suspension | 12.2 Bass (part 4, voice 1) C3 to B2 suspension
 bach/bwv292: phrase 7: 13.2 Alto (part 2, voice 1) F4 to E4 suspension | 13.3 Alto (part 2, voice 1) E4 to D4 suspension | 14.1 Alto (part 2, voice 1) C4 to B3 suspension
@@ -1185,9 +1183,9 @@ bach/bwv357: phrase 2: 4.1 Tenor (part 3, voice 1) C4 color chord member
 bach/bwv357: phrase 3: 6.1 Bass (part 4, voice 1) Eb3 to D3 appoggiatura
 bach/bwv357: phrase 4: 7.2 Alto (part 2, voice 1) F4 to Eb4 suspension
 bach/bwv357: phrase 6: 11.2 Bass (part 4, voice 1) C3 to B2 appoggiatura | 12.3 Tenor (part 3, voice 1) C4 to B3 suspension
-bach/bwv357: phrase 7: 13.3 Alto (part 2, voice 1) G4 to F4 suspension | 13.4 Alto (part 2, voice 1) F4 to Eb4 suspension | 14.2 Bass (part 4, voice 1) Ab3 color chord member
+bach/bwv357: phrase 7: 13.3 Alto (part 2, voice 1) G4 to F4 suspension | 13.4 Alto (part 2, voice 1) F4 to Eb4 suspension
 bach/bwv274: phrase 1: 3.2 Alto (part 2, voice 1) G4 to F#4 suspension
-bach/bwv274: phrase 2: 4.4 Alto (part 2, voice 1) Eb4 to D4 suspension | 5.1 Tenor (part 3, voice 1) Bb3 to A3 suspension | 5.1 Bass (part 4, voice 1) F3 color chord member
+bach/bwv274: phrase 2: 4.4 Alto (part 2, voice 1) Eb4 to D4 suspension | 5.1 Bass (part 4, voice 1) F3 color chord member
 bach/bwv274: phrase 3: 8.2 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv274: phrase 4: 10.2 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv411: phrase 1: 2.2 Alto (part 2, voice 1) G4 to F#4 suspension | 2.2 Tenor (part 3, voice 1) E4 to D4 appoggiatura
@@ -1219,7 +1217,7 @@ bach/bwv362: phrase 3: 5.3 Soprano (part 1, voice 1) C5 to D5 appoggiatura | 6.2
 bach/bwv362: phrase 5: 10.2 Bass (part 4, voice 1) Eb3 to D3 appoggiatura
 bach/bwv362: phrase 7: 13.4 Alto (part 2, voice 1) F4 to Eb4 suspension | 13.4 Bass (part 4, voice 1) Eb3 to D3 appoggiatura | 14.1 Tenor (part 3, voice 1) Bb3 color chord member | 14.2 Soprano (part 1, voice 1) Eb5 color chord member
 bach/bwv362: phrase 8: 21.1 Tenor (part 3, voice 1) Bb3 color chord member | 22.2 Soprano (part 1, voice 1) Eb5 to D5 appoggiatura | 22.3 Soprano (part 1, voice 1) C5 to B4 appoggiatura
-bach/bwv362: phrase 9: 24.1 Alto (part 2, voice 1) G4 color chord member | 26.3 Soprano (part 1, voice 1) Eb5 color chord member | 28.2 Soprano (part 1, voice 1) C5 to Bb4 suspension | 28.2 Bass (part 4, voice 1) F3 to Eb3 appoggiatura | 28.3 Alto (part 2, voice 1) G4 color chord member | 28.3 Bass (part 4, voice 1) D3 to C3 appoggiatura | 29.2 Soprano (part 1, voice 1) D5 to C5 appoggiatura | 29.3 Soprano (part 1, voice 1) Bb4 to A4 appoggiatura
+bach/bwv362: phrase 9: 24.1 Alto (part 2, voice 1) G4 color chord member | 26.3 Soprano (part 1, voice 1) Eb5 color chord member | 28.2 Soprano (part 1, voice 1) C5 to Bb4 suspension | 28.2 Bass (part 4, voice 1) F3 to Eb3 appoggiatura | 28.3 Bass (part 4, voice 1) D3 to C3 appoggiatura | 29.2 Soprano (part 1, voice 1) D5 to C5 appoggiatura | 29.3 Soprano (part 1, voice 1) Bb4 to A4 appoggiatura
 bach/bwv77.6: phrase 1: 1.2 Alto (part 2, voice 1) G4 to F#4 suspension | 1.4 Bass (part 4, voice 1) A3 to G3 appoggiatura | 2.2 Alto (part 2, voice 1) A4 to G4 suspension
 bach/bwv77.6: phrase 2: 4.2 Soprano (part 1, voice 1) A4 to Bb4 appoggiatura | 4.2 Bass (part 4, voice 1) D3 to C3 appoggiatura
 bach/bwv77.6: phrase 4: 8.3 Alto (part 2, voice 1) F4 to Eb4 suspension | 9.1 Alto (part 2, voice 1) G4 to F#4 suspension
@@ -1346,7 +1344,7 @@ bach/bwv227.7: phrase 3: 6.1 Tenor (part 3, voice 1) D4 color chord member
 bach/bwv227.7: phrase 4: 7.2 Alto (part 2, voice 1) A4 to G4 suspension | 7.2 Tenor (part 3, voice 1) F#4 to E4 appoggiatura | 7.4 Alto (part 2, voice 1) A4 to G4 suspension | 8.1 Alto (part 2, voice 1) G4 color chord member | 8.3 Tenor (part 3, voice 1) C4 to B3 suspension
 bach/bwv227.7: phrase 5: 9.4 Bass (part 4, voice 1) G3 to F#3 appoggiatura | 10.1 Tenor (part 3, voice 1) D4 to C#4 suspension | 10.3 Alto (part 2, voice 1) B4 color chord member
 bach/bwv227.7: phrase 6: 12.1 Alto (part 2, voice 1) G4 to F#4 suspension | 12.2 Alto (part 2, voice 1) F#4 to E4 suspension | 12.3 Alto (part 2, voice 1) E4 to D4 suspension | 13.1 Alto (part 2, voice 1) D4 to E4 appoggiatura
-bach/bwv127.5: phrase 1: 1.2 Soprano (part 1, voice 1) F5 to E5 suspension | 1.2 Alto (part 2, voice 1) A4 to G4 suspension
+bach/bwv127.5: phrase 1: 1.2 Soprano (part 1, voice 1) F5 to E5 suspension | 1.2 Bass (part 4, voice 1) G3 to F3 appoggiatura
 bach/bwv127.5: phrase 3: 5.1 Alto (part 2, voice 1) D4 to C4 suspension | 5.4 Tenor (part 3, voice 1) A3 to G3 suspension | 6.1 Alto (part 2, voice 1) F4 to E4 suspension
 bach/bwv127.5: phrase 4: 7.2 Bass (part 4, voice 1) A3 to G3 appoggiatura | 8.1 Bass (part 4, voice 1) C4 to B3 suspension | 8.1 Tenor (part 3, voice 1) A3 to B3 appoggiatura
 bach/bwv127.5: phrase 5: 9.1 Alto (part 2, voice 1) A4 to G4 suspension | 9.2 Alto (part 2, voice 1) G4 to F4 suspension | 9.4 Alto (part 2, voice 1) Eb4 to D4 appoggiatura
@@ -1447,7 +1445,7 @@ bach/bwv398: phrase 5: 9.4 Soprano (part 1, voice 1) C5 to B4 appoggiatura
 bach/bwv398: phrase 6: 11.4 Soprano (part 1, voice 1) D5 to C#5 appoggiatura
 bach/bwv398: phrase 7: 13.4 Bass (part 4, voice 1) B3 to A#3 appoggiatura
 bach/bwv112.5: phrase 1: 2.2 Alto (part 5, voice 1) G4 to F#4 suspension
-bach/bwv112.5: phrase 2: 3.4 Tenor (part 6, voice 1) D4 color sustained pitch class | 3.4 Bass (part 7, voice 1) C3 to D3 appoggiatura | 4.2 Alto (part 5, voice 1) G4 to F#4 suspension | 4.2 Tenor (part 6, voice 1) E4 to D4 appoggiatura
+bach/bwv112.5: phrase 2: 3.4 Bass (part 7, voice 1) C3 to D3 appoggiatura | 4.2 Alto (part 5, voice 1) G4 to F#4 suspension | 4.2 Tenor (part 6, voice 1) E4 to D4 appoggiatura
 bach/bwv112.5: phrase 3: 6.2 Soprano (part 4, voice 1) A4 to G#4 suspension
 bach/bwv112.5: phrase 4: 8.2 Alto (part 5, voice 1) G4 to F#4 suspension
 bach/bwv112.5: phrase 5: 9.2 Alto (part 5, voice 1) F#4 to G4 appoggiatura | 9.2 Bass (part 7, voice 1) F#3 to E3 appoggiatura | 9.4 Alto (part 5, voice 1) G4 to F#4 suspension | 9.4 Tenor (part 6, voice 1) E3 to F#3 appoggiatura | 10.2 Alto (part 5, voice 1) E4 to D4 appoggiatura | 10.2 Tenor (part 6, voice 1) G3 to F#3 suspension
@@ -1506,9 +1504,8 @@ bach/bwv136.6: phrase 3: 8.1 Tenor (part 4, voice 1) D4 color chord member
 bach/bwv136.6: phrase 5: 11.2 Bass (part 5, voice 1) D3 to C#3 appoggiatura
 bach/bwv418: phrase 1: 0.4 Tenor (part 3, voice 1) G3 to A3 appoggiatura
 bach/bwv418: phrase 2: 3.1 Alto (part 2, voice 1) E4 color chord member
-bach/bwv418: phrase 3: 6.1 Tenor (part 3, voice 1) A3 to G#3 suspension | 6.2 Soprano (part 1, voice 1) B4 to A4 suspension
+bach/bwv418: phrase 3: 6.1 Tenor (part 3, voice 1) A3 to G#3 suspension
 bach/bwv418: phrase 5: 9.3 Soprano (part 1, voice 1) C5 to B4 suspension
-bach/bwv418: phrase 7: 14.2 Soprano (part 1, voice 1) B4 to A4 suspension
 bach/bwv418: phrase 8: 15.1 Alto (part 2, voice 1) D4 to C4 suspension
 bach/bwv69.6: phrase 2: 4.1 Tenor (part 3, voice 1) G3 to F#3 suspension
 bach/bwv69.6: phrase 5: 8.1 Tenor (part 3, voice 1) D3 to C#3 suspension
@@ -1517,7 +1514,7 @@ bach/bwv327: phrase 1: 3.2 Tenor (part 3, voice 1) D4 color chord member
 bach/bwv327: phrase 2: 6.1 Tenor (part 3, voice 1) D4 color chord member
 bach/bwv327: phrase 3: 10.1 Tenor (part 3, voice 1) D4 color chord member | 11.2 Alto (part 2, voice 1) B4 color chord member
 bach/bwv327: phrase 4: 15.3 Alto (part 2, voice 1) G4 color chord member
-bach/bwv155.5: phrase 2: 4.2 Soprano (part 1, voice 1) D5 to C5 suspension | 4.2 Tenor (part 3, voice 1) C4 to B3 suspension
+bach/bwv155.5: phrase 2: 4.2 Tenor (part 3, voice 1) C4 to B3 suspension
 bach/bwv258: phrase 1: 2.1 Tenor (part 3, voice 1) D4 color chord member
 bach/bwv258: phrase 2: 4.1 Tenor (part 3, voice 1) B3 color chord member
 bach/bwv258: phrase 5: 10.1 Tenor (part 3, voice 1) B3 color chord member
@@ -1528,9 +1525,9 @@ bach/bwv24.6: phrase 5: 8.2 Bass (part 4, voice 1) Bb2 to A2 appoggiatura | 8.3 
 bach/bwv24.6: phrase 6: 10.2 Soprano (part 1, voice 1) C5 to B4 appoggiatura
 bach/bwv24.6: phrase 7: 11.4 Soprano (part 1, voice 1) C5 color sustained pitch class | 11.4 Bass (part 4, voice 1) Bb2 to A2 appoggiatura
 bach/bwv24.6: phrase 8: 13.1 Alto (part 2, voice 1) F4 color chord member | 13.2 Soprano (part 1, voice 1) G4 color chord member
-bach/bwv145-a: phrase 1: 1.2 Soprano (part 1, voice 1) G4 to F#4 appoggiatura | 1.2 Alto (part 2, voice 1) E4 to D4 appoggiatura | 2.2 Soprano (part 1, voice 1) D5 to C#5 suspension | 2.2 Alto (part 2, voice 1) F#4 to E4 suspension
+bach/bwv145-a: phrase 1: 1.2 Soprano (part 1, voice 1) G4 to F#4 appoggiatura | 1.2 Alto (part 2, voice 1) E4 to D4 appoggiatura | 2.2 Soprano (part 1, voice 1) D5 to C#5 suspension
 bach/bwv145-a: phrase 2: 4.3 Alto (part 2, voice 1) D4 to C#4 suspension | 4.3 Tenor (part 3, voice 1) B3 to A3 suspension
-bach/bwv145-a: phrase 3: 5.2 Soprano (part 1, voice 1) G4 to F#4 appoggiatura | 5.2 Alto (part 2, voice 1) E4 to D4 appoggiatura | 6.2 Soprano (part 1, voice 1) D5 to C#5 suspension | 6.2 Alto (part 2, voice 1) F#4 to E4 suspension
+bach/bwv145-a: phrase 3: 5.2 Soprano (part 1, voice 1) G4 to F#4 appoggiatura | 5.2 Alto (part 2, voice 1) E4 to D4 appoggiatura | 6.2 Soprano (part 1, voice 1) D5 to C#5 suspension
 bach/bwv145-a: phrase 4: 8.3 Alto (part 2, voice 1) D4 to C#4 suspension | 8.3 Tenor (part 3, voice 1) B3 to A3 suspension
 bach/bwv145-a: phrase 5: 9.2 Alto (part 2, voice 1) F#4 to E4 suspension | 9.3 Bass (part 4, voice 1) E3 to D3 appoggiatura | 9.4 Alto (part 2, voice 1) F#4 to E4 suspension
 bach/bwv145-a: phrase 6: 11.3 Bass (part 4, voice 1) D3 to C#3 suspension | 12.1 Tenor (part 3, voice 1) D4 color chord member
@@ -1554,7 +1551,7 @@ bach/bwv376: phrase 5: 9.3 Alto (part 2, voice 1) A4 color chord member
 bach/bwv11.6: phrase 1: 1.3 Alto (part 2, voice 1) D4 to C#4 suspension | 3.2 Tenor (part 3, voice 1) B3 to C#4 appoggiatura
 bach/bwv11.6: phrase 2: 5.2 Soprano (part 1, voice 1) G4 to F#4 suspension | 6.1 Alto (part 2, voice 1) D4 to C#4 suspension | 7.1 Alto (part 2, voice 1) D4 color chord member
 bach/bwv11.6: phrase 3: 11.1 Alto (part 2, voice 1) E4 color chord member
-bach/bwv11.6: phrase 4: 13.3 Tenor (part 3, voice 1) A3 to B3 appoggiatura | 15.2 Tenor (part 3, voice 1) C#4 color sustained pitch class
+bach/bwv11.6: phrase 4: 13.3 Tenor (part 3, voice 1) A3 to B3 appoggiatura
 bach/bwv11.6: phrase 6: 20.3 Alto (part 2, voice 1) F#4 to E4 suspension
 bach/bwv248.23-2: phrase 1: 1.2 Tenor (part 6, voice 1) D4 to C#4 suspension | 1.4 Tenor (part 6, voice 1) C4 to B3 suspension | 2.1 Tenor (part 6, voice 1) B3 to A3 suspension | 9.2 Tenor (part 6, voice 1) D4 to C#4 suspension | 11.3 Tenor (part 6, voice 1) E4 to D4 suspension | 11.4 Tenor (part 6, voice 1) D4 to C4 suspension | 12.1 Tenor (part 6, voice 1) C4 to B3 suspension | 12.4 Alto (part 5, voice 1) G4 to F#4 suspension
 bach/bwv248.5: phrase 1: 1.3 Alto (part 2, voice 1) E4 to D4 suspension | 1.3 Tenor (part 3, voice 1) C4 to D4 appoggiatura | 1.4 Alto (part 2, voice 1) D4 to C4 suspension | 2.1 Alto (part 2, voice 1) C4 to B3 suspension | 2.1 Tenor (part 3, voice 1) A3 to G#3 appoggiatura
@@ -1565,10 +1562,10 @@ bach/bwv248.5: phrase 6: 11.2 Tenor (part 3, voice 1) B3 to A3 suspension | 11.3
 bach/bwv381: phrase 1: 1.3 Bass (part 4, voice 1) E3 to D#3 suspension | 2.1 Soprano (part 1, voice 1) B4 to A4 suspension
 bach/bwv381: phrase 2: 3.3 Tenor (part 3, voice 1) D4 to C4 suspension
 bach/bwv381: phrase 3: 5.4 Soprano (part 1, voice 1) A4 to G4 appoggiatura | 6.1 Alto (part 2, voice 1) E4 color chord member
-bach/bwv381: phrase 4: 7.3 Bass (part 4, voice 1) G3 to F#3 suspension | 8.2 Soprano (part 1, voice 1) B4 to A4 appoggiatura | 8.3 Soprano (part 1, voice 1) A4 to G4 suspension | 8.3 Alto (part 2, voice 1) G4 to F#4 suspension
+bach/bwv381: phrase 4: 7.3 Bass (part 4, voice 1) G3 to F#3 suspension | 8.2 Soprano (part 1, voice 1) B4 to A4 appoggiatura | 8.3 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv381: phrase 5: 9.3 Alto (part 2, voice 1) B4 color chord member | 10.1 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv381: phrase 6: 10.4 Bass (part 4, voice 1) F#3 to E3 appoggiatura | 11.4 Alto (part 2, voice 1) A4 to G4 suspension | 12.1 Alto (part 2, voice 1) G4 to F#4 suspension
-bach/bwv381: phrase 7: 13.1 Bass (part 4, voice 1) E3 to D3 suspension | 13.3 Alto (part 2, voice 1) B4 to A4 suspension | 14.1 Alto (part 2, voice 1) G4 to F#4 suspension | 15.1 Alto (part 2, voice 1) E4 color chord member
+bach/bwv381: phrase 7: 13.3 Alto (part 2, voice 1) B4 to A4 suspension | 14.1 Alto (part 2, voice 1) G4 to F#4 suspension | 15.1 Alto (part 2, voice 1) E4 color chord member
 bach/bwv250: phrase 1: 2.2 Soprano (part 3, voice 1) C5 to B4 appoggiatura
 bach/bwv250: phrase 2: 4.1 Tenor (part 5, voice 1) G3 to F#3 suspension
 bach/bwv250: phrase 5: 7.1 Alto (part 4, voice 1) G4 to F#4 suspension | 7.2 Tenor (part 5, voice 1) B3 to A3 appoggiatura | 7.2 Bass (part 6, voice 1) D3 to C#3 suspension | 7.3 Alto (part 4, voice 1) E4 to D4 suspension | 8.1 Alto (part 4, voice 1) D4 color chord member
@@ -1625,7 +1622,7 @@ bach/bwv261: phrase 5: 13.1 Tenor (part 3, voice 1) B3 to A3 suspension | 13.2 A
 bach/bwv261: phrase 6: 15.3 Bass (part 4, voice 1) G3 to F#3 suspension
 bach/bwv261: phrase 7: 18.3 Soprano (part 1, voice 1) F#5 to E5 suspension | 18.4 Alto (part 2, voice 1) B4 to C#5 appoggiatura | 19.1 Soprano (part 1, voice 1) E5 color chord member | 19.3 Tenor (part 3, voice 1) B3 color chord member
 bach/bwv248.35-3: phrase 3: 3.1 Alto (part 2, voice 1) F#4 to E#4 suspension
-bach/bwv248.35-3: phrase 4: 5.1 Alto (part 2, voice 1) G#4 to F#4 suspension | 5.2 Soprano (part 1, voice 1) C#5 color chord member | 5.2 Tenor (part 3, voice 1) B3 to A3 appoggiatura | 5.3 Bass (part 4, voice 1) F#3 to E#3 suspension | 5.4 Alto (part 2, voice 1) G#4 to F#4 suspension | 6.1 Alto (part 2, voice 1) F#4 color chord member
+bach/bwv248.35-3: phrase 4: 5.1 Alto (part 2, voice 1) G#4 to F#4 suspension | 5.2 Tenor (part 3, voice 1) B3 to A3 appoggiatura | 5.3 Bass (part 4, voice 1) F#3 to E#3 suspension | 5.4 Alto (part 2, voice 1) G#4 to F#4 suspension | 6.1 Alto (part 2, voice 1) F#4 color chord member
 bach/bwv248.35-3: phrase 7: 11.1 Alto (part 2, voice 1) F#4 to E#4 suspension
 bach/bwv248.59-6: phrase 1: 1.3 Alto (part 2, voice 1) G4 to F#4 suspension | 1.3 Tenor (part 3, voice 1) E4 to D4 appoggiatura | 1.4 Bass (part 4, voice 1) C3 to B2 suspension | 1.4 Continuo (part 5, voice 1) C3 to B2 appoggiatura | 2.1 Alto (part 2, voice 1) G4 color chord member
 bach/bwv248.59-6: phrase 2: 3.2 Alto (part 2, voice 1) B4 to A4 suspension | 3.2 Tenor (part 3, voice 1) G3 to A3 appoggiatura | 3.4 Soprano (part 1, voice 1) C5 to B4 appoggiatura | 4.1 Alto (part 2, voice 1) G4 to F#4 suspension | 4.2 Tenor (part 3, voice 1) C4 to B3 appoggiatura
@@ -1637,7 +1634,7 @@ bach/bwv395: phrase 4: 7.2 Alto (part 2, voice 1) F#4 to E4 suspension
 bach/bwv395: phrase 5: 9.3 Tenor (part 3, voice 1) A3 color chord member | 10.1 Bass (part 4, voice 1) E3 color chord member | 10.2 Soprano (part 1, voice 1) A4 color chord member
 bach/bwv417: phrase 1: 1.2 Tenor (part 3, voice 1) B3 to A#3 suspension | 2.1 Alto (part 2, voice 1) G#4 to F#4 suspension | 2.1 Tenor (part 3, voice 1) B3 to A3 suspension
 bach/bwv417: phrase 2: 3.4 Alto (part 2, voice 1) E4 to F#4 appoggiatura
-bach/bwv417: phrase 3: 5.2 Alto (part 2, voice 1) B4 color chord member | 5.2 Bass (part 4, voice 1) F#3 to E3 appoggiatura
+bach/bwv417: phrase 3: 5.2 Bass (part 4, voice 1) F#3 to E3 appoggiatura
 bach/bwv417: phrase 4: 7.2 Bass (part 4, voice 1) D3 to C#3 appoggiatura | 7.4 Alto (part 2, voice 1) A4 to G#4 suspension
 bach/bwv417: phrase 5: 9.1 Tenor (part 3, voice 1) C#4 to B3 suspension | 9.2 Bass (part 4, voice 1) B3 to A3 suspension
 bach/bwv417: phrase 6: 10.4 Alto (part 2, voice 1) F#4 to E4 appoggiatura | 11.4 Alto (part 2, voice 1) E4 to F#4 appoggiatura
@@ -1668,7 +1665,7 @@ bach/bwv74.8: phrase 1: 1.2 Alto (part 2, voice 1) E4 to D4 suspension
 bach/bwv74.8: phrase 3: 6.1 Alto (part 2, voice 1) G4 to F#4 suspension
 bach/bwv74.8: phrase 4: 7.4 Bass (part 4, voice 1) D3 to C3 appoggiatura
 bach/bwv74.8: phrase 5: 10.1 Tenor (part 3, voice 1) C4 to B3 suspension | 10.1 Bass (part 4, voice 1) A2 to G#2 appoggiatura | 10.2 Tenor (part 3, voice 1) B3 to A3 suspension
-bach/bwv74.8: phrase 6: 11.2 Soprano (part 1, voice 1) E5 to D5 suspension | 11.2 Bass (part 4, voice 1) F3 to E3 appoggiatura | 12.4 Soprano (part 1, voice 1) B4 to A4 suspension | 12.4 Tenor (part 3, voice 1) A3 to G#3 suspension
+bach/bwv74.8: phrase 6: 11.2 Soprano (part 1, voice 1) E5 to D5 suspension | 11.2 Bass (part 4, voice 1) F3 to E3 appoggiatura | 12.4 Tenor (part 3, voice 1) A3 to G#3 suspension
 bach/bwv278: phrase 1: 1.1 Bass (part 4, voice 1) E3 color chord member | 2.1 Alto (part 2, voice 1) C#5 to B4 suspension | 2.2 Alto (part 2, voice 1) B4 to A#4 suspension | 2.3 Tenor (part 3, voice 1) E4 to D#4 suspension
 bach/bwv278: phrase 2: 3.1 Alto (part 2, voice 1) F#4 to E4 suspension | 3.2 Alto (part 2, voice 1) E4 to D#4 suspension | 4.1 Alto (part 2, voice 1) E4 to D#4 suspension
 bach/bwv278: phrase 4: 8.1 Alto (part 2, voice 1) C5 to B4 appoggiatura | 8.2 Alto (part 2, voice 1) B4 to A#4 suspension
