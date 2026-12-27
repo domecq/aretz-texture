@@ -151,19 +151,23 @@ def classify_dissonances(
         (c, None if _is_chord_member(c, grid, provisional) else _fate(c, grid)) for c in suspensions
     ]
     kept = tuple(note for note in grid.pitched if _is_in(note, tension_streams))
-    heard = _heard_suspensions(fates, supporting, kept)
+    suspension_tones = [fate for _, fate in fates if isinstance(fate, NonChordTone)]
     fates += [(candidate, _tension_of(candidate)) for candidate in supporting]
     taken = {_identity(candidate.note) for candidate, _ in fates}
-    appoggiaturas = [
-        candidate
+    open_to_appoggiatura = [
+        (note, neighbors)
         for note, neighbors in judged
-        if _identity(note) not in taken
-        and _voice_key(note) not in percussion_streams
-        and (candidate := _appoggiatura(note, neighbors, grid, heard)) is not None
+        if _identity(note) not in taken and _voice_key(note) not in percussion_streams
     ]
-    fates += [(candidate, _fate(candidate, grid)) for candidate in appoggiaturas]
-    removed = [fate for _, fate in fates if isinstance(fate, NonChordTone)]
-    removed += _ornaments(classified, fates, grid, tension_streams)
+    heard = _heard_suspensions(suspension_tones, supporting, kept, suspension_tones)
+    appoggiaturas = _appoggiaturas(open_to_appoggiatura, grid, heard)
+    # Who follows a kept note depends on every kept tone, appoggiaturas and ornaments included,
+    # so the appoggiaturas are judged once more knowing them.
+    first_tones = _removed_tones(classified, fates + appoggiaturas, grid, tension_streams)
+    kept_tones = [tone for tone in first_tones if _is_in(tone.note, tension_streams)]
+    heard = _heard_suspensions(suspension_tones, supporting, kept, kept_tones)
+    fates += _appoggiaturas(open_to_appoggiatura, grid, heard)
+    removed = _removed_tones(classified, fates, grid, tension_streams)
     return DissonanceClassification(
         non_chord_tones=_ordered(_without_followers(removed, kept, tension_streams)),
         color_tones=_ordered_colors([fate for _, fate in fates if isinstance(fate, ColorTone)]),
@@ -192,26 +196,51 @@ def _doubles_a_chord_tone(
 
 
 def _heard_suspensions(
-    kept_fates: list[tuple[_Candidate, NonChordTone | ColorTone | None]],
+    suspensions: list[NonChordTone],
     supporting: list[_Candidate],
     kept: tuple[SoundingNote, ...],
+    kept_removed: list[NonChordTone],
 ) -> _Suspended:
     """Return the suspensions the harmony reads as resolved when appoggiaturas are judged.
 
     A supporting doubling that follows a kept chord tone sounds as written, for every note
     judged, so that doubling a line at the octave changes no reading of it (spec 004).
+
+    Args:
+        suspensions: The suspensions of the kept notes.
+        supporting: The suspension candidates of the other streams.
+        kept: The notes of the kept streams.
+        kept_removed: What is known to be removed from the kept notes, which decides who
+            follows them.
     """
-    heard = {
-        _identity(candidate.note): fate
-        for candidate, fate in kept_fates
-        if isinstance(fate, NonChordTone)
-    }
-    kept_suspensions = list(heard.values())
+    heard = {_identity(tone.note): tone for tone in suspensions}
     for candidate in supporting:
         tone = _tension_of(candidate)
-        if not _doubles_a_chord_tone(tone, kept, kept_suspensions):
+        if not _doubles_a_chord_tone(tone, kept, kept_removed):
             heard[_identity(candidate.note)] = tone
     return heard
+
+
+def _appoggiaturas(
+    notes: list[tuple[SoundingNote, _Neighbors]], grid: _Grid, heard: _Suspended
+) -> list[tuple[_Candidate, NonChordTone | ColorTone | None]]:
+    """Return the appoggiaturas among the notes, each with its fate."""
+    return [
+        (candidate, _fate(candidate, grid))
+        for note, neighbors in notes
+        if (candidate := _appoggiatura(note, neighbors, grid, heard)) is not None
+    ]
+
+
+def _removed_tones(
+    classified: list[tuple[SoundingNote, _Neighbors]],
+    fates: list[tuple[_Candidate, NonChordTone | ColorTone | None]],
+    grid: _Grid,
+    tension_streams: frozenset[_VoiceKey] | None,
+) -> list[NonChordTone]:
+    """Return the tensions of the fates and the unaccented ornaments beside them."""
+    tensions = [fate for _, fate in fates if isinstance(fate, NonChordTone)]
+    return tensions + _ornaments(classified, fates, grid, tension_streams)
 
 
 def _without_followers(

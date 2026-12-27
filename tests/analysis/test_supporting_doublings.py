@@ -56,3 +56,26 @@ def test_the_harmony_hears_a_following_doubling_as_written() -> None:
     result = classification(score, tension_streams=KEPT | {(5, 1)})
 
     assert tones_of(result) == []
+
+
+def test_a_doubling_of_a_kept_passing_tone_is_heard_as_its_resolution() -> None:
+    # The tenor's A passes across beat 2.1, so it is no chord tone there and the flute keeps its
+    # suspension: the harmony reads it as G, against which the soprano's F is an appoggiatura.
+    quarter_of_a_beat = EIGHTH / 2
+    tenor = [
+        event(0, 3, "C4"),
+        event(3, 1 - quarter_of_a_beat, "G3"),
+        event(BEAT - quarter_of_a_beat, EIGHTH, "A3"),
+        event(BEAT + quarter_of_a_beat, 8 - BEAT - quarter_of_a_beat, "B3"),
+    ]
+    flute = [event(0, BEAT + EIGHTH, "A4"), event(RESOLVED, 8 - RESOLVED, "G4")]
+    soprano = [event(BEAT, EIGHTH, "F5"), event(RESOLVED, 8 - RESOLVED, "E5")]
+    score = voices(tenor, *held("C4"), BASS, flute, soprano)
+
+    result = classification(score, tension_streams=KEPT | {(5, 1)})
+
+    assert tones_of(result) == [
+        ("A3", NonChordToneKind.PASSING, BEAT - quarter_of_a_beat),
+        ("A4", NonChordToneKind.SUSPENSION, BEAT),
+        ("F5", NonChordToneKind.APPOGGIATURA, BEAT),
+    ]
