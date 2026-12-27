@@ -1,8 +1,9 @@
 """Properties of roles, percussion and supporting notes: section 6 and criterion 30 of spec 004."""
 
+import random
 from fractions import Fraction
 
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from hypothesis.strategies import DrawFn
 from tests.analysis.ensemble_scores import ensemble
@@ -23,6 +24,86 @@ BEATS = 8
 EXAMPLES = settings(max_examples=60, deadline=None)
 
 type Notes = list[tuple[str | None, Fraction]]
+QUARTER, HALF_BEAT = Fraction(1), Fraction(1, 2)
+# Found by hypothesis on main: two planes of one register, in a phrase of three planes, traded
+# the inner line and the bass with the order of the parts.
+TIED_REGISTERS: list[tuple[str, Notes]] = [
+    (
+        "Soprano",
+        [
+            ("A5", HALF_BEAT),
+            ("D5", HALF_BEAT),
+            (None, QUARTER),
+            (None, QUARTER),
+            ("E5", HALF_BEAT),
+            (None, HALF_BEAT),
+            (None, HALF_BEAT),
+            ("F5", HALF_BEAT),
+            (None, QUARTER),
+            ("G5", QUARTER),
+            (None, HALF_BEAT),
+            ("A5", HALF_BEAT),
+        ],
+    ),
+    (
+        "Alto",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            ("C4", HALF_BEAT),
+            ("C4", HALF_BEAT),
+            ("D4", HALF_BEAT),
+            ("B4", HALF_BEAT),
+            ("B4", QUARTER),
+        ],
+    ),
+    (
+        "Tenor",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+        ],
+    ),
+    (
+        "Bass",
+        [
+            ("A3", HALF_BEAT),
+            ("D3", HALF_BEAT),
+            (None, QUARTER),
+            (None, QUARTER),
+            ("E3", HALF_BEAT),
+            (None, HALF_BEAT),
+            (None, HALF_BEAT),
+            ("F3", HALF_BEAT),
+            (None, QUARTER),
+            ("G3", QUARTER),
+            (None, HALF_BEAT),
+            ("A3", HALF_BEAT),
+        ],
+    ),
+    (
+        "Violin",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+        ],
+    ),
+]
 
 
 @st.composite
@@ -147,6 +228,7 @@ def test_an_octave_doubling_of_a_voice_adds_no_pitch_class(
         )
 
 
+@example(TIED_REGISTERS, random.Random(0))
 @EXAMPLES
 @given(named_ensembles(), st.randoms(use_true_random=False))
 def test_the_order_of_parts_with_distinct_names_changes_no_role_and_no_chord_tone(
