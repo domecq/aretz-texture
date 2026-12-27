@@ -4,7 +4,7 @@ from aretz_texture.analysis.attacks import mean_register, voice_attacks
 from aretz_texture.analysis.doublings import FusedStream, fuse_doublings
 from aretz_texture.analysis.features import leaf_features, root_features
 from aretz_texture.analysis.phrases import segment_phrases
-from aretz_texture.analysis.plane_roles import assign_plane_roles
+from aretz_texture.analysis.plane_roles import assign_plane_roles, register_order_key
 from aretz_texture.analysis.settings import FeatureSettings, TexturalAnalysisSettings
 from aretz_texture.core.errors import SilentPhraseError
 from aretz_texture.core.score import Score
@@ -25,9 +25,9 @@ VOICE_COUNT = 4
 def analyze_texture(score: Score, settings: TexturalAnalysisSettings) -> TexturalAnalysis:
     """Compute the tree of textural configurations of every phrase of a score.
 
-    Pure and deterministic: the result depends on the score and the settings only, and not on
-    the order of the parts, except for the order of planes of equal register, which is
-    presentation only.
+    Pure and deterministic: the result depends on the score and the settings only. With parts
+    of distinct names, their order changes no role; above four planes it may still change the
+    order in which planes of equal register are listed.
 
     Args:
         score: The score to analyze.
@@ -108,7 +108,12 @@ def _planes_in(
             f"{phrase.last_bar_number}, has no attack, so it has no plane to configure."
         )
         raise SilentPhraseError(message)
-    # Project, presentation only: Fessel's configurations are unordered (1996, p. 79).
+    # Up to the voices of the reduction, the order of the planes gives each its role, so a tie
+    # of register must not be settled by part number.
+    if len(present) <= VOICE_COUNT:
+        return sorted(present, key=lambda plane: register_order_key(score, plane, phrase.span))
+    # Above that, roles are read by name (spec 004) and the order is presentation only, project:
+    # Fessel's configurations are unordered (1996, p. 79).
     return sorted(
         present,
         key=lambda plane: (
