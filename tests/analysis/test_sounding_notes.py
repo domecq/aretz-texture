@@ -1,7 +1,9 @@
 from fractions import Fraction
 
+import pytest
 from tests.core_builders import divided_event, event, grace_note, part_of, rest_fermata, score_of
 
+from aretz_texture.analysis.attacks import stream_references
 from aretz_texture.analysis.sounding_notes import sounding_notes
 from aretz_texture.core.notation import NotatedVoice, TieType
 from aretz_texture.core.score import Score
@@ -140,3 +142,32 @@ def test_notes_carry_their_stream() -> None:
     score = score_of(part_of([event(0, 4, "C4")]))
 
     assert [note.stream for note in sounding_notes(score, VOICE, span(0, 8))] == [VOICE]
+
+
+@pytest.mark.parametrize(("first", "last", "expected"), [(False, True, True), (True, False, False)])
+def test_a_tie_chain_carries_the_fermata_of_its_last_event(
+    first: bool, last: bool, expected: bool
+) -> None:
+    events = [
+        event(0, 4, "C4", fermata=first, tie=TieType.START),
+        event(4, 4, "C4", fermata=last, tie=TieType.STOP),
+    ]
+    score = score_of(part_of(events))
+    (stream,) = stream_references(score)
+
+    (sounding,) = sounding_notes(score, stream, TimeSpan(onset=Fraction(0), end=score.end()))
+
+    assert sounding.fermata is expected
+
+
+def test_the_fermata_of_a_chain_tied_past_the_span_is_still_read() -> None:
+    events = [
+        event(0, 4, "C4", tie=TieType.START),
+        event(4, 4, "C4", fermata=True, tie=TieType.STOP),
+    ]
+    score = score_of(part_of(events))
+    (stream,) = stream_references(score)
+
+    (sounding,) = sounding_notes(score, stream, TimeSpan(onset=Fraction(0), end=Fraction(4)))
+
+    assert (sounding.end, sounding.fermata) == (4, True)

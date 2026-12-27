@@ -183,7 +183,10 @@ def test_a_repeated_dissonance_resolving_down_by_step_is_a_suspension() -> None:
 def test_a_dissonance_without_preparation_is_not_a_suspension() -> None:
     alto = [event(4, EIGHTH, "C4"), event(Fraction(9, 2), Fraction(7, 2), "B3")]
 
-    assert classified(suspension_score(alto)) == []
+    # Spec 005, criterion 8: unprepared on the beat and resolving by step, it is an appoggiatura.
+    assert classified(suspension_score(alto)) == [
+        ("C4", NonChordToneKind.APPOGGIATURA, Fraction(4))
+    ]
 
 
 def test_a_tied_dissonance_moving_up_is_not_a_suspension() -> None:
@@ -265,4 +268,5 @@ def test_a_note_dissonant_when_it_starts_is_no_suspension_even_when_repeated() -
     ]
     score = score_of(part_of(alto), part_of([event(0, 8, "D4")]), part_of([event(0, 8, "G2")]))
 
-    assert classified(score) == []
+    # Spec 005, criterion 8: the repeated C4 is unprepared, so it is an appoggiatura.
+    assert classified(score) == [("C4", NonChordToneKind.APPOGGIATURA, Fraction(4))]

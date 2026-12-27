@@ -17,6 +17,7 @@ class _Chain:
     pitch: SpelledPitch
     onset: Fraction
     end: Fraction
+    fermata: bool
 
 
 def sounding_notes(
@@ -40,11 +41,14 @@ def sounding_notes(
     voice = score.parts[stream.part_number - 1].voices[stream.voice_number - 1]
     chains: list[_Chain] = []
     still_open: list[_Chain] = []
+    # The whole voice is walked: a chain tied past the span still tells its fermata.
     for note_event in voice.events:
-        if note_event.end() <= span.onset or note_event.onset >= span.end:
-            continue
         still_open = _extend_chains(note_event, still_open, chains)
-    notes = [_clipped_note(chain, stream, span) for chain in chains]
+    notes = [
+        _clipped_note(chain, stream, span)
+        for chain in chains
+        if chain.onset < span.end and chain.end > span.onset
+    ]
     return tuple(sorted(notes, key=lambda note: (note.onset, note.pitch.highest_first_key())))
 
 
@@ -59,11 +63,13 @@ def _extend_chains(
         if event_pitch.tie in CONTINUING_TIES:
             chain = next((c for c in continuable if c.pitch == event_pitch.pitch), None)
         if chain is None:
-            chain = _Chain(event_pitch.pitch, note_event.onset, note_event.end())
+            chain = _Chain(
+                event_pitch.pitch, note_event.onset, note_event.end(), note_event.fermata
+            )
             chains.append(chain)
         else:
             continuable.remove(chain)
-            chain.end = note_event.end()
+            chain.end, chain.fermata = note_event.end(), note_event.fermata
         open_after.append(chain)
     return open_after
 
@@ -74,4 +80,5 @@ def _clipped_note(chain: _Chain, stream: StreamReference, span: TimeSpan) -> Sou
         pitch=chain.pitch,
         onset=max(chain.onset, span.onset),
         end=min(chain.end, span.end),
+        fermata=chain.fermata,
     )

@@ -28,7 +28,7 @@ The project is named in honor of Isabel Aretz (1909 to 2005), Argentine and Vene
 ## 3. Analysis pipeline
 
 1. **Normalization**: MusicXML parsing, transposing instruments to concert pitch, expansion of repeats. Every part is kept without loss; no textural decision is taken here.
-2. **Harmonic segmentation**: slicing into verticalities and merging into harmonic windows, filtering passing tones, neighbor tones, suspensions and anticipations by metric weight, duration and stepwise motion. This is the heart of the system: in reduced mode, the output rhythm is literally the result of this step.
+2. **Harmonic segmentation**: slicing into verticalities and merging into harmonic windows, filtering surface ornaments (passing tones, neighbor tones and anticipations) and reading tensions (suspensions and appoggiaturas) as their resolutions, by metric weight, duration, preparation and stepwise motion (ADR 0010). This is the heart of the system: in reduced mode, the output rhythm is literally the result of this step.
 3. **Strata identification** (section 5): the textural configuration of each passage, recursively. Its strata (for example melody, low support, harmonic accompaniment, pedal), their characterization and their relations, and how they appear, divide, merge or disappear over time. Melody, actual bass, harmonic filler and doublings to collapse come from this step.
 4. **Harmonic analysis**: chord identity, local key and functional degree.
 5. **Representative rhythm selection** (see section 6).
@@ -101,7 +101,7 @@ First version (spec 003): for textures of exactly four planes the four voices ta
 
 ## 8. Granularity levels
 
-1. **Surface**: every verticality, without passing or neighbor tones.
+1. **Surface**: every verticality, without surface ornaments; tensions are kept (ADR 0010).
 2. **Harmonic rhythm**: one chord per actual change of function. **First version.** Spec 003 reads a change of function as a change of root or quality, inversion ignored, so I and I6 are one chord and V and V7 are two; `reduce --level 1` writes level 1 instead.
 3. **Prolongation**: chords that prolong another one are absorbed (for example, a neighboring V7 between two tonics).
 4. **Phrase**: functional skeleton (tonic, predominant, dominant, cadence).
@@ -128,7 +128,6 @@ The levels also support classroom use: a teacher can show a coarse level and ask
 
 ## 11. Open decisions
 
-* Suspensions and anticipations: shown, or resolved directly?
 * Pedal points: new chord, or same chord over a sustained bass?
 * Arpeggios hiding the actual harmony: grouping criterion.
 * Initial weights for the representative rhythm score.
