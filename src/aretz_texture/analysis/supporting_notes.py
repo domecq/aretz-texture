@@ -126,6 +126,18 @@ class _Phrase:
             if (tone := self.tone_of.get(note_key(kept))) is not None
         )
 
+    def stays_inside_a_tension_it_doubles(self, note: SoundingNote, moment: Fraction) -> bool:
+        """Return whether the note sounds a kept dissonance and leaves it no later."""
+        pitch_class = note.pitch.pitch_class()
+        return any(
+            tone.kind in TENSION_KINDS
+            and tone.from_onset <= moment
+            and note.end <= tone.note.end
+            and tone.note.pitch.pitch_class() == pitch_class
+            for kept in self.kept
+            if (tone := self.tone_of.get(note_key(kept))) is not None
+        )
+
     def is_resolving_seventh(self, note: SoundingNote, moment: Fraction) -> bool:
         return self._is_chord_seventh(note.pitch, moment) and self._resolves_down(note, moment)
 
@@ -220,11 +232,13 @@ def _ornaments_of(note: SoundingNote, phrase: _Phrase, *, is_pedal: bool) -> lis
     for tactus in phrase.tactus_spans_of(note):
         onset, end = max(tactus.onset, note.onset), min(tactus.end, note.end)
         # See ADR 0009: a pedal is held through harmonies it does not belong to, so only a
-        # doubling counts for it. The duration is tried first, as the cheapest clause.
-        if (not is_pedal and phrase.fills(note, tactus)) or phrase.doubles(note, onset):
-            continue
-        # A doubled dissonance is read as its resolution, so it is no seventh of its own
+        # doubling counts for it. The duration is tried first, as the cheapest clause. A
+        # doubled dissonance is read as its resolution, so no other note makes it count
         # (ADR 0010, reading 5).
+        is_doubled_dissonance = phrase.stays_inside_a_tension_it_doubles(note, onset)
+        lasts = not is_pedal and not is_doubled_dissonance and phrase.fills(note, tactus)
+        if lasts or phrase.doubles(note, onset):
+            continue
         is_seventh = not phrase.doubles_a_tension(note, onset) and phrase.is_resolving_seventh(
             note, onset
         )

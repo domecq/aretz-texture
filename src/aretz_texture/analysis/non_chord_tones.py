@@ -347,14 +347,22 @@ def _is_six_four(chord: ChordIdentity | None) -> bool:
 
 
 def _is_sustained(candidate: _Candidate, grid: _Grid) -> bool:
-    pitch_class = candidate.note.pitch.pitch_class()
-    return all(
-        any(
-            other.pitch.pitch_class() == pitch_class
-            for other in grid.other_voices_at(candidate.note, moment)
-        )
+    """Return whether one other voice sounds the pitch class at the beat and at the resolution."""
+    at_onset, at_resolution = (
+        _voices_sounding(candidate.note, moment, grid)
         for moment in (candidate.onset, candidate.note.end)
     )
+    return bool(at_onset & at_resolution)
+
+
+def _voices_sounding(note: SoundingNote, moment: Fraction, grid: _Grid) -> set[_VoiceKey]:
+    """Return the other voices sounding the pitch class of a note at a moment."""
+    pitch_class = note.pitch.pitch_class()
+    return {
+        _voice_key(other)
+        for other in grid.other_voices_at(note, moment)
+        if other.pitch.pitch_class() == pitch_class
+    }
 
 
 def _harmony_holds(candidate: _Candidate, grid: _Grid) -> bool:
