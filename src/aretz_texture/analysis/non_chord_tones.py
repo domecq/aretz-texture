@@ -4,6 +4,9 @@ Tensions are suspensions and appoggiaturas, judged in three passes: every suspen
 and its fate, then the appoggiaturas against the harmony those suspensions leave, then the
 unaccented ornaments among the notes that are neither a candidate nor the resolution of a
 tension (ADR 0010).
+
+A note of another stream that doubles a kept chord tone takes its reading and is removed by
+none of these rules: an octave doubling is one line with density (spec 004, section 4.4).
 """
 
 from bisect import bisect_left, bisect_right
@@ -147,28 +150,83 @@ def classify_dissonances(
     fates = [
         (c, None if _is_chord_member(c, grid, provisional) else _fate(c, grid)) for c in suspensions
     ]
+    kept = tuple(note for note in grid.pitched if _is_in(note, tension_streams))
+    heard = _heard_suspensions(fates, supporting, kept)
     fates += [(candidate, _tension_of(candidate)) for candidate in supporting]
-    suspended = {
-        _identity(candidate.note): fate
-        for candidate, fate in fates
-        if isinstance(fate, NonChordTone)
-    }
     taken = {_identity(candidate.note) for candidate, _ in fates}
     appoggiaturas = [
         candidate
         for note, neighbors in judged
         if _identity(note) not in taken
         and _voice_key(note) not in percussion_streams
-        and (candidate := _appoggiatura(note, neighbors, grid, suspended)) is not None
+        and (candidate := _appoggiatura(note, neighbors, grid, heard)) is not None
     ]
     fates += [(candidate, _fate(candidate, grid)) for candidate in appoggiaturas]
+    removed = [fate for _, fate in fates if isinstance(fate, NonChordTone)]
+    removed += _ornaments(classified, fates, grid, tension_streams)
     return DissonanceClassification(
-        non_chord_tones=_ordered(
-            [fate for _, fate in fates if isinstance(fate, NonChordTone)]
-            + _ornaments(classified, fates, grid, tension_streams)
-        ),
+        non_chord_tones=_ordered(_without_followers(removed, kept, tension_streams)),
         color_tones=_ordered_colors([fate for _, fate in fates if isinstance(fate, ColorTone)]),
     )
+
+
+def _is_in(note: SoundingNote, streams: frozenset[_VoiceKey] | None) -> bool:
+    return streams is None or _voice_key(note) in streams
+
+
+def _doubles_a_chord_tone(
+    tone: NonChordTone, kept: tuple[SoundingNote, ...], kept_removed: list[NonChordTone]
+) -> bool:
+    """Return whether a kept note of the tone's pitch class is a chord tone where it starts.
+
+    A tone lasts from its `from_onset` to the end of its note, so a kept note is a chord tone
+    at a moment before its own tone starts (spec 005, section 3.3).
+    """
+    removed_from = {_identity(other.note): other.from_onset for other in kept_removed}
+    moment = tone.from_onset
+    return any(
+        note.pitch.pitch_class() == tone.note.pitch.pitch_class()
+        and note.onset <= moment < removed_from.get(_identity(note), note.end)
+        for note in kept
+    )
+
+
+def _heard_suspensions(
+    kept_fates: list[tuple[_Candidate, NonChordTone | ColorTone | None]],
+    supporting: list[_Candidate],
+    kept: tuple[SoundingNote, ...],
+) -> _Suspended:
+    """Return the suspensions the harmony reads as resolved when appoggiaturas are judged.
+
+    A supporting doubling that follows a kept chord tone sounds as written, for every note
+    judged, so that doubling a line at the octave changes no reading of it (spec 004).
+    """
+    heard = {
+        _identity(candidate.note): fate
+        for candidate, fate in kept_fates
+        if isinstance(fate, NonChordTone)
+    }
+    kept_suspensions = list(heard.values())
+    for candidate in supporting:
+        tone = _tension_of(candidate)
+        if not _doubles_a_chord_tone(tone, kept, kept_suspensions):
+            heard[_identity(candidate.note)] = tone
+    return heard
+
+
+def _without_followers(
+    removed: list[NonChordTone],
+    kept: tuple[SoundingNote, ...],
+    tension_streams: frozenset[_VoiceKey] | None,
+) -> list[NonChordTone]:
+    """Drop what a rule took from another stream while it doubled a kept chord tone."""
+    kept_removed = [tone for tone in removed if _is_in(tone.note, tension_streams)]
+    return kept_removed + [
+        tone
+        for tone in removed
+        if not _is_in(tone.note, tension_streams)
+        and not _doubles_a_chord_tone(tone, kept, kept_removed)
+    ]
 
 
 def classify_non_chord_tones(
