@@ -231,7 +231,7 @@ The change is entirely inside `segment_harmony`; `analyze_harmony` and `segment_
 
 **More than four planes.** Per phrase:
 
-1. Sounding notes of all streams and their non chord tones, classified exactly as in spec 003 over all notes of the phrase, percussion included (decision 11). So a kept note gets the same classification it gets today.
+1. Sounding notes of all streams and their non chord tones, classified exactly as in spec 003 over all notes of the phrase, percussion included (decision 11). So a kept note gets the same classification it gets today. Amended by spec 005, section 3.3, (decided by Claude on December 27, 2026, pending Nico's confirmation): a supporting note that sounds the pitch class of a kept note at the instant a rule would take it out is a chord tone there when the kept note is one, so a doubling adds no pitch class of its own.
 2. The notes split into **kept notes** (of kept streams), **percussion notes** (of percussion streams, in any plane) and **supporting notes** (all others).
 3. Kept notes count as in spec 003.
 4. **Percussion notes never count** (draft rule 5; decision 8): they are not chord tones, open no window and are no reading instant. Each window records the percussion notes attacked in it, as `PercussionNote(note, reinforces)`, where `reinforces` says whether its pitch class is among the window's chord tones; one that does not reinforce is an **accent**. The draft case: the timpani D of BWV 91.6 bar 8 beat 1, over A, C and E, is an accent, and the reading is A minor.

@@ -104,6 +104,89 @@ TIED_REGISTERS: list[tuple[str, Notes]] = [
         ],
     ),
 ]
+# Found by hypothesis on main: a flute doubling the tenor's A, the root of the chord there, was
+# read as a suspension and added the pitch class of its resolution.
+DOUBLED_CHORD_MEMBER: list[tuple[str, Notes]] = [
+    (
+        "Soprano",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+        ],
+    ),
+    (
+        "Alto",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+        ],
+    ),
+    (
+        "Tenor",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            ("A3", QUARTER),
+            ("A3", HALF_BEAT),
+            ("G3", HALF_BEAT),
+            (None, QUARTER),
+        ],
+    ),
+    (
+        "Bass",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            ("C3", QUARTER),
+            ("C3", QUARTER),
+        ],
+    ),
+    (
+        "Violin",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            ("E2", QUARTER),
+            ("C2", QUARTER),
+        ],
+    ),
+    (
+        "Horn",
+        [
+            ("C5", QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            (None, QUARTER),
+            ("C2", QUARTER),
+            (None, QUARTER),
+            ("C2", QUARTER),
+        ],
+    ),
+]
 
 
 @st.composite
@@ -193,6 +276,7 @@ def test_raising_the_shortest_duration_never_makes_a_note_count(
     assert len(removed(Fraction(1, 2))) <= len(removed(Fraction(1)))
 
 
+@example(DOUBLED_CHORD_MEMBER, 2)
 @EXAMPLES
 @given(named_ensembles(), st.integers(0, 3))
 def test_an_octave_doubling_of_a_voice_adds_no_pitch_class(
