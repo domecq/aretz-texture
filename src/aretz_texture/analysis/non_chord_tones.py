@@ -74,6 +74,7 @@ class _Grid:
     tactus_onsets: tuple[Fraction, ...]  # ascending
     notes: tuple[SoundingNote, ...]  # every note, of every voice
     pitched: tuple[SoundingNote, ...]  # without the percussion, which never counts (ADR 0009)
+    neighbors: dict[int, _Neighbors]  # by the identity of each note that may be classified
 
     def is_accented(self, note: SoundingNote) -> bool:
         index = bisect_left(self.tactus_onsets, note.onset)
@@ -126,14 +127,15 @@ def classify_dissonances(
     Returns:
         The non chord tones and the color tones of the phrase.
     """
+    classified = _classified_notes(notes)
     grid = _Grid(
         score=score,
         settings=settings,
         tactus_onsets=_tactus_onsets(score),
         notes=notes,
         pitched=tuple(note for note in notes if _voice_key(note) not in percussion_streams),
+        neighbors={_identity(note): neighbors for note, neighbors in classified},
     )
-    classified = _classified_notes(notes)
     judged, others = _split_by_stream(classified, tension_streams)
     suspensions = [
         candidate
@@ -469,15 +471,35 @@ def _harmony_holds(candidate: _Candidate, grid: _Grid) -> bool:
     """Return whether the harmony of the tactus onset still holds where the note resolves.
 
     It is left when the lowest note is another one than at the tactus onset and either the
-    resolution falls in a later tactus or the lowest note changes as the candidate resolves
-    (Nico, December 29, 2026).
+    resolution falls in a later tactus or the lowest note changes as the candidate resolves.
+    A lowest note that arrives there as an ornament changes nothing, unless another voice
+    holds its pitch class as more than an ornament (Nico, December 29, 2026).
     """
     note, resolves_at = candidate.note, candidate.note.end
     if _lowest_class(note, candidate.onset, grid) == _lowest_class(note, resolves_at, grid):
         return True
+    if _arrives_only_as_ornament(_lowest(note, resolves_at, grid), resolves_at, grid):
+        return True
     following_onset = grid.first_tactus_onset_after(candidate.onset)
     is_in_the_tactus = following_onset is None or resolves_at < following_onset
     return is_in_the_tactus and not _lowest_changes_at_resolution(candidate, grid)
+
+
+def _arrives_only_as_ornament(note: SoundingNote | None, moment: Fraction, grid: _Grid) -> bool:
+    """Return whether an ornament starts at a moment with no voice to make its pitch class count."""
+    if note is None or note.onset != moment or not _is_ornament(note, grid):
+        return False
+    pitch_class = note.pitch.pitch_class()
+    return not any(
+        other.pitch.pitch_class() == pitch_class and not _is_ornament(other, grid)
+        for other in grid.other_voices_at(note, moment)
+    )
+
+
+def _is_ornament(note: SoundingNote, grid: _Grid) -> bool:
+    """Return whether a note is a passing tone, neighbor tone or anticipation where it starts."""
+    neighbors = grid.neighbors.get(_identity(note))
+    return neighbors is not None and _unaccented_tone(note, neighbors, grid) is not None
 
 
 def _lowest_changes_at_resolution(candidate: _Candidate, grid: _Grid) -> bool:

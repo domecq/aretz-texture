@@ -225,8 +225,9 @@ def test_the_corpus_has_the_windows_counted_in_section_7_item_6_of_spec_003() ->
     assert len(identifiers) == 350
     assert len(four_planes) == 333
     # Spec 005, slice 005b: tensions and color tones read fewer, longer windows than the
-    # (17362, 3807, 94) and (18481, 4143, 121) that spec 003 measured.
-    assert corpus_measures(four_planes) == (17237, 3620, 93)
+    # (17362, 3807, 94) and (18481, 4143, 121) that spec 003 measured. A dissonance that falls
+    # as the lowest note changes is a color tone (spec 005, section 3.3, step 4).
+    assert corpus_measures(four_planes) == (17237, 3623, 93)
     # A supporting doubling of a kept chord tone is read as written (spec 005, section 3.3),
     # which changes only chorales of other than four planes.
-    assert corpus_measures(identifiers) == (18358, 3962, 120)
+    assert corpus_measures(identifiers) == (18359, 3966, 120)

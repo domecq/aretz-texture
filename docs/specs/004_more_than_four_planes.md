@@ -310,7 +310,7 @@ The last two are the cases the draft names to test the threshold (decision to re
 
 ### 4.5 Plane notes (004a1)
 
-Spec 003 takes the lowest pitch of the voices of the last plane and the highest of the others. With roles: the lowest pitch for the plane with role bass and the highest for the others, except that the **melody plane takes the chord tone of its melody stream** when that stream has one in the window, and otherwise its highest (decision 7). Under `REGISTER_ORDER` the bass plane is the last plane and there is no melody stream, so this is spec 003. Percussion planes have no plane notes. In BWV 112.5 bar 6 beat 2 the plane note of the melody plane is the soprano's A4, not the cornett's B (decided by Claude on December 25, 2026, pending Nico's confirmation; the A4 is a chord tone since spec 005, section 3.3, step 4, of December 29, 2026).
+Spec 003 takes the lowest pitch of the voices of the last plane and the highest of the others. With roles: the lowest pitch for the plane with role bass and the highest for the others, except that the **melody plane takes the chord tone of its melody stream** when that stream has one in the window, and otherwise its highest (decision 7). Under `REGISTER_ORDER` the bass plane is the last plane and there is no melody stream, so this is spec 003. Percussion planes have no plane notes. In BWV 112.5 bar 6 beat 2 the plane note of the melody plane is the soprano's A4, not the cornett's B (decided by Claude on December 25, 2026, pending Nico's confirmation; the A4 is a chord tone by spec 005, section 3.3, step 4, amended here by Claude on December 29, 2026, pending Nico's confirmation).
 
 ### 4.6 Voicing by roles (`voicing/roles.py`, 004a2)
 
