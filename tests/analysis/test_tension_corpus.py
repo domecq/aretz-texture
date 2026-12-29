@@ -61,6 +61,8 @@ def tensions_at(identifier: str, bar: int, beat: int) -> list[tuple[str, str, st
         ("bach/bwv86.6", 4, 2, "F#7"),
         ("bach/bwv351", 9, 3, "G"),
         ("bach/bwv66.6", 4, 1, "E/G#"),
+        # The seventh falls as the bass moves (Nico, December 29, 2026).
+        ("bach/bwv66.6", 7, 1, "G#m7b5/B"),
         ("bach/bwv66.6", 8, 3, "Bm"),
     ],
 )
@@ -74,7 +76,7 @@ def test_the_beat_reads_the_chord_of_the_resolutions(
     ("identifier", "bar", "beat", "tensions"),
     [
         ("bach/bwv66.6", 4, 1, [("F#4", "E4", "suspension")]),
-        ("bach/bwv66.6", 7, 1, [("F#4", "E#4", "suspension")]),
+        ("bach/bwv66.6", 7, 1, []),
         ("bach/bwv66.6", 7, 2, [("C#4", "B3", "suspension")]),
         ("bach/bwv66.6", 8, 3, [("E4", "D4", "suspension"), ("C#4", "B3", "suspension")]),
         ("bach/bwv318", 13, 2, [("G4", "F#4", "suspension")]),

@@ -47,6 +47,7 @@ bach/bwv172.6: phrase 5, 12.2 D: Violin (part 1, voice 1) D5 supporting ornament
 bach/bwv172.6: phrase 6, 13.4 G: Violin (part 1, voice 1) G5 suspension of a supporting stream, judged by spec 004
 bach/bwv251: phrase 1, 2.1 G: Cornet 2 (part 2, voice 1) G4 supporting ornament
 bach/bwv251: phrase 1, 2.2 C: Cornet 2 (part 2, voice 1) C5 suspension of a supporting stream, judged by spec 004
+bach/bwv251: phrase 2, 4.2 B: Cornet 2 (part 2, voice 1) B4 supporting ornament
 bach/bwv251: phrase 3, 5.2 A: Cornet 2 (part 2, voice 1) A4 supporting ornament
 bach/bwv251: phrase 3, 6.2 D: Cornet 2 (part 2, voice 1) D5 suspension of a supporting stream, judged by spec 004
 bach/bwv251: phrase 4, 8.1 A: Cornet 2 (part 2, voice 1) A4 supporting ornament

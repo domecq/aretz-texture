@@ -17,7 +17,6 @@ from aretz_texture.analysis.chords import identify_pitches
 from aretz_texture.analysis.metric_grid import tactus_at, tactus_spans
 from aretz_texture.analysis.settings import NonChordToneSettings
 from aretz_texture.core.harmony import (
-    SEVENTH_CHORD_QUALITIES,
     ChordIdentity,
     ChordQuality,
     ColorRule,
@@ -75,6 +74,7 @@ class _Grid:
     tactus_onsets: tuple[Fraction, ...]  # ascending
     notes: tuple[SoundingNote, ...]  # every note, of every voice
     pitched: tuple[SoundingNote, ...]  # without the percussion, which never counts (ADR 0009)
+    neighbors: dict[int, _Neighbors]  # by the identity of each note that may be classified
 
     def is_accented(self, note: SoundingNote) -> bool:
         index = bisect_left(self.tactus_onsets, note.onset)
@@ -127,14 +127,15 @@ def classify_dissonances(
     Returns:
         The non chord tones and the color tones of the phrase.
     """
+    classified = _classified_notes(notes)
     grid = _Grid(
         score=score,
         settings=settings,
         tactus_onsets=_tactus_onsets(score),
         notes=notes,
         pitched=tuple(note for note in notes if _voice_key(note) not in percussion_streams),
+        neighbors={_identity(note): neighbors for note, neighbors in classified},
     )
-    classified = _classified_notes(notes)
     judged, others = _split_by_stream(classified, tension_streams)
     suspensions = [
         candidate
@@ -148,7 +149,8 @@ def classify_dissonances(
     ]
     provisional = {_identity(c.note): _tension_of(c) for c in suspensions}
     fates = [
-        (c, None if _is_chord_member(c, grid, provisional) else _fate(c, grid)) for c in suspensions
+        (c, None if _is_chord_member(c, grid, provisional) else _fate(c, grid, provisional))
+        for c in suspensions
     ]
     kept = tuple(note for note in grid.pitched if _is_in(note, tension_streams))
     suspension_tones = [fate for _, fate in fates if isinstance(fate, NonChordTone)]
@@ -226,7 +228,7 @@ def _appoggiaturas(
 ) -> list[tuple[_Candidate, NonChordTone | ColorTone | None]]:
     """Return the appoggiaturas among the notes, each with its fate."""
     return [
-        (candidate, _fate(candidate, grid))
+        (candidate, _fate(candidate, grid, heard))
         for note, neighbors in notes
         if (candidate := _appoggiatura(note, neighbors, grid, heard)) is not None
     ]
@@ -304,13 +306,14 @@ def _ornaments(
 ) -> list[NonChordTone]:
     """Return the unaccented ornaments among the notes no tension rule has spoken for.
 
-    A candidate is not tested again, and the resolution of a tension of a tension stream is a
-    chord tone: the reduction must show where the tension goes (ADR 0010, reading 4).
+    A candidate is not tested again. The resolution of a tension of a tension stream is a chord
+    tone, since the reduction must show where the tension goes, and so is the resolution of a
+    chord member, since it belongs to the harmony it falls into (ADR 0010, reading 4).
     """
     spared = {_identity(candidate.note) for candidate, _ in fates} | {
         _identity(candidate.resolving)
         for candidate, fate in fates
-        if isinstance(fate, NonChordTone)
+        if _keeps_resolution(fate)
         and (tension_streams is None or _voice_key(candidate.note) in tension_streams)
     }
     return [
@@ -319,6 +322,12 @@ def _ornaments(
         if _identity(note) not in spared
         and (tone := _unaccented_tone(note, neighbors, grid)) is not None
     ]
+
+
+def _keeps_resolution(fate: NonChordTone | ColorTone | None) -> bool:
+    if isinstance(fate, ColorTone):
+        return fate.rule is ColorRule.CHORD_MEMBER
+    return fate is not None
 
 
 def _voice_key(note: SoundingNote) -> _VoiceKey:
@@ -396,7 +405,9 @@ def _is_chord_member(candidate: _Candidate, grid: _Grid, suspended: _Suspended) 
     return _is_triad_member(candidate.note.pitch, harmony)
 
 
-def _fate(candidate: _Candidate, grid: _Grid) -> NonChordTone | ColorTone | None:
+def _fate(
+    candidate: _Candidate, grid: _Grid, suspended: _Suspended
+) -> NonChordTone | ColorTone | None:
     """Return what a candidate is: a tension, a color tone, or None for a plain chord tone.
 
     See ADR 0010, reading 3, for the order of the tests.
@@ -405,11 +416,15 @@ def _fate(candidate: _Candidate, grid: _Grid) -> NonChordTone | ColorTone | None
         return None
     if _is_sustained(candidate, grid):
         return _color_of(candidate, ColorRule.SUSTAINED_PITCH_CLASS)
-    chord = grid.chord_at(candidate.onset)
-    is_seventh_chord = chord is not None and chord.quality in SEVENTH_CHORD_QUALITIES
-    if _harmony_holds(candidate, grid) or not is_seventh_chord:
+    if _harmony_holds(candidate, grid) or not _forms_chord(candidate, grid, suspended):
         return _tension_of(candidate)
     return _color_of(candidate, ColorRule.CHORD_MEMBER)
+
+
+def _forms_chord(candidate: _Candidate, grid: _Grid, suspended: _Suspended) -> bool:
+    """Return whether the candidate makes a known chord with what sounds with it at its beat."""
+    harmony = _harmony_against(candidate.note, grid, suspended, candidate.onset)
+    return isinstance(identify_pitches((candidate.note.pitch, *harmony)), ChordIdentity)
 
 
 def _tension_of(candidate: _Candidate) -> NonChordTone:
@@ -453,21 +468,64 @@ def _voices_sounding(note: SoundingNote, moment: Fraction, grid: _Grid) -> set[_
 
 
 def _harmony_holds(candidate: _Candidate, grid: _Grid) -> bool:
-    """Return whether the harmony of the tactus onset still holds where the note resolves."""
-    resolves_at = candidate.note.end
-    following_onset = grid.first_tactus_onset_after(candidate.onset)
-    if following_onset is None or resolves_at < following_onset:
+    """Return whether the harmony of the tactus onset still holds where the note resolves.
+
+    It is left when the lowest note is another one than at the tactus onset and either the
+    resolution falls in a later tactus or the lowest note changes as the candidate resolves.
+    A lowest note that arrives there as an ornament changes nothing, unless another voice
+    holds its pitch class as more than an ornament (Nico, December 29, 2026).
+    """
+    note, resolves_at = candidate.note, candidate.note.end
+    if _lowest_class(note, candidate.onset, grid) == _lowest_class(note, resolves_at, grid):
         return True
-    return _lowest_class(candidate.note, candidate.onset, grid) == _lowest_class(
-        candidate.note, resolves_at, grid
+    if _arrives_only_as_ornament(_lowest(note, resolves_at, grid), resolves_at, grid):
+        return True
+    following_onset = grid.first_tactus_onset_after(candidate.onset)
+    is_in_the_tactus = following_onset is None or resolves_at < following_onset
+    return is_in_the_tactus and not _lowest_changes_at_resolution(candidate, grid)
+
+
+def _arrives_only_as_ornament(note: SoundingNote | None, moment: Fraction, grid: _Grid) -> bool:
+    """Return whether an ornament starts at a moment with no voice to make its pitch class count."""
+    if note is None or note.onset != moment or not _is_ornament(note, grid):
+        return False
+    pitch_class = note.pitch.pitch_class()
+    return not any(
+        other.pitch.pitch_class() == pitch_class and not _is_ornament(other, grid)
+        for other in grid.other_voices_at(note, moment)
     )
 
 
-def _lowest_class(note: SoundingNote, moment: Fraction, grid: _Grid) -> int | None:
+def _is_ornament(note: SoundingNote, grid: _Grid) -> bool:
+    """Return whether a note is a passing tone, neighbor tone or anticipation where it starts."""
+    neighbors = grid.neighbors.get(_identity(note))
+    return neighbors is not None and _unaccented_tone(note, neighbors, grid) is not None
+
+
+def _lowest_changes_at_resolution(candidate: _Candidate, grid: _Grid) -> bool:
+    """Return whether another voice holds the lowest note and it changes as this one resolves."""
+    note, resolves_at = candidate.note, candidate.note.end
+    lowest = _lowest(note, _last_change_before(resolves_at, candidate.onset, grid), grid)
+    if lowest is None or lowest.pitch.sounding_semitones() > note.pitch.sounding_semitones():
+        return False
+    return lowest.pitch.pitch_class() != _lowest_class(note, resolves_at, grid)
+
+
+def _last_change_before(moment: Fraction, floor: Fraction, grid: _Grid) -> Fraction:
+    """Return the last instant before a moment, from a floor on, at which any note changes."""
+    changes = (instant for note in grid.pitched for instant in (note.onset, note.end))
+    return max((instant for instant in changes if floor < instant < moment), default=floor)
+
+
+def _lowest(note: SoundingNote, moment: Fraction, grid: _Grid) -> SoundingNote | None:
+    """Return the lowest note of the other voices at a moment."""
     others = grid.other_voices_at(note, moment)
-    if not others:
-        return None
-    return min(others, key=lambda other: other.pitch.sounding_semitones()).pitch.pitch_class()
+    return min(others, key=lambda other: other.pitch.sounding_semitones(), default=None)
+
+
+def _lowest_class(note: SoundingNote, moment: Fraction, grid: _Grid) -> int | None:
+    lowest = _lowest(note, moment, grid)
+    return None if lowest is None else lowest.pitch.pitch_class()
 
 
 def _semitones_between(first: SpelledPitch, second: SpelledPitch) -> int:
