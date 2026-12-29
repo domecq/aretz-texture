@@ -5,6 +5,7 @@ from tests.analysis.tension_scores import (
     BEAT,
     RESOLVED,
     classification,
+    colors_of,
     held,
     tones_of,
     voices,
@@ -79,3 +80,33 @@ def test_a_doubling_of_a_kept_passing_tone_is_heard_as_its_resolution() -> None:
         ("A4", NonChordToneKind.SUSPENSION, BEAT),
         ("F5", NonChordToneKind.APPOGGIATURA, BEAT),
     ]
+
+
+def resolving_over_a_bass_that_stops(*doubling: list[NoteEvent]) -> DissonanceClassification:
+    """Classify an F falling to E as the bass and an instrument's B stop, inside beat 2.1.
+
+    The alto is kept, with the bass; the B and any doubling are instruments'.
+    """
+    alto = [
+        event(BEAT, EIGHTH, "F4"),
+        event(RESOLVED, EIGHTH, "E4"),
+        event(BEAT + 1, 3, "D4"),
+    ]
+    bass = [event(0, RESOLVED, "G3")]
+    violin = [event(BEAT, EIGHTH, "B2")]
+    score = voices(alto, bass, violin, *doubling)
+    return classification(score, tension_streams=frozenset({(1, 1), (2, 1)}))
+
+
+def test_a_doubling_of_a_resolving_note_does_not_hold_the_harmony() -> None:
+    # Alto and flute pass on to D, so the flute's E as the lowest note would be an ornament.
+    flute = [
+        event(BEAT, EIGHTH, "F5"),
+        event(RESOLVED, EIGHTH, "E5"),
+        event(BEAT + 1, 3, "D5"),
+    ]
+
+    doubled = resolving_over_a_bass_that_stops(flute)
+
+    assert colors_of(doubled) == colors_of(resolving_over_a_bass_that_stops())
+    assert [pitch for pitch, _, _ in tones_of(doubled)] == []
