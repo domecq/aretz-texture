@@ -1,12 +1,11 @@
 """Voicing of four plane textures: each plane gives one voice of the chorale."""
 
 from aretz_texture.core.errors import UnsupportedTextureError
-from aretz_texture.core.harmony import HarmonicEvent
-from aretz_texture.core.notation import SpelledPitch
-from aretz_texture.core.reduction import Reduction, VoicedChord
+from aretz_texture.core.harmony import HarmonicEvent, PlaneNote, PlaneTension
+from aretz_texture.core.reduction import Reduction, VoicedChord, VoicedTension, VoiceName
 
 # One voice per plane: soprano, alto, tenor and bass (spec 003, section 3.7).
-VOICE_COUNT = 4
+VOICE_COUNT = len(VoiceName)
 
 
 def voice_from_planes(events: tuple[HarmonicEvent, ...]) -> Reduction:
@@ -15,6 +14,8 @@ def voice_from_planes(events: tuple[HarmonicEvent, ...]) -> Reduction:
     The soprano, alto, tenor and bass take the plane notes of planes 1 to 4, so the voices
     keep the lines of the source and the bass voice keeps the bass plane even where another
     voice crosses below it (spec 003, open question 3). A plane without a plane note rests.
+    A voice also takes the tensions of its plane, from every window of the event, that belong
+    to the stream of its plane note (spec 005, section 3.7).
 
     Args:
         events: Harmonic events in order, from phrases with exactly four planes.
@@ -44,18 +45,48 @@ def _require_four_planes(events: tuple[HarmonicEvent, ...]) -> None:
 
 
 def _voice_event(event: HarmonicEvent) -> VoicedChord:
-    window = event.windows[0]
-    by_plane: dict[int, SpelledPitch] = {
-        plane_note.plane_number: plane_note.pitch for plane_note in window.plane_notes
-    }
+    # Planes 1 to 4 are the soprano to the bass.
+    voices = {plane_note.plane_number: plane_note for plane_note in event.windows[0].plane_notes}
+    by_voice = {voice: voices.get(number) for number, voice in enumerate(VoiceName, start=1)}
+    pitches = {voice: note.pitch for voice, note in by_voice.items() if note is not None}
     return VoicedChord(
         span=event.span,
-        soprano=by_plane.get(1),
-        alto=by_plane.get(2),
-        tenor=by_plane.get(3),
-        bass=by_plane.get(VOICE_COUNT),
+        soprano=pitches.get(VoiceName.SOPRANO),
+        alto=pitches.get(VoiceName.ALTO),
+        tenor=pitches.get(VoiceName.TENOR),
+        bass=pitches.get(VoiceName.BASS),
         # A fermata closes a phrase, so in a merged event it is on the last window.
         fermata=event.windows[-1].fermata,
+        tensions=tuple(
+            _voiced(voice, tension, event)
+            for voice, note in by_voice.items()
+            if note is not None
+            for tension in _tensions_of(note, event)
+        ),
+    )
+
+
+def _tensions_of(plane_note: PlaneNote, event: HarmonicEvent) -> list[PlaneTension]:
+    # A fused plane sounds several streams; the voice sings one of them.
+    return [
+        tension
+        for window in event.windows
+        for tension in window.tensions
+        if tension.plane_number == plane_note.plane_number
+        and tension.tone.note.stream == plane_note.stream
+    ]
+
+
+def _voiced(voice: VoiceName, tension: PlaneTension, event: HarmonicEvent) -> VoicedTension:
+    tone = tension.tone
+    assert tone.resolution is not None  # every tension has one, by the model
+    return VoicedTension(
+        voice=voice,
+        pitch=tone.note.pitch,
+        onset=tone.from_onset,
+        resolution=tone.resolution,
+        resolution_onset=min(tone.note.end, event.span.end),
+        tied_into=tone.note.onset < tone.from_onset,
     )
 
 

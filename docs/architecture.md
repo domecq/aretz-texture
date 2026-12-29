@@ -94,6 +94,8 @@ The weights of the combination are configurable parameters, calibrated against t
 
 First version (spec 003): for textures of exactly four planes the four voices take the structural notes of the four planes, so the chorales come back with their own voice leading (`voicing/planes.py`); a level 2 event takes the notes of its first window. The cost based voicing below waits for textures without four lines.
 
+Since spec 005 (005c) the reduction shows tensions (ADR 0010, reading 7). A voiced chord holds, besides the pitch of each voice, the tensions that voice sings inside it: each voice takes the tensions of its own plane note's stream from every window of the chord, cut at the chord's end. The reduced score writes such a voice as segments (chord pitch, dissonance, resolution), each attacked and written in note values as a chord is, except that a dissonance the source ties over from the same pitch is tied, unless that would leave no voice attacking at the chord onset, where every one of them is attacked; inside a chord such a dissonance is tied whatever the other voices do (both decided by Claude on December 27, 2026, pending Nico's confirmation).
+
 * Soprano takes the structural note of the melody in each window; bass takes the actual bass.
 * Alto and tenor are chosen among candidate voicings by minimizing a cost: stepwise motion, parallel fifths and octaves, doublings, spacing between voices.
 * Piano readability constraint: left hand takes bass and tenor, right hand takes alto and soprano, each hand within a reasonable span.
@@ -101,8 +103,8 @@ First version (spec 003): for textures of exactly four planes the four voices ta
 
 ## 8. Granularity levels
 
-1. **Surface**: every verticality, without surface ornaments; tensions are kept (ADR 0010).
-2. **Harmonic rhythm**: one chord per actual change of function. **First version.** Spec 003 reads a change of function as a change of root or quality, inversion ignored, so I and I6 are one chord and V and V7 are two; `reduce --level 1` writes level 1 instead.
+1. **Surface**: every verticality, without surface ornaments; tensions are kept and written in the reduction (ADR 0010).
+2. **Harmonic rhythm**: one chord per actual change of function. **First version.** Spec 003 reads a change of function as a change of root or quality, inversion ignored, so I and I6 are one chord and V and V7 are two; `reduce --level 1` writes level 1 instead. A chord of this level shows the tensions of every verticality it covers.
 3. **Prolongation**: chords that prolong another one are absorbed (for example, a neighboring V7 between two tonics).
 4. **Phrase**: functional skeleton (tonic, predominant, dominant, cadence).
 
