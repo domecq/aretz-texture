@@ -119,8 +119,9 @@ def test_a_chorale_of_a_later_slice_has_an_instrumental_stretch(identifier: str)
 def test_the_soprano_gives_the_melody_plane_note_where_the_cornett_differs() -> None:
     window = event_at("bach/bwv112.5", 6, 2).windows[0]
 
-    assert symbol_at("bach/bwv112.5", 6, 2) == "G#dim7/D"
-    assert pitch_text(window.plane_notes[0].pitch) == "G#4"
+    # The A4 falls as the bass leaves D, so it is the seventh of the chord that sounds.
+    assert symbol_at("bach/bwv112.5", 6, 2) == "Bm7b5/D"
+    assert pitch_text(window.plane_notes[0].pitch) == "A4"
 
 
 @pytest.mark.parametrize(

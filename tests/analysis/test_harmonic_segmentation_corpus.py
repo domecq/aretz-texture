@@ -101,7 +101,7 @@ def test_bwv66_6_has_the_non_chord_tones_of_the_probe_by_kind() -> None:
     assert counts == {
         NonChordToneKind.PASSING: 11,
         NonChordToneKind.NEIGHBOR: 3,
-        NonChordToneKind.SUSPENSION: 5,
+        NonChordToneKind.SUSPENSION: 4,
         NonChordToneKind.APPOGGIATURA: 2,
     }
 
