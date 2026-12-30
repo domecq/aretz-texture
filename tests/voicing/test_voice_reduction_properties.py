@@ -6,6 +6,7 @@ from random import Random
 from hypothesis import assume, given
 from hypothesis import strategies as st
 from hypothesis.strategies import DrawFn
+from tests.analysis.harmony_scores import pitch_text
 from tests.analysis.test_supporting_notes_properties import (
     EXAMPLES,
     Notes,
@@ -203,7 +204,7 @@ def test_transposing_an_ensemble_transposes_the_voices_and_keeps_their_sources(
         _, chords = voiced(score)
         return [
             (
-                transposed(pitch.text(), transposition),
+                transposed(pitch_text(pitch), transposition),
                 source.stream.part_name,
                 source.octave_shift,
             )
