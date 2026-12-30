@@ -254,6 +254,24 @@ LAST_TRIAD_INVERSION = 2
 LAST_SEVENTH_CHORD_INVERSION = 3
 
 
+class ChordMember(StrEnum):
+    """The place of a note in a chord built in thirds."""
+
+    ROOT = "root"
+    THIRD = "third"
+    FIFTH = "fifth"
+    SEVENTH = "seventh"
+
+
+# Letters above the root at which each member stands.
+_MEMBERS_BY_LETTERS = {
+    0: ChordMember.ROOT,
+    2: ChordMember.THIRD,
+    4: ChordMember.FIFTH,
+    6: ChordMember.SEVENTH,
+}
+
+
 class ChordIdentity(BaseModel):
     """A harmonic window read as a chord: root, quality, bass and inversion."""
 
@@ -273,6 +291,21 @@ class ChordIdentity(BaseModel):
             message = f"inversion must be from 0 to {last} for a {kind}, got {self.inversion}"
             raise ValueError(message)
         return self
+
+    def member(self, name: PitchName) -> ChordMember | None:
+        """Return which member of the chord a pitch name is, by its letters above the root.
+
+        Args:
+            name: A pitch name.
+
+        Returns:
+            The member, or None when the letter stands for no member of this chord.
+        """
+        letters = (STEP_NAMES.index(name.step) - STEP_NAMES.index(self.root.step)) % len(STEP_NAMES)
+        member = _MEMBERS_BY_LETTERS.get(letters)
+        if member is ChordMember.SEVENTH and self.quality not in SEVENTH_CHORD_QUALITIES:
+            return None
+        return member
 
     def symbol(self) -> str:
         """Return the chord symbol: root, quality suffix and, when inverted, a slash and the bass.
