@@ -8,6 +8,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from aretz_texture.core.errors import VoicingRefusal
 from aretz_texture.core.harmony import (
     ChordIdentity,
     ChordQuality,
@@ -20,7 +21,7 @@ from aretz_texture.core.harmony import (
 from aretz_texture.core.notation import EventPitch, NotatedVoice, NoteEvent, SpelledPitch, TieType
 from aretz_texture.core.roman_numerals import roman_numeral
 from aretz_texture.core.score import Bar, Part, Score
-from aretz_texture.core.texture import TimeSpan
+from aretz_texture.core.texture import StreamReference, TimeSpan
 
 
 class VoiceName(StrEnum):
@@ -45,6 +46,17 @@ class VoicedTension(BaseModel):
     tied_into: bool  # the source ties the dissonance over from the same pitch
 
 
+class VoiceSource(BaseModel):
+    """Where a voice of a chord comes from: a notated voice of the source and its pitch."""
+
+    model_config = ConfigDict(frozen=True)
+
+    voice: VoiceName
+    stream: StreamReference  # the notated voice of the source it comes from
+    source_pitch: SpelledPitch  # as written in the source
+    octave_shift: int  # 0, or the octaves it was moved, negative downwards
+
+
 class VoicedChord(BaseModel):
     """A harmonic event voiced on four voices, held for its whole span."""
 
@@ -57,6 +69,10 @@ class VoicedChord(BaseModel):
     bass: SpelledPitch | None
     fermata: bool
     tensions: tuple[VoicedTension, ...] = ()  # by voice, then onset
+    sources: tuple[VoiceSource, ...] = ()  # one per sounding voice, soprano first
+    # The lowest note of the source when the bass voice sings another pitch class (ADR 0009).
+    source_lowest: SpelledPitch | None = None
+    omitted: tuple[PitchName, ...] = ()  # pitch names of the window that no voice sings
 
     def pitch_of(self, voice: VoiceName) -> SpelledPitch | None:
         """Return the chord pitch of a voice, or None when the voice rests.
@@ -90,6 +106,25 @@ class VoicedChord(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _check_each_source_gives_its_voice(self) -> Self:
+        voices = [source.voice for source in self.sources]
+        if len(set(voices)) != len(voices):
+            message = "a voice has at most one source"
+            raise ValueError(message)
+        for source in self.sources:
+            pitch = self.pitch_of(source.voice)
+            if pitch is None:
+                message = f"the {source.voice} rests and has no source"
+                raise ValueError(message)
+            moved = source.source_pitch.model_copy(
+                update={"octave": source.source_pitch.octave + source.octave_shift}
+            )
+            if pitch != moved:
+                message = f"the {source.voice} is not its source pitch moved by its octave shift"
+                raise ValueError(message)
+        return self
+
+    @model_validator(mode="after")
     def _check_tensions_of_one_voice_are_apart(self) -> Self:
         ordered = sorted(self.tensions, key=lambda tension: (tension.voice, tension.onset))
         for previous, following in pairwise(ordered):
@@ -97,6 +132,17 @@ class VoicedChord(BaseModel):
                 message = f"the tensions of the {previous.voice} overlap at {following.onset}"
                 raise ValueError(message)
         return self
+
+
+class PhraseRefusal(BaseModel):
+    """A phrase that the reduction of this version cannot voice, with the reason."""
+
+    model_config = ConfigDict(frozen=True)
+
+    phrase_number: int
+    plane_count: int
+    reason: VoicingRefusal
+    stretch: TimeSpan | None  # the first instrumental stretch, for that reason only
 
 
 class Reduction(BaseModel):
