@@ -73,15 +73,23 @@ def test_bwv66_6_places_parts_one_and_two_above_and_three_and_four_below(tmp_pat
     assert voice_pitches(lower, 1) == pitch_names(source_parts[3])
 
 
-def test_bwv66_6_piano_file_carries_no_staff_or_instrument_names(tmp_path: Path) -> None:
+def test_bwv66_6_piano_file_names_its_part_piano(tmp_path: Path) -> None:
     path = tmp_path / "piano.musicxml"
     write_bwv66_6(path)
 
     root = ElementTree.parse(path).getroot()
 
-    assert not (root.findtext("part-list/score-part/part-name") or "").strip()
-    assert root.find("part-list/score-part/score-instrument") is None
-    assert root.find("part-list/score-part/part-abbreviation") is None
+    assert root.findtext("part-list/score-part/part-name") == "Piano"
+
+
+def test_bwv66_6_piano_file_carries_a_piano_instrument(tmp_path: Path) -> None:
+    path = tmp_path / "piano.musicxml"
+    write_bwv66_6(path)
+
+    root = ElementTree.parse(path).getroot()
+
+    assert root.findtext("part-list/score-part/score-instrument/instrument-name") == "Piano"
+    assert root.findtext("part-list/score-part/midi-instrument/midi-program") == "1"
 
 
 def test_stems_point_up_in_voice_one_and_down_in_voice_two(tmp_path: Path) -> None:
