@@ -58,18 +58,32 @@ def _voice_event(event: HarmonicEvent) -> VoicedChord:
         # A fermata closes a phrase, so in a merged event it is on the last window.
         fermata=event.windows[-1].fermata,
         tensions=tuple(
-            _voiced(voice, tension, event)
+            tension
             for voice, note in by_voice.items()
             if note is not None
-            for tension in _tensions_of(note, event)
+            for tension in voiced_tensions(voice, note, event)
         ),
     )
 
 
-def _tensions_of(plane_note: PlaneNote, event: HarmonicEvent) -> list[PlaneTension]:
-    # A fused plane sounds several streams; the voice sings one of them.
+def voiced_tensions(
+    voice: VoiceName, plane_note: PlaneNote, event: HarmonicEvent
+) -> list[VoicedTension]:
+    """Return the tensions a voice sings in an event: those of the stream of its plane note.
+
+    A fused plane sounds several streams and the voice sings one of them (spec 005,
+    section 3.7).
+
+    Args:
+        voice: The voice that takes the plane note.
+        plane_note: The plane note of the event's first window.
+        event: The event, whose windows hold the tensions.
+
+    Returns:
+        The tensions as voiced at their source pitch, in window order.
+    """
     return [
-        tension
+        _voiced(voice, tension, event)
         for window in event.windows
         for tension in window.tensions
         if tension.plane_number == plane_note.plane_number
