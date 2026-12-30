@@ -265,7 +265,7 @@ def list_corpus_chorales() -> tuple[str, ...]: ...
 
 * Parse with `music21.converter.parse`. A MusicXML part with two staves is parsed into two `music21.stream.PartStaff` objects in `score.parts`; there must be exactly two, otherwise `UnsupportedScoreError`.
 * Each measure of each staff holds `music21.stream.Voice` objects, identified by their position in `measure.voices`, then mapped back to parts 1 to 4 through the layout. The implementer verifies with a test that music21 preserves this order on the files the renderer writes; if it does not, identify voices by `voice.id` instead and record the finding in the PR.
-* Notes, chords, pitches, ties, fermatas, bars and signatures are converted with the same rules as above, applied per staff voice. Each part gets the key signatures of its staff, one notated voice, and `None` as name and instrument name, since the grand staff carries none.
+* Notes, chords, pitches, ties, fermatas, bars and signatures are converted with the same rules as above, applied per staff voice. Each part gets the key signatures of its staff, one notated voice, and `None` as name and instrument name, since the grand staff carries no names of the source parts: its only name is `Piano` (decision 19).
 
 ### 3.6 Rendering (`render/`)
 
@@ -419,7 +419,7 @@ def round_trip_chorale(identifier: str, work_directory: Path) -> ChoraleRoundTri
   2. Full score route, for every chorale: `write_full_score` into `work_directory`, `read_score` on the written file, `compare_scores(original, returned, RoundTripRoute.FULL_SCORE)`.
   3. Grand staff route: `piano_layout(original)`; on `GrandStaffMappingError`, record its message in `grand_staff_skip_reason` and stop. Otherwise `write_piano_score`, `read_grand_staff_file` and `compare_scores(without_part_metadata(original), returned, RoundTripRoute.GRAND_STAFF)`.
   4. Outcome `DIFFERENT` when either route has a difference, `IDENTICAL` otherwise. A domain error while reading back a file written by this tool is a bug and propagates.
-* `without_part_metadata` sets every part `name` and `instrument_name` to `None`, since the grand staff carries none (decision 6).
+* `without_part_metadata` sets every part `name` and `instrument_name` to `None`, since the grand staff carries no names of the source parts (decisions 6 and 19).
 * `compare_scores` is pure. Parts are aligned by position and notated voices by number; within a notated voice, events are aligned by onset (a notated voice never has two events at the same onset). Equal means: the same number of parts; the same name and instrument name per part; the same key signature changes per part; the same number of notated voices per part; the same bars (number, onset, duration), hence the same pickup bar; the same time signature changes; and in each notated voice the same set of onsets, and for each onset the same `duration`, the same `pitches` (each `SpelledPitch` and its `tie`, in order) and the same `fermata`. From 001d on, also the same grace notes and rest fermatas, with two more difference kinds.
 * Deliberately ignored, because the core model does not carry them in this spec: rests without fermata, accidental display, mode of the key (`music21.key.Key.mode`), clefs, stem directions, fermata placement, beaming, staff grouping, title and other metadata, lyrics, dynamics, other articulations, slurs, tempo, repeat barlines and endings, bar number suffixes, layout.
 
@@ -471,7 +471,7 @@ Evaluation, per chorale: `read_score`, then the full score route (`write_full_sc
 15. Writing any `Score` with `write_full_score` and reading it back with `read_score` gives an equal `Score` (hypothesis property, and BWV 27.6, BWV 248.9 1 and BWV 248.23 2).
 16. The full score of BWV 27.6 has five parts with the source part names; a bar where only notated voice 1 has content is written without `music21.stream.Voice` objects.
 17. `piano_layout` returns `PIANO_LAYOUT` for a score of four parts with one notated voice each and the same key signatures, and raises `GrandStaffMappingError` carrying the part count for any other number of parts, for a part with several notated voices and for differing key signatures.
-18. `write_piano_score` on BWV 66.6 writes a MusicXML file with one part of two staves (treble and bass clef) joined by a brace, parts 1 and 2 in the upper staff, parts 3 and 4 in the lower, and no staff or instrument names.
+18. `write_piano_score` on BWV 66.6 writes a MusicXML file with one part of two staves (treble and bass clef) joined by a brace, parts 1 and 2 in the upper staff, parts 3 and 4 in the lower, named `Piano` with a piano instrument (MIDI program 1) and no staff names (decision 19).
 19. Writing any four part score accepted by `piano_layout` and reading it back with `read_grand_staff_file` gives the original with every part name and instrument name set to `None` (hypothesis property, and BWV 66.6), including divided events, ties per pitch and fermatas.
 20. A pickup bar survives both routes: same bar number, onset and duration, and `pickup_duration()` unchanged.
 21. In the written piano file every staff voice fills every bar, with rests in the gaps.

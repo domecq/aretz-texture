@@ -11,6 +11,7 @@ from music21 import (
     clef,
     duration,
     expressions,
+    instrument,
     key,
     metadata,
     meter,
@@ -59,7 +60,8 @@ def write_piano_score(
 ) -> None:
     """Write a score of four parts as MusicXML for piano, on one grand staff.
 
-    The grand staff carries no staff or instrument names (spec 001, decision 6).
+    The grand staff is one part named `Piano`, with a piano instrument and no staff names
+    (spec 001, decision 19).
 
     Args:
         score: The score to write; `piano_layout` must have accepted it.
@@ -114,7 +116,18 @@ def _build_staff(score: Score, staff: Staff, measures: list[stream.Measure]) -> 
     for bar, measure in zip(score.bars, measures, strict=True):
         music21_staff.insert(bar.onset, measure)
     measures[0].insert(0, CLEFS[staff]())
+    if staff is Staff.UPPER:
+        _name_as_piano(music21_staff)
     return music21_staff
+
+
+def _name_as_piano(music21_staff: stream.PartStaff) -> None:
+    # Sibelius picks the instrument of an imported part by its name and sound; without them it
+    # takes a single staff instrument (spec 001, decision 19). music21 writes the part list of
+    # the joined staves from the first one.
+    piano = instrument.Piano()
+    music21_staff.insert(0, piano)
+    music21_staff.partName = piano.instrumentName
 
 
 def _build_measure(

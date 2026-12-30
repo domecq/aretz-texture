@@ -31,7 +31,8 @@ def convert_grand_staff(source: stream.Score, layout: GrandStaffLayout) -> Score
 
     Returns:
         The score with one part per placement of the layout, in order, each with one
-        notated voice and no part name or instrument name, since the grand staff has none.
+        notated voice and no part name or instrument name, since the grand staff carries
+        no names of the source parts (spec 001, decision 19).
 
     Raises:
         UnsupportedScoreError: The score does not have exactly two staves, a staff lacks a

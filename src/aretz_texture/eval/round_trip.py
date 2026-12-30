@@ -135,7 +135,7 @@ def compare_scores(
 def without_part_metadata(score: Score) -> Score:
     """Return the score with every part name and instrument name set to `None`.
 
-    The grand staff carries neither (spec 001, decision 6).
+    The grand staff carries no names of the source parts (spec 001, decision 19).
 
     Args:
         score: The score to strip.
