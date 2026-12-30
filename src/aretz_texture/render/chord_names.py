@@ -11,8 +11,8 @@ from aretz_texture.core.reduction import ChordSymbolMark, RomanNumeralMark
 from aretz_texture.core.score import Bar
 
 # Staff voices of the reduction on the grand staff, from the lowest voice up.
-BASS_VOICE_ID = "2"  # lower staff, voice 2
-TENOR_VOICE_ID = "1"  # lower staff, voice 1
+BASS_VOICE_ID = "6"  # lower staff, voice 2 (MusicXML voice 6)
+TENOR_VOICE_ID = "5"  # lower staff, voice 1 (MusicXML voice 5)
 ALTO_VOICE_ID = "2"  # upper staff, voice 2
 SOPRANO_VOICE_ID = "1"  # upper staff, voice 1
 
