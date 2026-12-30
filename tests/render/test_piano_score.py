@@ -92,6 +92,20 @@ def test_bwv66_6_piano_file_carries_a_piano_instrument(tmp_path: Path) -> None:
     assert root.findtext("part-list/score-part/midi-instrument/midi-program") == "1"
 
 
+def test_the_two_staves_use_different_musicxml_voice_numbers(tmp_path: Path) -> None:
+    # MusicXML numbers voices per part; Sibelius merges equal numbers onto one staff.
+    path = tmp_path / "piano.musicxml"
+    write_bwv66_6(path)
+
+    voices_by_staff: dict[str, set[str]] = {}
+    for note in ElementTree.parse(path).getroot().findall("part/measure/note"):
+        voices_by_staff.setdefault(note.findtext("staff") or "", set()).add(
+            note.findtext("voice") or ""
+        )
+
+    assert voices_by_staff == {"1": {"1", "2"}, "2": {"5", "6"}}
+
+
 def test_stems_point_up_in_voice_one_and_down_in_voice_two(tmp_path: Path) -> None:
     path = tmp_path / "piano.musicxml"
     write_bwv66_6(path)

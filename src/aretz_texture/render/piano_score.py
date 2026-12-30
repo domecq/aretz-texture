@@ -43,6 +43,9 @@ from aretz_texture.render.rests import (
 
 LOWER_VOICE_NUMBER = 2
 STAFF_VOICE_NUMBERS = (1, LOWER_VOICE_NUMBER)
+# MusicXML numbers voices per part, not per staff. Sibelius merges equal voice numbers onto one
+# staff, so the lower staff uses voices 5 and 6, as Sibelius and MuseScore do when they export.
+MUSICXML_VOICE_OFFSET = {Staff.UPPER: 0, Staff.LOWER: 4}
 STEM_DIRECTIONS = {1: "up", LOWER_VOICE_NUMBER: "down"}
 CLEFS = {Staff.UPPER: clef.TrebleClef, Staff.LOWER: clef.BassClef}
 
@@ -150,7 +153,7 @@ def _build_measure(
     for voice_number in STAFF_VOICE_NUMBERS:
         content = _content_of_staff_voice(score, layout, staff, voice_number, bar)
         voice = stream.Voice()
-        voice.id = str(voice_number)
+        voice.id = str(voice_number + MUSICXML_VOICE_OFFSET[staff])
         _fill(voice, content, bar, rests, voice_number)
         measure.insert(0, voice)
         voices.append(voice)
