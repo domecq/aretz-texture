@@ -5,6 +5,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
+from tests.analysis.ensemble_scores import ensemble, held
 from tests.core_builders import event, part_of, score_of
 from tests.music21_builders import parse_score
 
@@ -218,19 +219,52 @@ def test_reduce_command_overwrites_an_existing_output_file(tmp_path: Path) -> No
     assert "old content" not in output.read_text()
 
 
-def test_reduce_command_refuses_a_five_plane_chorale_without_writing_a_file(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_reduce_command_writes_the_reduction_of_a_five_plane_chorale(tmp_path: Path) -> None:
     output = tmp_path / "reduction.musicxml"
 
     exit_code = main(["reduce", "bwv27.6", "--output", str(output)])
 
+    assert exit_code == 0
+    assert len(parse_score(output).parts) == 2
+
+
+def test_reduce_command_refuses_a_chorale_with_an_instrumental_stretch_without_writing_a_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    output = tmp_path / "reduction.musicxml"
+
+    exit_code = main(["reduce", "bach/bwv41.6", "--output", str(output)])
+
     printed = capsys.readouterr()
     assert exit_code == 1
-    assert "this version voices only phrases of four planes" in printed.err
-    assert "phrase 1 (bars 1 to 5) has 5 planes" in printed.err
+    assert printed.err == (
+        "aretz-texture reduce: phrase 3 (bars 4 to 7) has an instrumental stretch in bars 4 to "
+        "5, where the choir is silent; voicing it needs a later spec.\n"
+    )
     assert printed.out == ""
     assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("names", "said"),
+    [
+        (("Soprano", "Alto", "Bass"), "has 3 planes; this version voices only phrases of four"),
+        (("Violin", "Alto", "Tenor", "Oboe", "Bass"), "has no vocal soprano"),
+        (("Soprano", "Alto", "Tenor", "Oboe", "Cello"), "has no vocal or continuo bass"),
+    ],
+)
+def test_reduce_command_words_each_refusal(
+    names: tuple[str, ...], said: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = tmp_path / "source.musicxml"
+    pitches = ["G5", "E5", "D4", "B3", "C3"]
+    score = ensemble(*((name, held(pitch)) for name, pitch in zip(names, pitches, strict=False)))
+    write_full_score(score, source)
+
+    exit_code = main(["reduce", str(source), "--output", str(tmp_path / "out.musicxml")])
+
+    assert exit_code == 1
+    assert f"aretz-texture reduce: phrase 1 (bars 1 to 2) {said}" in capsys.readouterr().err
 
 
 def test_reduce_command_reports_an_unknown_source_on_standard_error(
