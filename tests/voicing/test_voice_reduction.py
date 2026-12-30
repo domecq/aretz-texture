@@ -3,15 +3,17 @@
 import pytest
 from tests.analysis.ensemble_scores import ensemble, held
 from tests.analysis.harmony_scores import line, pitch_text
+from tests.core_builders import event
 
 from aretz_texture.analysis.harmony import analyze_harmony
 from aretz_texture.analysis.settings import HarmonicAnalysisSettings, TexturalAnalysisSettings
 from aretz_texture.analysis.texture import analyze_texture
 from aretz_texture.core.errors import UnsupportedTextureError, VoicingRefusal
 from aretz_texture.core.harmony import GranularityLevel
-from aretz_texture.core.notation import NoteEvent
+from aretz_texture.core.notation import NoteEvent, TieType
 from aretz_texture.core.reduction import Reduction, VoicedChord, VoiceName
 from aretz_texture.core.score import Score
+from aretz_texture.core.texture import PlaneRole, TexturalAnalysis
 from aretz_texture.voicing.planes import voice_from_planes
 from aretz_texture.voicing.roles import voice_reduction
 
@@ -152,3 +154,108 @@ def test_the_refusal_of_the_first_refused_phrase_is_raised_with_its_reason() -> 
 
     assert raised.value.reason is VoicingRefusal.NO_VOCAL_MELODY
     assert raised.value.phrase_number == 1
+
+
+def suspended_alto(soprano: str = "C5") -> Score:
+    """Return five planes in which the alto holds F over C for a beat and falls to E."""
+    return ensemble(
+        ("Soprano", line((soprano, 4), (soprano, 4))),
+        (
+            "Alto",
+            [
+                event(0, 3, "A4"),
+                event(3, 1, "F4", tie=TieType.START),
+                event(4, 1, "F4", tie=TieType.STOP),
+                event(5, 3, "E4"),
+            ],
+        ),
+        ("Tenor", line(("A3", 2), ("A3", 2), ("G3", 4))),
+        ("Violin", line(("C4", 1), ("D4", 1), ("C4", 2), ("C4", 1), ("C4", 3))),
+        ("Bass", line(("F2", 1), ("F2", 1), ("F2", 1), ("F2", 1), ("C3", 4))),
+    )
+
+
+def tensions_of(chords: tuple[VoicedChord, ...]) -> list[tuple[str, str, str]]:
+    return [
+        (tension.voice, pitch_text(tension.pitch), pitch_text(tension.resolution))
+        for chord in chords
+        for tension in chord.tensions
+    ]
+
+
+def test_a_voice_shows_the_tensions_of_its_source_stream() -> None:
+    chords = reduction_of(suspended_alto()).chords
+
+    assert [(pitch, resolution) for _, pitch, resolution in tensions_of(chords)] == [("F4", "E4")]
+
+
+def test_a_tension_moves_by_the_octave_of_its_voice() -> None:
+    score = suspended_alto(soprano="C4")
+    texture = analyze_texture(score, TexturalAnalysisSettings())
+    analysis = analyze_harmony(score, texture, HarmonicAnalysisSettings())
+    (phrase,) = texture.phrases
+    # A vocal line is never moved and an instrument has no tensions, so the alto's plane is
+    # given an instrument's role by hand.
+    planes = tuple(
+        plane.model_copy(update={"role": PlaneRole.HARMONIC_FILLER})
+        if [stream.part_name for stream in plane.kept_streams] == ["Alto"]
+        else plane
+        for plane in phrase.roles.planes
+    )
+    roles = phrase.roles.model_copy(update={"planes": planes})
+    by_hand = TexturalAnalysis(phrases=(phrase.model_copy(update={"roles": roles}),))
+
+    chords = voice_reduction(analysis, by_hand, LEVEL).chords
+
+    assert [(pitch, resolution) for _, pitch, resolution in tensions_of(chords)] == [("F3", "E3")]
+
+
+def two_phrases(*, opening_tenor: str) -> Score:
+    """Return an A minor seventh held for a bar, a fermata, and the same chord with an alto.
+
+    In the second phrase the alto and the tenor sing the same E an octave apart, so either of
+    them with the violin's G explains the chord equally well.
+    """
+    rest = (None, 4)
+    opening = {
+        "Soprano": line(("C5", 4)),
+        "Alto": line(rest),
+        "Violin": line(("G4", 4)),
+        "Tenor": line((opening_tenor, 4)),
+        "Bass": line(("A2", 4)),
+    }
+    closing = {
+        "Soprano": [event(4, 4, "C5")],
+        "Alto": [event(4, 4, "E4")],
+        # A second pitch class, so that the violin is no pedal.
+        "Violin": [event(4, 2, "G4"), event(6, 2, "A4")],
+        "Tenor": [event(beat, 1, "E3") for beat in range(4, 8)],
+        "Bass": [event(4, 4, "A2")],
+    }
+    held_over = {
+        name: [note.model_copy(update={"fermata": True}) for note in notes]
+        for name, notes in opening.items()
+    }
+    return ensemble(*((name, [*held_over[name], *closing[name]]) for name in opening))
+
+
+def test_an_inner_voice_keeps_the_stream_of_the_previous_chord() -> None:
+    first, second, *_ = reduction_of(two_phrases(opening_tenor="E3")).chords
+
+    assert sources_of(first)[VoiceName.TENOR] == ("Tenor", 0)
+    assert sources_of(second)[VoiceName.TENOR] == ("Tenor", 0)
+
+
+def test_a_single_candidate_is_the_alto() -> None:
+    score = ensemble(
+        ("Soprano", held("C5")),
+        ("Alto", line((None, 4), ("E4", 4))),
+        ("Tenor", held("G3")),
+        ("Trumpet", line((None, 4), ("C4", 4))),
+        ("Bass", repeated("C3", 1)),
+        ("Timpani", repeated("C2", 2)),
+    )
+
+    chord = first_chord(score)
+
+    assert voices_of(chord) == ["C5", "G3", "rest", "C3"]
