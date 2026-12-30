@@ -45,6 +45,11 @@ class SpelledPitch(BaseModel):
         octave_start = (self.octave + OCTAVE_NUMBERING_OFFSET) * SEMITONES_PER_OCTAVE
         return octave_start + SEMITONES_OF_STEP[self.step] + self.alter
 
+    def text(self) -> str:
+        """Return the pitch with ASCII accidentals, such as "F#4" or "Bb3"."""
+        accidentals = "#" * self.alter if self.alter > 0 else "b" * -self.alter
+        return f"{self.step}{accidentals}{self.octave}"
+
     def highest_first_key(self) -> tuple[int, int]:
         """Return a key that sorts pitches from the highest to the lowest.
 
