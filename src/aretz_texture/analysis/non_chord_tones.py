@@ -10,7 +10,7 @@ none of these rules: an octave doubling is one line with density (spec 004, sect
 """
 
 from bisect import bisect_left, bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from aretz_texture.analysis.chords import identify_pitches
@@ -75,6 +75,7 @@ class _Grid:
     notes: tuple[SoundingNote, ...]  # every note, of every voice
     pitched: tuple[SoundingNote, ...]  # without the percussion, which never counts (ADR 0009)
     neighbors: dict[int, _Neighbors]  # by the identity of each note that may be classified
+    supporting: frozenset[_VoiceKey]  # the voices outside the tension streams
 
     def is_accented(self, note: SoundingNote) -> bool:
         index = bisect_left(self.tactus_onsets, note.onset)
@@ -135,6 +136,9 @@ def classify_dissonances(
         notes=notes,
         pitched=tuple(note for note in notes if _voice_key(note) not in percussion_streams),
         neighbors={_identity(note): neighbors for note, neighbors in classified},
+        supporting=frozenset(
+            _voice_key(note) for note in notes if not _is_in(note, tension_streams)
+        ),
     )
     judged, others = _split_by_stream(classified, tension_streams)
     suspensions = [
@@ -416,7 +420,8 @@ def _fate(
         return None
     if _is_sustained(candidate, grid):
         return _color_of(candidate, ColorRule.SUSTAINED_PITCH_CLASS)
-    if _harmony_holds(candidate, grid) or not _forms_chord(candidate, grid, suspended):
+    holds = _harmony_holds(candidate, _without_doublings(candidate, grid))
+    if holds or not _forms_chord(candidate, grid, suspended):
         return _tension_of(candidate)
     return _color_of(candidate, ColorRule.CHORD_MEMBER)
 
@@ -451,20 +456,40 @@ def _is_six_four(chord: ChordIdentity | None) -> bool:
 def _is_sustained(candidate: _Candidate, grid: _Grid) -> bool:
     """Return whether one other voice sounds the pitch class at the beat and at the resolution."""
     at_onset, at_resolution = (
-        _voices_sounding(candidate.note, moment, grid)
+        _voices_sounding(candidate.note.pitch, _voice_key(candidate.note), moment, grid)
         for moment in (candidate.onset, candidate.note.end)
     )
     return bool(at_onset & at_resolution)
 
 
-def _voices_sounding(note: SoundingNote, moment: Fraction, grid: _Grid) -> set[_VoiceKey]:
-    """Return the other voices sounding the pitch class of a note at a moment."""
-    pitch_class = note.pitch.pitch_class()
+def _voices_sounding(
+    pitch: SpelledPitch, own_voice: _VoiceKey, moment: Fraction, grid: _Grid
+) -> set[_VoiceKey]:
+    """Return the voices other than one sounding the class of a pitch at a moment."""
+    pitch_class = pitch.pitch_class()
     return {
         _voice_key(other)
-        for other in grid.other_voices_at(note, moment)
-        if other.pitch.pitch_class() == pitch_class
+        for other in grid.sounding_at(moment)
+        if _voice_key(other) != own_voice and other.pitch.pitch_class() == pitch_class
     }
+
+
+def _without_doublings(candidate: _Candidate, grid: _Grid) -> _Grid:
+    """Return the grid without the instruments that double the candidate and its resolution.
+
+    A doubling is one line with density (spec 004, section 4.4), so it is not a lowest note
+    that could hold the harmony under the line it doubles (ADR 0010, reading 3).
+    """
+    at_onset, at_resolution = (
+        _voices_sounding(note.pitch, _voice_key(candidate.note), moment, grid)
+        for note, moment in (
+            (candidate.note, candidate.onset),
+            (candidate.resolving, candidate.note.end),
+        )
+    )
+    doublings = at_onset & at_resolution & grid.supporting
+    pitched = tuple(note for note in grid.pitched if _voice_key(note) not in doublings)
+    return replace(grid, pitched=pitched)
 
 
 def _harmony_holds(candidate: _Candidate, grid: _Grid) -> bool:
