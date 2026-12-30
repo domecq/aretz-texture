@@ -547,7 +547,7 @@ Taken by Nico on November 7, 2026. Decisions 3, 4 and 6 replace the omission cri
 3. **Ingestion is lossless for every part.** The core model keeps a score as a list of parts with their notes and metadata (part name, instrument when available), whatever the number of parts. No note is dropped. Parts are not mapped to soprano, alto, tenor and bass in ingestion or in the core model: which notes form melody, bass or accompaniment is decided by analysis (ADR 0004).
 4. **Divided chords and several voices inside one part are kept without loss**, as divided events and as notated voices with their own rhythm. Grace notes are kept (001d). Only what truly cannot be represented is rejected with `UnsupportedScoreError`.
 5. **Repeats and endings** are later, out of scope.
-6. **Piano rendering** in this slice applies only to scores with exactly four parts, placed in score order: parts 1 and 2 on the right hand staff, parts 3 and 4 on the left hand staff, each keeping its own rhythm. Other scores are ingested and round tripped by the evaluation, and the `piano` command exits with a clear message. **No staff or instrument names** on the grand staff.
+6. **Piano rendering** in this slice applies only to scores with exactly four parts, placed in score order: parts 1 and 2 on the right hand staff, parts 3 and 4 on the left hand staff, each keeping its own rhythm. Other scores are ingested and round tripped by the evaluation, and the `piano` command exits with a clear message. **No staff or instrument names** on the grand staff (replaced by decision 19).
 7. **Cautionary accidentals** may be lost; acceptable.
 8. **Command name**: `aretz-texture piano SOURCE --output PATH` for this slice; `reduce` is reserved for when reduction exists.
 9. **The evaluation covers the 350 distinct corpus chorales** (decision 11), including the 19 with more than four parts, through the full score; four part chorales also go through the grand staff. Expected result: no chorale `DIFFERENT`, with a committed list of `UNSUPPORTED` chorales.
@@ -572,6 +572,10 @@ Taken by Nico on November 11, 2026, from the review of 001d. Neither case appear
 
 17. **A fermata rest that music21 would stretch** is rejected with `UnsupportedScoreError` when it is written: an undotted whole or breve rest with a fermata, of another length than the meter, alone in its measure with no single note. music21 stretches such a rest to the whole bar when it reads the file back, and a rest that carries a fermata cannot be split to avoid it, which is how `render/rests.py` avoids the same behavior for plain rests.
 18. **A grace note with nothing after it in its bar** is rejected with `UnsupportedScoreError` at ingestion, since its onset would fall in the next bar. A grace note inside a tuplet is rejected too.
+
+Taken by Nico on December 30, 2026, after opening the 004a2 reductions in Sibelius:
+
+19. **The grand staff is a piano.** This replaces "No staff or instrument names" in decision 6. The writer names the part `Piano` and gives it a piano instrument, so the file carries `<part-name>Piano</part-name>` and a `<score-instrument>` with the instrument name `Piano` and MIDI program 1. Sibelius chooses the instrument of an imported part by its name and sound: with no name it took a single staff instrument and put both hands on one staff, and with the part named `Piano` it built the grand staff. The staves themselves carry no names. The grand staff reader still sets every part `name` and `instrument_name` to `None` (section 3.5), so the round trip is unchanged. Criterion 18 and the test that the piano file carries no names change accordingly. The name `Piano` is printed at the start of the first system, as in an ordinary piano reduction: the reduction is a four voice reduction meant for the piano, the instrument most musicians use for study, whatever their own.
 
 ### Open questions
 
