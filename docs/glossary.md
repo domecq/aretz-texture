@@ -62,7 +62,7 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Duration** (`NoteEvent.duration`, `Bar.duration`): how long an event or bar lasts, in quarter lengths, as an exact fraction.
 
-**Evaluation of the reduction** (`reduction_lines`, `corpus_reduction_lines`): the committed file `tests/eval/expected_reductions.txt`, with one line per phrase of the 350 distinct chorales (`identifier: phrase N, bars A to B: POSITION SYMBOL | ...`) and, after the phrase lines of a chorale that has a phrase without exactly four planes, one line `identifier: not voiced: phrase N has P planes`. Any change of the segmentation or of the chord naming shows as a change of lines in review. Defined by spec 003 (003b); implemented in `eval/reductions.py`.
+**Evaluation of the reduction** (`reduction_lines`, `corpus_reduction_lines`): the committed file `tests/eval/expected_reductions.txt`, with one line per phrase of the 350 distinct chorales (`identifier: phrase N, bars A to B: POSITION SYMBOL | ...`) and, after the phrase lines of a chorale that has a refused phrase, one line `identifier: not voiced: phrase N` and the voicing refusal of the first one. Any change of the segmentation or of the chord naming shows as a change of lines in review. Defined by spec 003 (003b); implemented in `eval/reductions.py`.
 
 **Event pitch** (`EventPitch`): one pitch of a note event or grace note together with its tie.
 
@@ -256,13 +256,15 @@ This glossary defines each musical term as the code of Aretz Texture uses it. Id
 
 **Unidentified sonority** (`UnidentifiedSonority`): the reading of a harmonic window whose chord tones are outside the chord vocabulary, such as an augmented sixth chord or an open fifth, with the reason. A reading, not an error: it has no chord symbol and its Roman numeral is `?`. In the evaluation file it is written `?(C,C#)`, its pitch names separated by commas. Defined by spec 003 (003b); the model is in `core/harmony.py`.
 
-**Unsupported texture** (`UnsupportedTextureError`): a score that is analyzed and named but that voicing cannot reduce, because some phrase does not have exactly four planes (spec 003). Defined by spec 003 (003c); raised by `voice_from_planes` in `voicing/planes.py` and explained with bar numbers by the `reduce` command. From spec 004 (004a2) `voice_reduction` raises it with a voicing refusal as its reason.
+**Unsupported texture** (`UnsupportedTextureError`): a score that is analyzed and named but that voicing cannot reduce. `voice_from_planes` raises it when a phrase does not have exactly four planes (spec 003, 003c); `voice_reduction` raises it with the voicing refusal of the first refused phrase as its reason (spec 004, 004a2), and the `reduce` command explains it with bar numbers.
 
 **Verticality**: everything sounding at one moment of the score across all notated voices; the starting point of harmonic segmentation (architecture, section 3).
 
 **Vocal stream**: a stream of a part whose name, normalized (lower case, no dots) and read by its first word, is a soprano, alto, tenor or bass name of `PlaneRoleSettings`. It tells a sung line from an instrument, Fessel's timbral factor (ADR 0009). Defined by spec 004 (004a1); recognized in `analysis/plane_roles.py`.
 
 **Voice**: one of the four lines of the harmonic reduction (soprano, alto, tenor, bass), produced by voicing. Not to be confused with a notated voice of the source or with a line in Fessel's sense.
+
+**Voicing evaluation** (`voicing_lines`, `corpus_voicing_lines`): the committed file `tests/eval/expected_voicings.txt`, with one line per level 2 chord of the phrases of more than four planes of the chorales that can be voiced: each voice with its pitch and source stream, its tensions, the source lowest note and the omitted chord tones. Any change of the voicing shows as a change of lines in review. Defined by spec 004 (004a2); implemented in `eval/voicings.py`.
 
 **Voice name** (`VoiceName`): which of the four voices of the harmonic reduction: soprano, alto, tenor or bass, in that order from the highest down. Defined by spec 005 (005c), as spec 004 section 4.6 sets it out; the enumeration is in `core/reduction.py`.
 

@@ -381,6 +381,17 @@ def voice_reduction(
    4. fewer octave transfers;
    5. the lower plane numbers, compared in order (a deterministic last tie).
 5. **Alto** is the higher of the two placed pitches and **tenor** the lower; equal pitches go by lower plane number to the alto (decision 14).
+**Tensions** (spec 005, section 3.7, written here when 004a2 started). Each voice shows the tensions of its source stream (`VoiceSource.stream`) inside the chord span, with dissonance and resolution moved by the voice's `octave_shift`, so a transferred tension keeps its step. Coverage reads the window's chord tones, which hold the resolution. Since supporting streams have no tensions, only vocal and bass plane streams can show one. `expected_voicings.txt` appends ` (DISSONANCE to RESOLUTION at POSITION)` to a voice for each.
+
+**Points the steps above left open** (all decided by Claude on December 29, 2026, pending Nico's confirmation):
+
+* The members of step 4 are those of the event's reading, looked for among the pitch names of its first window. A note sung by no voice of an unidentified sonority is omitted but never marked incomplete.
+* A single candidate is the alto, unless its stream sang the tenor in the previous chord.
+* "Fewer octave transfers" counts the voices moved, not the octaves they are moved by.
+* A resting bass records no `source_lowest`.
+* The reduced score takes its key signatures from the part of the first voiced bass.
+* `voicing/planes.py` voices nothing new but now exposes `voiced_tensions`, so that both voicings read tensions in one place.
+
 6. `omitted` lists the pitch names of the window's chord tones that no voice sings. An omission is **admissible** when only the fifth is missing and **incomplete** when the root, the third or the seventh is (draft, decision to refine 3). Both are visible in the evaluation file.
 
 Worked example, the draft's BWV 251 bar 1 beat 2: soprano D5 and bass D3; candidates the vocal alto F#4, the vocal tenor A3 and Cornetto 2 C5 (in range, no transfer). The pair {C5, F#4} covers root, third and seventh; {F#4, A3} lacks the seventh. So the voices are D5, C5, F#4, D3, the fifth omitted, as the draft writes them. BWV 70.11 bar 2 beat 2: Violin 1 F5 above the soprano B4 is moved to F4 and keeps the seventh in an inner voice.
