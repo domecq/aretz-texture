@@ -1,34 +1,52 @@
 # Aretz Texture
 
-An analysis tool for musicians that reads a MusicXML score, describes how its texture is organized and reduces its harmonic structure to four voices.
+An analysis tool for musicians that reads a MusicXML score, describes how its texture is organized and reduces its harmony to four voices on a piano system.
 
 The analysis is based on **Pablo Fessel's model of textural strata** (Fessel, 1996; Fessel, 2000): texture as a hierarchy of relatively autonomous strata, characterized by explicit features and by the factors that make sounds form a line. A key principle of the model guides the tool: the number of instruments or staves does not determine the number of strata. See [`docs/theory/fessel_textural_model.md`](docs/theory/fessel_textural_model.md).
 
-Its product is a **four voice harmonic reduction** on a piano system, in harmonic rhythm or in the representative rhythm of the piece. Fessel's model gives the reduction its structure: which parts form one line, which are separate strata, where the phrases end. A **textural schema** in Fessel's notation, with the strata of each passage and their relations, is available as an annex of the analysis.
-
-The analysis is deterministic and explains the reading it chose, so a musician can check it and disagree with it. The tool is meant for understanding structure, not for producing a version to perform.
+Its product is a **four voice harmonic reduction** on a piano system, with one chord per change of harmony or per harmonic window. The analysis is deterministic and explains the reading it chose, so a musician can check it and disagree with it. The tool is meant for understanding structure, not for producing a version to perform.
 
 ## Status
 
-Early development. The first slice reads a Bach chorale and writes it back as a piano score ([spec 001](docs/specs/001_chorale_round_trip.md)).
+Version 0.1.0. The first version reduces the Bach chorales of the music21 corpus, and the MusicXML files of chorales, to a piano score. Other repertoires come after.
 
-## Usage
+## What the reduction does
 
-Write a four part chorale of the music21 corpus, or a MusicXML file with four parts, as a piano score:
+The `reduce` command takes a MusicXML file or a music21 corpus identifier, such as `bwv66.6`, and writes the reduction as a MusicXML piano score that opens in Sibelius, MuseScore and other notation programs.
+
+* **Two levels.** Level 2, the default, writes one chord per change of harmony. Level 1 writes one chord per harmonic window, close to the chorale as written (`--level 1`).
+* **Chord names.** Chord symbols above the upper staff and Roman numerals below the bass. `--names` chooses `symbols`, `roman`, `both` (the default) or `none`.
+* **Keys per phrase.** Each phrase has its own key. Its final chord limits the keys it can be in to those in which that chord is a tonic or a dominant, and a key profile chooses among them. Phrases end at fermatas.
+* **Dissonances.** Each dissonance is classified as color (a chord tone), tension (it resolves inside its harmony) or surface ornament (passing tones, neighbor tones and anticipations, which are left out). Tensions are written in the reduction as notes, so a suspension such as 7 6 or 4 3 stays visible. The chord is named by the harmony the tension resolves into.
+* **Textures of more than four planes.** Their reduction by plane roles (spec 004) is in progress. The voicing by roles is on main, but the command does not use it yet. Until it does, `reduce` names the phrase with too many planes and exits with code 1.
+
+## Output
+
+The reduction is written on a grand staff as one Piano part. Soprano and alto are on the upper staff, tenor and bass on the lower staff. The voices of the upper staff are numbered 1 and 2, and those of the lower staff 5 and 6, as Sibelius and MuseScore number them when they export. The reduction was checked in MuseScore, and in Sibelius, where the two hands first appeared on one staff until the voice numbers were fixed.
+
+## Limits
+
+* **Repertoire.** The tool is built for the Bach chorales. The chord vocabulary covers tonal chorales, and other repertoires are not supported yet.
+* **Phrases without fermatas.** A score without fermatas is read as one phrase, which is not segmented yet, so its key is a single reading for the whole piece.
+* **Instrumental stretches.** A phrase in which the choir falls silent while instruments go on is not reduced yet (spec 004b).
+* **Unidentified chords.** A chord outside the vocabulary, such as an augmented sixth chord, is shown as unidentified (`?`) and is voiced without a chord name.
+* **Input.** MusicXML only. Optical music recognition (OMR) is planned, not built.
+* **Interface.** The command line is the only interface. A hosted web application for musicians is proposed (ADR 0011) and not built.
+
+## Installation and usage
+
+Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```
+uv sync
+uv run aretz-texture reduce bwv66.6 --output bwv66_6_reduction.musicxml
+uv run aretz-texture reduce bwv66.6 --level 1 --names roman --output bwv66_6_level1.musicxml
 uv run aretz-texture piano bwv66.6 --output bwv66_6_piano.musicxml
 ```
 
-Parts 1 and 2 go on the upper staff and parts 3 and 4 on the lower staff, each keeping its own rhythm. Scores with another number of parts are read without loss but not yet placed on a grand staff, which needs the textural analysis of a later spec.
+`uv sync` prepares the environment once. Each command writes its MusicXML file and replaces any file of the same name. The `piano` command writes a four part score as written on a grand staff, without the reduction. `uv run aretz-texture --help` lists all commands and options.
 
-Write the four voice reduction of a chorale of four planes, one chord per harmonic window, as a piano score with chord symbols above the upper staff:
-
-```
-uv run aretz-texture reduce bwv66.6 --output bwv66_6_reduction.musicxml
-```
-
-Chorales with a phrase of another number of planes are analyzed but not yet voiced; the command says which phrase and exits with 1.
+A chorale with a phrase of more than four planes is refused: `reduce` says which phrase and exits with code 1, as it does for BWV 27.6, whose first phrase has five planes.
 
 ## Documentation
 
@@ -39,10 +57,11 @@ Chorales with a phrase of another number of planes are analyzed but not yet voic
 * [Domain glossary](docs/glossary.md)
 * [Development pipeline with agents](docs/agent-pipeline.md)
 * [Process journal](docs/journal/)
+* [Changelog](CHANGELOG.md)
 
 ## Development
 
-Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.12 and uv.
 
 ```
 uv sync
@@ -54,9 +73,9 @@ Conventions for humans and agents are in [`AGENTS.md`](AGENTS.md).
 
 ## References
 
-Fessel, P. (1996). Hacia una caracterización formal del concepto de textura. *Revista del Instituto Superior de Música*, (5), 75–93. https://doi.org/10.14409/ism.v1i5.514
+Fessel, P. (1996). Hacia una caracterización formal del concepto de textura. *Revista del Instituto Superior de Música*, (5), pp. 75 to 93. https://doi.org/10.14409/ism.v1i5.514
 
-Fessel, P. (2000). Condiciones de linealidad en la música tonal. *Arte e Investigación*, *4*(4), 84–89. https://sedici.unlp.edu.ar/handle/10915/18668
+Fessel, P. (2000). Condiciones de linealidad en la música tonal. *Arte e Investigación*, *4*(4), pp. 84 to 89. https://sedici.unlp.edu.ar/handle/10915/18668
 
 ## Name and license
 
