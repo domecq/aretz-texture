@@ -1,6 +1,6 @@
 # Aretz Texture: architecture
 
-Version 0.8, December 2026. Living document: every new decision is recorded as an ADR in `docs/adr/` and summarized here.
+Version 0.9, December 30, 2026. Living document: every new decision is recorded as an ADR in `docs/adr/` and summarized here.
 
 ## 1. Goal
 
@@ -20,6 +20,7 @@ The project is named in honor of Isabel Aretz (1909 to 2005), Argentine and Vene
 * **Input**: MusicXML. Optical music recognition (OMR) is out of scope for the first version and will be added later as one more input adapter.
 * **Theoretical foundation**: Pablo Fessel's model of textural strata (ADR 0004). The number of parts or staves does not determine the number of strata; which notes form melody, bass or accompaniment is decided by analysis.
 * **Outputs**: the main output is the four voice harmonic reduction on a piano system, as MusicXML, with a textual description of the analysis. The textural schema in Fessel's notation is an annex (spec 002, decision 10).
+* **Interface**: the command line is the interface of the first version. A hosted web application, which musicians use without installing anything, is proposed as the interface for musicians; the command line stays for development and evaluation (ADR 0011, Proposed, not accepted yet).
 * **The reduction is deterministic and auditable.** An LLM only writes the textual description from the structured analysis; it never invents voices or chords.
 * **Two rhythmic modes**: harmonic rhythm (reduced) and the representative rhythm of the piece.
 * **Four granularity levels selectable by the user.** The first version implements only level 2, but the data model supports all four from the start.
@@ -134,9 +135,10 @@ The levels also support classroom use: a teacher can show a coarse level and ask
 * Arpeggios hiding the actual harmony: grouping criterion.
 * Initial weights for the representative rhythm score.
 * Initial weights of the association and dissociation factors, and how the textural schema is notated.
+* Framework, hosting, score rendering library and limits of the web interface (ADR 0011, open questions).
 
 ## 12. Out of scope for the first version
 
 * OMR (image or PDF to MusicXML)
 * Levels 3 and 4
-* Web interface (planned with Verovio to render MusicXML in the browser)
+* Web interface for musicians: proposed as a hosted application (ADR 0011, Proposed), not specified or built; Verovio is the candidate to render MusicXML in the browser
