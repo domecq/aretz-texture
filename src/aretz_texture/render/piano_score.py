@@ -11,6 +11,7 @@ from music21 import (
     clef,
     duration,
     expressions,
+    instrument,
     key,
     metadata,
     meter,
@@ -42,6 +43,9 @@ from aretz_texture.render.rests import (
 
 LOWER_VOICE_NUMBER = 2
 STAFF_VOICE_NUMBERS = (1, LOWER_VOICE_NUMBER)
+# MusicXML numbers voices per part, not per staff. Sibelius merges equal voice numbers onto one
+# staff, so the lower staff uses voices 5 and 6, as Sibelius and MuseScore do when they export.
+MUSICXML_VOICE_OFFSET = {Staff.UPPER: 0, Staff.LOWER: 4}
 STEM_DIRECTIONS = {1: "up", LOWER_VOICE_NUMBER: "down"}
 CLEFS = {Staff.UPPER: clef.TrebleClef, Staff.LOWER: clef.BassClef}
 
@@ -56,7 +60,8 @@ def write_piano_score(
 ) -> None:
     """Write a score of four parts as MusicXML for piano, on one grand staff.
 
-    The grand staff carries no staff or instrument names (spec 001, decision 6).
+    The grand staff is one part named `Piano`, with a piano instrument and no staff names
+    (spec 001, decision 19).
 
     Args:
         score: The score to write; `piano_layout` must have accepted it.
@@ -111,7 +116,18 @@ def _build_staff(score: Score, staff: Staff, measures: list[stream.Measure]) -> 
     for bar, measure in zip(score.bars, measures, strict=True):
         music21_staff.insert(bar.onset, measure)
     measures[0].insert(0, CLEFS[staff]())
+    if staff is Staff.UPPER:
+        _name_as_piano(music21_staff)
     return music21_staff
+
+
+def _name_as_piano(music21_staff: stream.PartStaff) -> None:
+    # Sibelius picks the instrument of an imported part by its name and sound; without them it
+    # takes a single staff instrument (spec 001, decision 19). music21 writes the part list of
+    # the joined staves from the first one.
+    piano = instrument.Piano()
+    music21_staff.insert(0, piano)
+    music21_staff.partName = piano.instrumentName
 
 
 def _build_measure(
@@ -137,7 +153,7 @@ def _build_measure(
     for voice_number in STAFF_VOICE_NUMBERS:
         content = _content_of_staff_voice(score, layout, staff, voice_number, bar)
         voice = stream.Voice()
-        voice.id = str(voice_number)
+        voice.id = str(voice_number + MUSICXML_VOICE_OFFSET[staff])
         _fill(voice, content, bar, rests, voice_number)
         measure.insert(0, voice)
         voices.append(voice)

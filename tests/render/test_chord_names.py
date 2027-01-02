@@ -172,7 +172,7 @@ def test_a_roman_numeral_is_a_lyric_on_the_bass_note_at_its_onset(tmp_path: Path
     assert lyrics_of(path) == [("G2", "V65")]
 
 
-def test_the_lyric_is_on_staff_2_voice_2_and_no_harmony_is_written(tmp_path: Path) -> None:
+def test_the_lyric_is_on_staff_2_voice_6_and_no_harmony_is_written(tmp_path: Path) -> None:
     path = tmp_path / "piano.musicxml"
 
     write_piano_score(four_bars(), PIANO_LAYOUT, path, chord_names=(roman(0, "V65"),))
@@ -182,7 +182,7 @@ def test_the_lyric_is_on_staff_2_voice_2_and_no_harmony_is_written(tmp_path: Pat
         for note in ElementTree.parse(path).getroot().findall("part/measure/note")
         if note.find("lyric") is not None
     ]
-    assert (lyric_note.findtext("staff"), lyric_note.findtext("voice")) == ("2", "2")
+    assert (lyric_note.findtext("staff"), lyric_note.findtext("voice")) == ("2", "6")
     assert harmonies_of(path) == []
 
 
