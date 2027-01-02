@@ -96,6 +96,15 @@ First version (spec 003): for textures of exactly four planes the four voices ta
 
 Since spec 005 (005c) the reduction shows tensions (ADR 0010, reading 7). A voiced chord holds, besides the pitch of each voice, the tensions that voice sings inside it: each voice takes the tensions of its own plane note's stream from every window of the chord, cut at the chord's end. The reduced score writes such a voice as segments (chord pitch, dissonance, resolution), each attacked and written in note values as a chord is, except that a dissonance the source ties over from the same pitch is tied, unless that would leave no voice attacking at the chord onset, where every one of them is attacked; inside a chord such a dissonance is tied whatever the other voices do (both decided by Claude on December 27, 2026, pending Nico's confirmation).
 
+Since spec 004 (004a2) phrases of more than four planes are voiced by the roles of their planes (`voicing/roles.py`, ADR 0009, reading 7), without a cost:
+
+* Soprano takes the plane note of the melody plane and bass that of the bass plane; where the lowest note of the source has another pitch class, the voiced chord records it.
+* Alto and tenor are the pair of other plane notes (inner lines, fillers and doublings; never pedal or percussion) that best covers root, third, seventh and fifth, then holds more vocal lines, then keeps the streams of the previous chord, then moves fewer notes by octaves. Instruments are moved by octaves to lie between the outer voices; vocal lines keep their pitch and crossings.
+* Each voice records its source stream and octave transfer, and takes the tensions of that stream.
+* A phrase of fewer than four planes, or of more with an instrumental stretch, no vocal soprano, or neither a vocal nor a continuo bass, is refused with its reason. Phrases of four planes are voiced as above.
+
+The voicing by cost that replaces the tie breaks (spec 004, slice 004c) is still to be designed:
+
 * Soprano takes the structural note of the melody in each window; bass takes the actual bass.
 * Alto and tenor are chosen among candidate voicings by minimizing a cost: stepwise motion, parallel fifths and octaves, doublings, spacing between voices.
 * Piano readability constraint: left hand takes bass and tenor, right hand takes alto and soprano, each hand within a reasonable span.

@@ -8,21 +8,22 @@ from pathlib import Path
 from aretz_texture.analysis.harmony import analyze_harmony
 from aretz_texture.analysis.settings import HarmonicAnalysisSettings, TexturalAnalysisSettings
 from aretz_texture.analysis.texture import analyze_texture
-from aretz_texture.core.errors import AretzTextureError, UnsupportedTextureError
+from aretz_texture.core.errors import AretzTextureError, UnsupportedTextureError, VoicingRefusal
 from aretz_texture.core.grand_staff import piano_layout
-from aretz_texture.core.harmony import GranularityLevel, HarmonicEvent
+from aretz_texture.core.harmony import GranularityLevel, HarmonicAnalysis
 from aretz_texture.core.reduction import (
     ChordNameSelection,
+    PhraseRefusal,
     Reduction,
     chord_name_marks,
     reduction_score,
 )
-from aretz_texture.core.score import ScoreHeading
+from aretz_texture.core.score import Score, ScoreHeading
 from aretz_texture.core.texture import TexturalAnalysis
 from aretz_texture.ingest.sources import read_score
 from aretz_texture.render.piano_score import write_piano_score
 from aretz_texture.render.textural_schema import format_textural_schema
-from aretz_texture.voicing.planes import voice_from_planes
+from aretz_texture.voicing.roles import refused_phrases, voice_reduction
 
 SUCCESS_EXIT_CODE = 0
 DOMAIN_ERROR_EXIT_CODE = 1
@@ -75,8 +76,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "reduce",
         help="write the four voice reduction of a chorale as a MusicXML piano score",
         description=(
-            "Reduce the harmony of a chorale of four planes to four voices, one chord per "
-            "change of harmony (level 2) or per harmonic window (level 1), and write it as a "
+            "Reduce the harmony of a chorale of four planes or more to four voices, one chord "
+            "per change of harmony (level 2) or per harmonic window (level 1), and write it as a "
             "MusicXML piano grand staff with chord symbols above the upper staff and Roman "
             "numerals below the bass."
         ),
@@ -143,8 +144,7 @@ def _run_reduce(
         ingested = read_score(source)
         texture = analyze_texture(ingested.score, TexturalAnalysisSettings())
         analysis = analyze_harmony(ingested.score, texture, HarmonicAnalysisSettings())
-        events = analysis.cut(level)
-        reduction = _voice_or_explain(events, texture)
+        reduction = _voice_or_explain(analysis, texture, level, ingested.score)
         reduced = reduction_score(reduction, ingested.score)
         # The layout is checked before writing, so a refused score leaves no file behind.
         layout = piano_layout(reduced)
@@ -166,27 +166,52 @@ def _run_reduce(
     return SUCCESS_EXIT_CODE
 
 
-def _voice_or_explain(events: tuple[HarmonicEvent, ...], texture: TexturalAnalysis) -> Reduction:
-    # The voicing sees only events, which carry no bar numbers; the command adds them.
+def _voice_or_explain(
+    analysis: HarmonicAnalysis, texture: TexturalAnalysis, level: GranularityLevel, score: Score
+) -> Reduction:
+    # The voicing sees no bar numbers; the command adds them.
     try:
-        return voice_from_planes(events)
+        return voice_reduction(analysis, texture, level)
     except UnsupportedTextureError as error:
+        refusal = refused_phrases(texture)[0]
         raise UnsupportedTextureError(
-            _refusal_message(error, texture), error.phrase_number, error.plane_count
+            _refusal_message(refusal, texture, score),
+            error.phrase_number,
+            error.plane_count,
+            reason=error.reason,
         ) from error
 
 
-def _refusal_message(error: UnsupportedTextureError, texture: TexturalAnalysis) -> str:
+def _refusal_message(refusal: PhraseRefusal, texture: TexturalAnalysis, score: Score) -> str:
     phrase = next(
         phrase_texture.phrase
         for phrase_texture in texture.phrases
-        if phrase_texture.phrase.number == error.phrase_number
+        if phrase_texture.phrase.number == refusal.phrase_number
     )
     return (
-        f"aretz-texture reduce: this version voices only phrases of four planes; phrase "
-        f"{phrase.number} (bars {phrase.first_bar_number} to {phrase.last_bar_number}) has "
-        f"{error.plane_count} planes. Voicing other textures needs a later spec."
+        f"aretz-texture reduce: phrase {phrase.number} (bars {phrase.first_bar_number} to "
+        f"{phrase.last_bar_number}) {_reason_words(refusal, score)}"
     )
+
+
+def _reason_words(refusal: PhraseRefusal, score: Score) -> str:
+    if refusal.stretch is not None:
+        first, last = score.bar_numbers_of(refusal.stretch.onset, refusal.stretch.end)
+        return (
+            f"has an instrumental stretch in bars {first} to {last}, where the choir is silent; "
+            "voicing it needs a later spec."
+        )
+    if refusal.reason is VoicingRefusal.PLANE_COUNT:
+        return (
+            f"has {refusal.plane_count} planes; this version voices only phrases of four planes "
+            "or more. Voicing other textures needs a later spec."
+        )
+    missing = (
+        "vocal soprano"
+        if refusal.reason is VoicingRefusal.NO_VOCAL_MELODY
+        else "vocal or continuo bass"
+    )
+    return f"has no {missing}; voicing it needs a later spec."
 
 
 def _run_schema(source: str, *, explain: bool) -> int:

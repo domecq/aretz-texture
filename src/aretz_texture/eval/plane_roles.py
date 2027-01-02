@@ -7,7 +7,6 @@ Spec 004, section 4.10. Any change of the roles shows as a change of lines in
 
 import sys
 
-from aretz_texture.analysis.metric_grid import tactus_position
 from aretz_texture.analysis.settings import TexturalAnalysisSettings
 from aretz_texture.analysis.texture import VOICE_COUNT, analyze_texture
 from aretz_texture.core.score import Score
@@ -98,8 +97,7 @@ def _other_text(assignment: PlaneAssignment, stream: StreamReference) -> str:
 
 
 def _stretch_text(score: Score, stretch: TimeSpan) -> str:
-    first_bar = tactus_position(score, stretch.onset)[0]
-    last_bar = [bar.number for bar in score.bars if bar.onset < stretch.end][-1]
+    first_bar, last_bar = score.bar_numbers_of(stretch.onset, stretch.end)
     return f"instrumental stretch: bar {first_bar} to bar {last_bar}"
 
 

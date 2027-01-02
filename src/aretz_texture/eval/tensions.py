@@ -14,7 +14,6 @@ from aretz_texture.analysis.metric_grid import tactus_position
 from aretz_texture.analysis.settings import NonChordToneSettings, TexturalAnalysisSettings
 from aretz_texture.analysis.texture import analyze_texture
 from aretz_texture.core.harmony import HarmonicWindow, SoundingNote
-from aretz_texture.core.notation import SpelledPitch
 from aretz_texture.core.score import Score
 from aretz_texture.ingest.sources import list_distinct_corpus_chorales, read_score
 
@@ -72,7 +71,7 @@ def _entries(score: Score, window: HarmonicWindow) -> list[_Entry]:
             score,
             tension.tone.from_onset,
             tension.tone.note,
-            f"to {_pitch_text(resolution)} {tension.tone.kind.value}",
+            f"to {resolution.text()} {tension.tone.kind.value}",
         )
         for tension in window.tensions
         if (resolution := tension.tone.resolution) is not None
@@ -92,12 +91,7 @@ def _entry(score: Score, onset: Fraction, note: SoundingNote, what: str) -> _Ent
         note.stream.part_number,
         note.stream.voice_number,
     )
-    return place, f"{bar}.{beat} {note.stream.label()} {_pitch_text(note.pitch)} {what}"
-
-
-def _pitch_text(pitch: SpelledPitch) -> str:
-    accidentals = "#" * pitch.alter if pitch.alter > 0 else "b" * -pitch.alter
-    return f"{pitch.step}{accidentals}{pitch.octave}"
+    return place, f"{bar}.{beat} {note.stream.label()} {note.pitch.text()} {what}"
 
 
 if __name__ == "__main__":

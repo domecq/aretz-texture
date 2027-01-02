@@ -123,6 +123,20 @@ class Score(BaseModel):
         last_bar = self.bars[-1]
         return last_bar.onset + last_bar.duration
 
+    def bar_numbers_of(self, onset: Fraction, end: Fraction) -> tuple[int, int]:
+        """Return the numbers of the first and last bar that a stretch of the score touches.
+
+        Args:
+            onset: Where the stretch starts, in quarter lengths, inside the score.
+            end: Where it stops, after the onset.
+
+        Returns:
+            The number of the bar holding the onset and of the bar holding the last moment.
+        """
+        first = [bar.number for bar in self.bars if bar.onset <= onset][-1]
+        last = [bar.number for bar in self.bars if bar.onset < end][-1]
+        return first, last
+
     def pickup_duration(self) -> Fraction:
         """Return the length of the pickup bar, or 0 when the first bar is complete."""
         first_bar_length = self.time_signatures[0].bar_duration()

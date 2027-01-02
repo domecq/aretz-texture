@@ -4,6 +4,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import pytest
+from tests.analysis.ensemble_scores import ensemble, held
 from tests.analysis.harmony_scores import line
 from tests.core_builders import event, part_of, score_of
 from tests.corpus_scores import corpus_score, corpus_texture
@@ -17,14 +18,15 @@ from aretz_texture.ingest.sources import list_distinct_corpus_chorales
 
 EXPECTED_FILE = Path(__file__).parent / "expected_reductions.txt"
 PHRASE_COUNT = 2143
-NOT_VOICED_COUNT = 17
+NOT_VOICED_COUNT = 4
 FIRST_DIFFERENCES_REPORTED = 5
 SETTINGS = HarmonicAnalysisSettings()
 
 
 def synthetic_lines(score: Score) -> tuple[str, ...]:
     texture = analyze_texture(score, TexturalAnalysisSettings())
-    return reduction_lines("synthetic", score, analyze_harmony(score, texture, SETTINGS))
+    analysis = analyze_harmony(score, texture, SETTINGS)
+    return reduction_lines("synthetic", score, analysis, texture)
 
 
 def phrase_line(score: Score) -> str:
@@ -34,7 +36,7 @@ def phrase_line(score: Score) -> str:
 
 def corpus_lines(identifier: str) -> tuple[str, ...]:
     score, texture = corpus_score(identifier), corpus_texture(identifier)
-    return reduction_lines(identifier, score, analyze_harmony(score, texture, SETTINGS))
+    return reduction_lines(identifier, score, analyze_harmony(score, texture, SETTINGS), texture)
 
 
 def test_a_chord_on_the_beat_is_written_as_bar_dot_tactus_and_its_symbol() -> None:
@@ -104,20 +106,40 @@ def test_a_chorale_with_four_planes_in_every_phrase_has_no_not_voiced_line() -> 
     assert not any("not voiced" in line for line in corpus_lines("bach/bwv66.6"))
 
 
-def test_a_chorale_with_five_planes_ends_with_a_line_that_names_the_first_such_phrase() -> None:
+def test_a_chorale_of_five_planes_that_can_be_voiced_has_no_not_voiced_line() -> None:
     lines = corpus_lines("bach/bwv27.6")
-    texture = corpus_texture("bach/bwv27.6")
-    first = next(
-        phrase_texture
-        for phrase_texture in texture.phrases
-        if len(phrase_texture.configuration.leaves()) != 4
-    )
-    planes = len(first.configuration.leaves())
 
-    assert (
-        lines[-1] == f"bach/bwv27.6: not voiced: phrase {first.phrase.number} has {planes} planes"
-    )
-    assert len(lines) == len(texture.phrases) + 1
+    assert not any("not voiced" in line for line in lines)
+
+
+@pytest.mark.parametrize(
+    ("identifier", "reason"),
+    [
+        ("bach/bwv41.6", "phrase 3 has an instrumental stretch, bars 4 to 5"),
+        ("bach/bwv248.9-1", "phrase 2 has an instrumental stretch, bars 2 to 4"),
+    ],
+)
+def test_a_refused_chorale_ends_with_a_line_that_names_the_phrase_and_reason(
+    identifier: str, reason: str
+) -> None:
+    lines = corpus_lines(identifier)
+
+    assert lines[-1] == f"{identifier}: not voiced: {reason}"
+
+
+@pytest.mark.parametrize(
+    ("parts", "reason"),
+    [
+        (("Soprano", "Alto", "Bass"), "has 3 planes"),
+        (("Violin", "Alto", "Tenor", "Oboe", "Bass"), "has no vocal soprano"),
+        (("Soprano", "Alto", "Tenor", "Oboe", "Cello"), "has no vocal or continuo bass"),
+    ],
+)
+def test_each_refusal_reason_has_its_words(parts: tuple[str, ...], reason: str) -> None:
+    pitches = ["G5", "E5", "D4", "B3", "C3"]
+    score = ensemble(*((name, held(pitch)) for name, pitch in zip(parts, pitches, strict=False)))
+
+    assert synthetic_lines(score)[-1] == f"synthetic: not voiced: phrase 1 {reason}"
 
 
 def committed_lines() -> list[str]:
